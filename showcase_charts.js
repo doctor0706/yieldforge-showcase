@@ -1,4 +1,4 @@
-/* YieldForge 工枢 — Interactive 3D Multi-Physics Canvas, 2D Field Probe, and CVD-Safe SVG Charts */
+/* YieldForge 工枢 — Red Dot Metrology 3D Multi-Physics Canvas, 2D Field Probe, and CVD-Safe SVG Charts */
 (function (global) {
   "use strict";
 
@@ -8,47 +8,52 @@
   }
 
   function palette() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     return {
-      s1: cssVar("--series-1", "#3987e5"),
-      s2: cssVar("--series-2", "#d95926"),
-      s3: cssVar("--series-3", "#199e70"),
-      s4: cssVar("--series-4", "#c98500"),
-      s5: cssVar("--series-5", "#9085e9"),
-      pass: cssVar("--status-pass", "#199e70"),
-      warn: cssVar("--status-warn", "#c98500"),
-      fail: cssVar("--status-fail", "#e66767"),
-      ink: cssVar("--ink-primary", "#edf2f7"),
-      sub: cssVar("--ink-secondary", "#98a6b8"),
-      muted: cssVar("--ink-muted", "#6c7b8f"),
-      surface: cssVar("--bg-surface", "#141a22"),
-      elevated: cssVar("--bg-elevated", "#1b232e"),
-      inset: cssVar("--bg-inset", "#0e131a"),
-      grid: cssVar("--grid-line", "rgba(148,168,194,0.12)"),
-      border: cssVar("--border-strong", "rgba(148,168,194,0.28)")
+      isDark,
+      s1: cssVar("--series-1", isDark ? "#3e89e6" : "#1a5fb4"),
+      s2: cssVar("--series-2", isDark ? "#dc4e32" : "#d9381e"),
+      s3: cssVar("--series-3", isDark ? "#1f9e70" : "#157a58"),
+      s4: cssVar("--series-4", isDark ? "#c48612" : "#b87500"),
+      s5: cssVar("--series-5", isDark ? "#8b7ce6" : "#6246b8"),
+      accent: cssVar("--accent-primary", isDark ? "#e8452a" : "#d9381e"),
+      pass: cssVar("--status-pass", isDark ? "#23a877" : "#147553"),
+      warn: cssVar("--status-warn", isDark ? "#d4961d" : "#9c6300"),
+      fail: cssVar("--status-fail", isDark ? "#ee5c45" : "#c82b18"),
+      ink: cssVar("--ink-primary", isDark ? "#f2f2ef" : "#111111"),
+      sub: cssVar("--ink-secondary", isDark ? "#a2a29c" : "#4a4a46"),
+      muted: cssVar("--ink-muted", isDark ? "#6f6f69" : "#787872"),
+      voidBg: cssVar("--bg-void", isDark ? "#0d0d0e" : "#eaeae4"),
+      surface: cssVar("--bg-surface", isDark ? "#151517" : "#f7f7f4"),
+      elevated: cssVar("--bg-elevated", isDark ? "#1e1e21" : "#ffffff"),
+      inset: cssVar("--bg-inset", isDark ? "#0a0a0b" : "#e2e2db"),
+      grid: cssVar("--grid-line", isDark ? "rgba(242,242,239,0.065)" : "rgba(17,17,17,0.07)"),
+      border: cssVar("--border-strong", isDark ? "rgba(242,242,239,0.22)" : "rgba(17,17,17,0.24)"),
+      hairline: isDark ? "rgba(242,242,239,0.16)" : "rgba(17,17,17,0.16)"
     };
   }
 
-  // Smooth perceptually legible thermal/stress color ramp (cobalt -> emerald -> amber -> molten)
+  // Perceptually smooth industrial metrology color ramp (Blueprint Cobalt -> Emerald -> Ochre -> Signal Vermilion)
   function fieldColor(t, shade = 1.0) {
     const x = Math.max(0, Math.min(1, t));
     const stops = [
-      [0.00, [41, 108, 214]],
-      [0.34, [25, 158, 112]],
-      [0.68, [209, 142, 16]],
-      [1.00, [222, 82, 36]]
+      [0.00, [26, 95, 180]],
+      [0.36, [21, 128, 92]],
+      [0.68, [196, 134, 18]],
+      [1.00, [217, 56, 30]]
     ];
     for (let i = 0; i < stops.length - 1; i++) {
       const [t0, c0] = stops[i];
       const [t1, c1] = stops[i + 1];
       if (x >= t0 && x <= t1) {
         const u = (x - t0) / (t1 - t0);
-        const r = Math.min(255, Math.round((c0[0] + (c1[0] - c0[0]) * u) * shade));
-        const g = Math.min(255, Math.round((c0[1] + (c1[1] - c0[1]) * u) * shade));
-        const b = Math.min(255, Math.round((c0[2] + (c1[2] - c0[2]) * u) * shade));
+        const r = Math.min(255, Math.max(0, Math.round((c0[0] + (c1[0] - c0[0]) * u) * shade)));
+        const g = Math.min(255, Math.max(0, Math.round((c0[1] + (c1[1] - c0[1]) * u) * shade)));
+        const b = Math.min(255, Math.max(0, Math.round((c0[2] + (c1[2] - c0[2]) * u) * shade)));
         return `rgb(${r},${g},${b})`;
       }
     }
-    return "rgb(222,82,36)";
+    return "rgb(217,56,30)";
   }
 
   function setupHiDPI(canvas) {
@@ -65,23 +70,80 @@
     return { ctx, w, h };
   }
 
+  // Calibrated Red Dot / Zeiss Optical Studio Chamber Backdrop
+  function drawStudioBackdrop(ctx, w, h, pal, showPlinthShadow) {
+    // Clean studio surface gradient (subtle top-light matte ceramic/obsidian)
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    if (pal.isDark) {
+      grad.addColorStop(0, "#121214");
+      grad.addColorStop(1, "#0b0b0c");
+    } else {
+      grad.addColorStop(0, "#f2f2ed");
+      grad.addColorStop(1, "#e5e5de");
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Millimeter ruler calibration ticks along top and left edges
+    ctx.strokeStyle = pal.hairline;
+    ctx.lineWidth = 1;
+    for (let x = 20; x < w - 16; x += 14) {
+      const major = ((x - 20) % 70) === 0;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, major ? 8 : 4);
+      ctx.stroke();
+    }
+    for (let y = 20; y < h - 16; y += 14) {
+      const major = ((y - 20) % 70) === 0;
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(major ? 8 : 4, y + 0.5);
+      ctx.stroke();
+    }
+
+    // Precision optical registration crosshairs (+) at 70px intervals
+    ctx.strokeStyle = pal.isDark ? "rgba(242,242,239,0.09)" : "rgba(17,17,17,0.09)";
+    ctx.lineWidth = 1;
+    for (let x = 90; x < w - 40; x += 70) {
+      for (let y = 90; y < h - 40; y += 70) {
+        ctx.beginPath();
+        ctx.moveTo(x - 3.5, y + 0.5);
+        ctx.lineTo(x + 4.5, y + 0.5);
+        ctx.moveTo(x + 0.5, y - 3.5);
+        ctx.lineTo(x + 0.5, y + 4.5);
+        ctx.stroke();
+      }
+    }
+
+    // Architectural studio contact shadow under specimen
+    if (showPlinthShadow) {
+      ctx.save();
+      ctx.translate(w * 0.49, h * 0.84);
+      ctx.scale(1, 0.22);
+      const sg = ctx.createRadialGradient(0, 0, 12, 0, 0, 148);
+      if (pal.isDark) {
+        sg.addColorStop(0, "rgba(0,0,0,0.62)");
+        sg.addColorStop(1, "rgba(0,0,0,0)");
+      } else {
+        sg.addColorStop(0, "rgba(17,17,17,0.16)");
+        sg.addColorStop(1, "rgba(17,17,17,0)");
+      }
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(0, 0, 148, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   // =========================================================================
   // 1. HERO INTERACTIVE 3D MULTI-PHYSICS CUTAWAY RENDERER
   // =========================================================================
   function renderHero3D(canvas, state) {
     const { ctx, w, h } = setupHiDPI(canvas);
     const pal = palette();
-    ctx.clearRect(0, 0, w, h);
-
-    // Subtle technical grid backdrop
-    ctx.strokeStyle = pal.grid;
-    ctx.lineWidth = 1;
-    for (let x = 28; x < w; x += 42) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 28; y < h; y += 42) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
+    drawStudioBackdrop(ctx, w, h, pal, true);
 
     const yaw = state.yaw;
     const pitch = state.pitch;
@@ -96,41 +158,40 @@
       const z1 = x * sy + z * cy;
       const y2 = y * cp - z1 * sp;
       const z2 = y * sp + z1 * cp;
-      const fov = 560;
-      const dist = 420;
+      const fov = 580;
+      const dist = 425;
       const scale = fov / (dist + z2);
       return {
-        sx: w * 0.49 + x1 * scale,
-        sy: h * 0.53 - y2 * scale,
+        sx: w * 0.485 + x1 * scale,
+        sy: h * 0.50 - y2 * scale,
         z: z2,
         scale
       };
     }
 
     if (domain === "tire") {
-      drawTire3DCutaway(ctx, project, sliceDeg, layer, state.activeHotspotId, pal);
+      drawTire3DCutaway(ctx, w, h, project, sliceDeg, layer, state.activeHotspotId, pal);
     } else if (domain === "battery") {
-      drawBatteryOven3D(ctx, project, sliceDeg, layer, state.time, pal);
+      drawBatteryOven3D(ctx, w, h, project, sliceDeg, layer, state.time, pal);
     } else {
-      drawAutoclave3D(ctx, project, sliceDeg, layer, state.time, pal);
+      drawAutoclave3D(ctx, w, h, project, sliceDeg, layer, state.time, pal);
     }
   }
 
-  function drawTire3DCutaway(ctx, project, sliceDeg, layer, activeHotspot, pal) {
-    const R = 98;
-    const rTube = 42;
+  function drawTire3DCutaway(ctx, w, h, project, sliceDeg, layer, activeHotspot, pal) {
+    const R = 102;
+    const rTube = 44;
     const startPhi = 0.28;
     const endPhi = startPhi + (sliceDeg * Math.PI) / 180;
-    const nPhi = 34;
-    const nTheta = 22;
+    const nPhi = 40;
+    const nTheta = 26;
     const quads = [];
 
     function tireField(theta, phi) {
-      // theta=0 outer tread crown, theta=+-0.85 shoulder, theta=+-1.7 sidewall, theta=PI inner bead
       const shoulderPeak = Math.exp(-Math.pow((Math.abs(theta) - 0.72) / 0.42, 2));
       const beltPeak = Math.exp(-Math.pow((Math.abs(theta) - 0.55) / 0.25, 2));
       const crownPeak = Math.exp(-Math.pow(theta / 0.55, 2));
-      const ripple = 0.05 * Math.sin(phi * 5.0);
+      const ripple = 0.04 * Math.sin(phi * 5.0);
       if (layer === "thermal") {
         return Math.min(1, Math.max(0.08, 0.22 + 0.68 * shoulderPeak + 0.25 * crownPeak + ripple));
       }
@@ -142,7 +203,6 @@
 
     function tirePoint(phi, theta, radialScale) {
       const rr = rTube * radialScale;
-      // Slightly squared crown profile for realistic tire carcass
       const cx = Math.cos(theta) * (1 + 0.09 * Math.cos(2 * theta));
       const cy = Math.sin(theta) * 0.92;
       const rad = R + rr * cx;
@@ -165,13 +225,12 @@
         const p01 = project(...Object.values(tirePoint(phi0, th1, 1)));
         const zAvg = (p00.z + p10.z + p11.z + p01.z) * 0.25;
         const val = tireField((th0 + th1) * 0.5, (phi0 + phi1) * 0.5);
-        // Subtle tread groove shading
-        const isGroove = Math.abs(th0) < 0.42 && (j % 4 === 1);
+        const isGroove = Math.abs(th0) < 0.40 && (j % 4 === 1);
         quads.push({ pts: [p00, p10, p11, p01], z: zAvg, val, isGroove, cap: false });
       }
     }
 
-    // Add internal cutaway cross-section end-caps at startPhi and endPhi!
+    // Internal cutaway cross-section end-caps
     [startPhi, endPhi].forEach((phiCap) => {
       const rings = 5;
       for (let k = 0; k < rings; k++) {
@@ -185,16 +244,52 @@
           const p11 = project(...Object.values(tirePoint(phiCap, th1, rs1)));
           const p01 = project(...Object.values(tirePoint(phiCap, th1, rs0)));
           const zAvg = (p00.z + p10.z + p11.z + p01.z) * 0.25 - 6;
-          const coreBoost = k === 2 ? 0.16 : 0;
+          const coreBoost = k === 2 ? 0.14 : 0;
           const val = Math.min(1, tireField((th0 + th1) * 0.5, phiCap) + coreBoost);
           quads.push({ pts: [p00, p10, p11, p01], z: zAvg, val, cap: true, ring: k });
         }
       }
     });
 
-    // Painter's sort back-to-front with directional 3D Lambertian lighting
     quads.sort((a, b) => b.z - a.z);
 
+    // Draw machined rim hub behind/within bore first for clean layering
+    const hubCenter = project(0, 0, 0);
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const p = project(56 * Math.cos(a), 56 * Math.sin(a), 0);
+      if (i === 0) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.strokeStyle = pal.isDark ? "rgba(242,242,239,0.28)" : "rgba(17,17,17,0.34)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const p = project(20 * Math.cos(a), 20 * Math.sin(a), 0);
+      if (i === 0) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.strokeStyle = pal.hairline;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    for (let s = 0; s < 5; s++) {
+      const a = (s / 5) * Math.PI * 2 + 0.3;
+      const pInner = project(20 * Math.cos(a), 20 * Math.sin(a), 0);
+      const pRim = project(55 * Math.cos(a), 55 * Math.sin(a), 0);
+      ctx.beginPath();
+      ctx.moveTo(pInner.sx, pInner.sy);
+      ctx.lineTo(pRim.sx, pRim.sy);
+      ctx.strokeStyle = pal.isDark ? "rgba(242,242,239,0.20)" : "rgba(17,17,17,0.22)";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    // Render painter-sorted 3D shell elements
     for (const q of quads) {
       ctx.beginPath();
       ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
@@ -202,55 +297,38 @@
       ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
       ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
       ctx.closePath();
-      const depthShade = Math.max(0.68, Math.min(1.16, 0.98 - q.z / 340));
-      ctx.fillStyle = q.isGroove ? "rgba(10,14,20,0.78)" : fieldColor(q.val, q.cap ? 1.08 : depthShade);
+      const depthShade = Math.max(0.74, Math.min(1.12, 0.99 - q.z / 380));
+      ctx.fillStyle = q.isGroove
+        ? (pal.isDark ? "rgba(15,15,17,0.88)" : "rgba(28,28,31,0.82)")
+        : fieldColor(q.val, q.cap ? 1.05 : depthShade);
       ctx.fill();
       ctx.strokeStyle = q.cap
-        ? (q.ring === 2 ? "rgba(255,255,255,0.48)" : "rgba(10,14,20,0.45)")
-        : "rgba(10,14,20,0.26)";
-      ctx.lineWidth = q.cap ? 0.9 : 0.6;
+        ? (q.ring === 2 ? "rgba(255,255,255,0.68)" : (pal.isDark ? "rgba(10,10,11,0.45)" : "rgba(17,17,17,0.24)"))
+        : (pal.isDark ? "rgba(10,10,11,0.24)" : "rgba(17,17,17,0.16)");
+      ctx.lineWidth = q.cap ? 0.85 : 0.45;
       ctx.stroke();
     }
 
-    // Machined metallic rim hub & 5 spokes inside bore
+    // Center hub red-dot datum marker
     ctx.beginPath();
-    for (let i = 0; i <= 36; i++) {
-      const a = (i / 36) * Math.PI * 2;
-      const p = project(54 * Math.cos(a), 54 * Math.sin(a), 0);
-      if (i === 0) ctx.moveTo(p.sx, p.sy);
-      else ctx.lineTo(p.sx, p.sy);
-    }
-    ctx.strokeStyle = pal.border;
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    const hubCenter = project(0, 0, 0);
-    for (let s = 0; s < 5; s++) {
-      const a = (s / 5) * Math.PI * 2 + 0.3;
-      const pRim = project(52 * Math.cos(a), 52 * Math.sin(a), 0);
-      ctx.beginPath();
-      ctx.moveTo(hubCenter.sx, hubCenter.sy);
-      ctx.lineTo(pRim.sx, pRim.sy);
-      ctx.strokeStyle = "rgba(148,168,194,0.22)";
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-    }
+    ctx.arc(hubCenter.sx, hubCenter.sy, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = pal.accent;
+    ctx.fill();
 
-    // Active zone label hint
-    if (activeHotspot) {
-      ctx.fillStyle = pal.sub;
-      ctx.font = "11px monospace";
-      ctx.fillText(`ACTIVE_ZONE: ${activeHotspot.toUpperCase()} · CALCULIX_3D_SHELL`, 14, 344);
-    }
+    // Clean technical specimen caption bottom-left
+    ctx.fillStyle = pal.muted;
+    ctx.font = "11px 'JetBrains Mono', monospace";
+    const zoneTag = activeHotspot ? ` · ZONE ${activeHotspot.toUpperCase()}` : "";
+    ctx.fillText(`SPECIMEN 01 / CALCULIX C3D8R · CUT ${Math.round(sliceDeg)}°${zoneTag}`, 16, h - 14);
   }
 
-  function drawBatteryOven3D(ctx, project, sliceDeg, layer, time, pal) {
+  function drawBatteryOven3D(ctx, w, h, project, sliceDeg, layer, time, pal) {
     const chambers = 8;
-    const xStart = -155, xEnd = 155;
+    const xStart = -158, xEnd = 158;
     const step = (xEnd - xStart) / chambers;
-    const openRatio = (sliceDeg - 110) / 210; // controls cutaway roof transparency
+    const openRatio = (sliceDeg - 110) / 210;
     const quads = [];
 
-    // 8 Drying Oven Zones
     for (let c = 0; c < chambers; c++) {
       const x0 = xStart + c * step + 2;
       const x1 = x0 + step - 4;
@@ -264,7 +342,6 @@
         val = Math.max(0.06, 1.0 - norm * 0.92);
       }
 
-      // Electrode web strip running through center (y = 0)
       const w0 = project(x0, 0, -44);
       const w1 = project(x1, 0, -44);
       const w2 = project(x1, 0, 44);
@@ -273,11 +350,10 @@
         pts: [w0, w1, w2, w3],
         z: (w0.z + w1.z + w2.z + w3.z) * 0.25,
         fill: fieldColor(val),
-        stroke: "rgba(255,255,255,0.28)",
-        lw: 1
+        stroke: pal.isDark ? "rgba(255,255,255,0.28)" : "rgba(17,17,17,0.24)",
+        lw: 0.9
       });
 
-      // Upper plenum chamber (sliced open based on sliceDeg)
       const hBox = 48;
       const topZ = openRatio > 0.45 ? 10 : 50;
       const u0 = project(x0, hBox, -50);
@@ -287,12 +363,11 @@
       quads.push({
         pts: [u0, u1, u2, u3],
         z: (u0.z + u1.z + u2.z + u3.z) * 0.25,
-        fill: "rgba(57,135,229,0.16)",
+        fill: pal.isDark ? "rgba(242,242,239,0.08)" : "rgba(255,255,255,0.52)",
         stroke: pal.border,
-        lw: 0.9
+        lw: 0.85
       });
 
-      // Back wall of each thermal zone
       const b0 = project(x0, -28, -50);
       const b1 = project(x1, -28, -50);
       const b2 = project(x1, hBox, -50);
@@ -300,7 +375,7 @@
       quads.push({
         pts: [b0, b1, b2, b3],
         z: (b0.z + b1.z + b2.z + b3.z) * 0.25,
-        fill: "rgba(20,26,34,0.74)",
+        fill: pal.isDark ? "rgba(30,30,33,0.82)" : "rgba(218,218,210,0.78)",
         stroke: pal.border,
         lw: 0.8
       });
@@ -321,27 +396,29 @@
       ctx.stroke();
     }
 
-    // Animated NMP evaporation / airflow arrows
     for (let c = 0; c < chambers; c++) {
       const cx = xStart + (c + 0.5) * step;
-      const bob = Math.sin(time * 0.003 + c) * 4;
+      const bob = Math.sin(time * 0.003 + c) * 3.5;
       const pTop = project(cx, 38 + bob, 0);
       const pBot = project(cx, 12 + bob, 0);
       ctx.beginPath();
       ctx.moveTo(pTop.sx, pTop.sy);
       ctx.lineTo(pBot.sx, pBot.sy);
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = pal.isDark ? "rgba(242,242,239,0.52)" : "rgba(17,17,17,0.48)";
+      ctx.lineWidth = 1.1;
       ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(pBot.sx, pBot.sy, 2, 0, Math.PI * 2);
+      ctx.fillStyle = pal.accent;
+      ctx.fill();
     }
-    ctx.fillStyle = pal.sub;
-    ctx.font = "11px monospace";
-    ctx.fillText("LITHIUM_COATING_8ZONE_OVEN · COUPLED MASS-HEAT TRANSFER", 14, 344);
+    ctx.fillStyle = pal.muted;
+    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.fillText("SPECIMEN 02 / 8-ZONE NMP COATING OVEN · MASS-HEAT COUPLED", 16, h - 14);
   }
 
-  function drawAutoclave3D(ctx, project, sliceDeg, layer, time, pal) {
-    // Tapered 64-ply -> 16-ply carbon-fiber wing spar panel inside autoclave envelope
-    const nx = 16, nz = 8;
+  function drawAutoclave3D(ctx, w, h, project, sliceDeg, layer, time, pal) {
+    const nx = 18, nz = 8;
     const quads = [];
     const sliceX = -140 + ((sliceDeg - 110) / 210) * 280;
 
@@ -349,15 +426,13 @@
       const u0 = i / nx, u1 = (i + 1) / nx;
       const x0 = -140 + u0 * 280;
       const x1 = -140 + u1 * 280;
-      // Thickness tapers from 42 (thick root) -> 12 (thin skin)
       const thick0 = u0 < 0.35 ? 42 : u0 < 0.65 ? 42 - ((u0 - 0.35) / 0.30) * 30 : 12;
       const thick1 = u1 < 0.35 ? 42 : u1 < 0.65 ? 42 - ((u1 - 0.35) / 0.30) * 30 : 12;
       const uMid = (u0 + u1) * 0.5;
       let val = 0.5;
       if (layer === "thermal") {
-        val = Math.max(0.25, 0.96 - uMid * 0.58 + 0.04 * Math.sin(time * 0.002));
+        val = Math.max(0.25, 0.96 - uMid * 0.58 + 0.03 * Math.sin(time * 0.002));
       } else if (layer === "stress") {
-        // Peak residual shear at tapered ramp transition (u ~ 0.5)
         val = 0.25 + 0.72 * Math.exp(-Math.pow((uMid - 0.50) / 0.22, 2));
       } else {
         val = 0.75 + 0.22 * (1 - Math.abs(uMid - 0.3));
@@ -366,7 +441,7 @@
       for (let j = 0; j < nz; j++) {
         const z0 = -64 + (j / nz) * 128;
         const z1 = -64 + ((j + 1) / nz) * 128;
-        if (x0 > sliceX && j >= nz / 2) continue; // Interactive cutaway slice
+        if (x0 > sliceX && j >= nz / 2) continue;
 
         const p00 = project(x0, thick0 - 15, z0);
         const p10 = project(x1, thick1 - 15, z0);
@@ -376,10 +451,9 @@
           pts: [p00, p10, p11, p01],
           z: (p00.z + p10.z + p11.z + p01.z) * 0.25,
           fill: fieldColor(val),
-          stroke: "rgba(10,14,20,0.34)"
+          stroke: pal.isDark ? "rgba(10,10,11,0.34)" : "rgba(17,17,17,0.22)"
         });
       }
-      // Front cutaway face showing carbon plies
       const f0 = project(x0, -15, 64);
       const f1 = project(x1, -15, 64);
       const f2 = project(x1, thick1 - 15, 64);
@@ -387,21 +461,20 @@
       quads.push({
         pts: [f0, f1, f2, f3],
         z: (f0.z + f1.z + f2.z + f3.z) * 0.25 - 4,
-        fill: fieldColor(Math.min(1, val + 0.08)),
-        stroke: "rgba(255,255,255,0.32)"
+        fill: fieldColor(Math.min(1, val + 0.07)),
+        stroke: "rgba(255,255,255,0.42)"
       });
     }
 
-    // Autoclave pressure cylinder wireframe rings
     for (let rx = -150; rx <= 150; rx += 75) {
       ctx.beginPath();
-      for (let k = 0; k <= 28; k++) {
-        const a = (k / 28) * Math.PI * 2;
+      for (let k = 0; k <= 32; k++) {
+        const a = (k / 32) * Math.PI * 2;
         const p = project(rx, 86 * Math.sin(a) + 8, 96 * Math.cos(a));
         if (k === 0) ctx.moveTo(p.sx, p.sy);
         else ctx.lineTo(p.sx, p.sy);
       }
-      ctx.strokeStyle = "rgba(148,168,194,0.22)";
+      ctx.strokeStyle = pal.hairline;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -417,20 +490,19 @@
       ctx.fillStyle = q.fill;
       ctx.fill();
       ctx.strokeStyle = q.stroke;
-      ctx.lineWidth = 0.7;
+      ctx.lineWidth = 0.65;
       ctx.stroke();
     }
 
-    ctx.fillStyle = pal.sub;
-    ctx.font = "11px monospace";
-    ctx.fillText("AUTOCLAVE_CFRP_64_TO_16_PLY · KAMAL-SOUROUR EXOTHERM FIELD", 14, 344);
+    ctx.fillStyle = pal.muted;
+    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.fillText("SPECIMEN 03 / CFRP 64-TO-16 PLY SPAR · KAMAL-SOUROUR EXOTHERM", 16, h - 14);
   }
 
   // =========================================================================
-  // 2. PROBEABLE 2D CROSS-SECTION FIELD CANVAS (SECTION 2)
+  // 2. PROBEABLE 2D OPTICAL METROLOGY CROSS-SECTION CANVAS (SECTION 2)
   // =========================================================================
   function evaluate2DPoint(nx, ny, metrics, mode) {
-    // nx in [-1, 1], ny in [0, 1] (0 = top tread crown, 1 = bottom bead)
     const ax = Math.abs(nx);
     let zone = "胎冠接地区 EL_TREAD";
     if (ny > 0.72) zone = "胎体锚固区 EL_CARCASS";
@@ -464,7 +536,6 @@
   }
 
   function isInsideTireSection(nx, ny, shoulderScale) {
-    // Symmetric tire cross-section mask
     const ax = Math.abs(nx);
     const outerW = ny < 0.22
       ? 0.66 + (ny / 0.22) * 0.18 * shoulderScale
@@ -477,7 +548,6 @@
         ? 0.62 + Math.sin(((ny - 0.26) / 0.49) * Math.PI) * 0.06
         : 0.62 - ((ny - 0.75) / 0.25) * 0.14;
     if (ny < 0.06 || ny > 0.94) return false;
-    // Crown tread grooves
     if (ny < 0.14 && (Math.abs(ax - 0.16) < 0.035 || Math.abs(ax - 0.40) < 0.03)) return false;
     if (ny < 0.30) return ax <= outerW;
     return ax <= outerW && ax >= innerW;
@@ -486,18 +556,24 @@
   function renderField2D(canvas, metrics, mode, probe, shoulderScale) {
     const { ctx, w, h } = setupHiDPI(canvas);
     const pal = palette();
-    ctx.clearRect(0, 0, w, h);
+    drawStudioBackdrop(ctx, w, h, pal, false);
 
-    // Technical grid
-    ctx.strokeStyle = pal.grid;
-    ctx.lineWidth = 1;
-    for (let x = 20; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 20; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-
-    const padX = 56, padY = 18;
+    const padX = 52, padY = 30;
     const gw = w - padX * 2;
-    const gh = h - padY * 2;
-    const cols = 64, rows = 42;
+    const gh = h - padY * 2 - 6;
+
+    // Symmetry centerline datum (CL)
+    ctx.strokeStyle = pal.hairline;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padX + gw * 0.5, 14);
+    ctx.lineTo(padX + gw * 0.5, h - 10);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // High-resolution smooth field contour
+    const cols = 92, rows = 60;
     const cw = gw / cols, ch = gh / rows;
 
     for (let r = 0; r < rows; r++) {
@@ -507,13 +583,13 @@
         if (!isInsideTireSection(nx, ny, shoulderScale || 0.92)) continue;
         const sample = evaluate2DPoint(nx, ny, metrics, mode);
         ctx.fillStyle = fieldColor(sample.norm);
-        ctx.fillRect(padX + c * cw, padY + r * ch, cw + 0.6, ch + 0.6);
+        ctx.fillRect(padX + c * cw, padY + r * ch, cw + 0.75, ch + 0.75);
       }
     }
 
-    // Structural belt ply line highlight
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
-    ctx.lineWidth = 2;
+    // Steel belt structural ply line
+    ctx.strokeStyle = "rgba(255,255,255,0.88)";
+    ctx.lineWidth = 1.8;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
     ctx.moveTo(padX + gw * 0.22, padY + gh * 0.25);
@@ -521,32 +597,65 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Zone callout tags (kept cleanly inside bounds)
-    ctx.fillStyle = pal.sub;
-    ctx.font = "11px sans-serif";
-    ctx.fillText("胎冠 EL_TREAD", padX + gw * 0.39, padY + 12);
-    ctx.fillText("胎肩核心", padX + gw * 0.70, padY + gh * 0.30);
-    ctx.fillText("钢丝带束层", padX + gw * 0.38, padY + gh * 0.38);
-    ctx.fillText("胎侧", padX + gw * 0.04, padY + gh * 0.60);
-    ctx.fillText("胎圈", padX + gw * 0.14, padY + gh * 0.92);
+    // Clean engraved zone callouts with crisp plate backing
+    function drawZoneLabel(text, lx, ly) {
+      ctx.font = "600 10.5px sans-serif";
+      const tw = ctx.measureText(text).width;
+      ctx.fillStyle = pal.isDark ? "rgba(13,13,14,0.82)" : "rgba(255,255,255,0.86)";
+      ctx.fillRect(lx - 4, ly - 10, tw + 8, 14);
+      ctx.strokeStyle = pal.hairline;
+      ctx.lineWidth = 0.75;
+      ctx.strokeRect(lx - 4, ly - 10, tw + 8, 14);
+      ctx.fillStyle = pal.ink;
+      ctx.fillText(text, lx, ly + 1);
+    }
 
-    // Interactive probe crosshair
+    drawZoneLabel("胎冠 TREAD", padX + gw * 0.38, padY + 4);
+    drawZoneLabel("胎肩核心", padX + gw * 0.74, padY + gh * 0.29);
+    drawZoneLabel("钢丝带束层", padX + gw * 0.37, padY + gh * 0.43);
+    drawZoneLabel("胎侧", padX - 24, padY + gh * 0.60);
+    drawZoneLabel("胎圈", padX + gw * 0.14, padY + gh * 0.90);
+
+    // Millimeter scale readout bottom-left (zero crowding with crown label)
+    ctx.fillStyle = pal.muted;
+    ctx.font = "10px 'JetBrains Mono', monospace";
+    ctx.fillText("SECTION 245/45 R19 · SCALE mm", 14, h - 10);
+
+    // Zeiss optical crosshair reticle
     const px = padX + ((probe.nx + 1) * 0.5) * gw;
     const py = padY + probe.ny * gh;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(px, padY); ctx.lineTo(px, padY + gh); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(padX, py); ctx.lineTo(padX + gw, py); ctx.stroke();
     ctx.setLineDash([]);
 
+    // Outer target ring + Red Dot center pinpoint
     ctx.beginPath();
-    ctx.arc(px, py, 6, 0, Math.PI * 2);
-    ctx.fillStyle = pal.s2;
+    ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = pal.ink;
     ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = pal.accent;
+    ctx.fill();
+
+    const mmX = Math.round(probe.nx * 122);
+    const mmY = Math.round(probe.ny * 110);
+    const tagX = px > w * 0.68 ? px - 86 : px + 12;
+    const tagY = py < 46 ? py + 18 : py - 10;
+    ctx.font = "600 10px 'JetBrains Mono', monospace";
+    const coordText = `X${mmX >= 0 ? "+" : ""}${mmX} Y${mmY}`;
+    const ctw = ctx.measureText(coordText).width;
+    ctx.fillStyle = pal.ink;
+    ctx.fillRect(tagX - 4, tagY - 10, ctw + 8, 14);
+    ctx.fillStyle = pal.elevated;
+    ctx.fillText(coordText, tagX, tagY);
 
     return evaluate2DPoint(probe.nx, probe.ny, metrics, mode);
   }
@@ -572,46 +681,42 @@
     for (let i = 0; i <= yTicks; i++) {
       const val = yMin + (yMax - yMin) * (i / yTicks);
       const y = sy(val);
-      gridSvg += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="${pal.grid}" stroke-width="1"/>`;
-      gridSvg += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="${pal.muted}" font-size="11" font-family="monospace">${config.yFmt ? config.yFmt(val) : Math.round(val)}</text>`;
+      gridSvg += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="${i === 0 ? pal.border : pal.grid}" stroke-width="1"/>`;
+      gridSvg += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="${pal.muted}" font-size="10.5" font-family="monospace">${config.yFmt ? config.yFmt(val) : Math.round(val)}</text>`;
     }
 
-    // X ticks (5 evenly spaced)
     for (let i = 0; i <= 4; i++) {
       const idx = Math.round((xs.length - 1) * (i / 4));
       const x = sx(xs[idx]);
-      gridSvg += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="${pal.muted}" font-size="11" font-family="monospace">${config.xFmt ? config.xFmt(xs[idx]) : xs[idx]}</text>`;
+      gridSvg += `<line x1="${x}" y1="${pad.t + ph}" x2="${x}" y2="${pad.t + ph + 4}" stroke="${pal.border}" stroke-width="1"/>`;
+      gridSvg += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="${pal.muted}" font-size="10.5" font-family="monospace">${config.xFmt ? config.xFmt(xs[idx]) : xs[idx]}</text>`;
     }
 
-    // Optional threshold redline (label positioned neatly inside top-left above line)
     let threshSvg = "";
     if (config.threshold != null) {
       const ty = sy(config.threshold.value);
       threshSvg = `
-        <line x1="${pad.l}" y1="${ty}" x2="${W - pad.r}" y2="${ty}" stroke="${pal.fail}" stroke-width="1.3" stroke-dasharray="5 4"/>
-        <text x="${pad.l + 8}" y="${ty - 5}" fill="${pal.fail}" font-size="11" font-weight="600">${config.threshold.label}</text>
+        <line x1="${pad.l}" y1="${ty}" x2="${W - pad.r}" y2="${ty}" stroke="${pal.fail}" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="${pad.l + 6}" y="${ty - 5}" fill="${pal.fail}" font-size="10.5" font-weight="600">${config.threshold.label}</text>
       `;
     }
 
-    // Optional active X marker (for batch k slider)
     let activeXSvg = "";
     if (config.activeIndex != null && xs[config.activeIndex] !== undefined) {
       const ax = sx(xs[config.activeIndex]);
-      activeXSvg = `<line x1="${ax}" y1="${pad.t}" x2="${ax}" y2="${pad.t + ph}" stroke="${pal.s1}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+      activeXSvg = `<line x1="${ax}" y1="${pad.t}" x2="${ax}" y2="${pad.t + ph}" stroke="${pal.accent}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
     }
 
-    // Series paths + selective direct end-labels (anti-overlap offset)
     let pathsSvg = "";
     const endPositions = [];
     config.series.forEach((ser) => {
       const d = ser.values.map((v, i) => `${i === 0 ? "M" : "L"}${sx(xs[i]).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
-      pathsSvg += `<path d="${d}" fill="none" stroke="${ser.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${ser.dashed ? 'stroke-dasharray="5 3"' : ""}/>`;
+      pathsSvg += `<path d="${d}" fill="none" stroke="${ser.color}" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" ${ser.dashed ? 'stroke-dasharray="5 3"' : ""}/>`;
 
-      // Highlight dot at activeIndex or final point
       const hiIdx = config.activeIndex != null ? config.activeIndex : ser.values.length - 1;
       const hx = sx(xs[hiIdx]);
       const hy = sy(ser.values[hiIdx]);
-      pathsSvg += `<circle cx="${hx}" cy="${hy}" r="4.5" fill="${ser.color}" stroke="${pal.surface}" stroke-width="2"/>`;
+      pathsSvg += `<circle cx="${hx}" cy="${hy}" r="4" fill="${ser.color}" stroke="${pal.elevated}" stroke-width="2"/>`;
 
       let ly = sy(ser.values[ser.values.length - 1]) + 4;
       endPositions.forEach((prevY) => {
@@ -619,7 +724,7 @@
       });
       endPositions.push(ly);
       const lastVal = ser.values[ser.values.length - 1];
-      pathsSvg += `<text x="${W - pad.r + 6}" y="${ly}" fill="${pal.ink}" font-size="11" font-family="monospace">${config.valFmt ? config.valFmt(lastVal) : lastVal}</text>`;
+      pathsSvg += `<text x="${W - pad.r + 7}" y="${ly}" fill="${pal.ink}" font-size="10.8" font-weight="600" font-family="monospace">${config.valFmt ? config.valFmt(lastVal) : lastVal}</text>`;
     });
 
     container.innerHTML = `
@@ -628,7 +733,7 @@
         ${threshSvg}
         ${activeXSvg}
         ${pathsSvg}
-        <line class="hover-line" x1="0" y1="${pad.t}" x2="0" y2="${pad.t + ph}" stroke="${pal.border}" stroke-width="1" visibility="hidden"/>
+        <line class="hover-line" x1="0" y1="${pad.t}" x2="0" y2="${pad.t + ph}" stroke="${pal.ink}" stroke-width="1" stroke-dasharray="2 2" visibility="hidden"/>
         <rect class="hit-area" x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair"/>
       </svg>
       <div class="chart-tooltip"></div>
@@ -650,7 +755,7 @@
       hoverLine.setAttribute("visibility", "visible");
 
       const lines = config.series.map((s) =>
-        `<div><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:6px"></span>${s.name}: <strong class="mono">${config.valFmt ? config.valFmt(s.values[idx]) : s.values[idx]}</strong></div>`
+        `<div><span style="display:inline-block;width:8px;height:8px;border-radius:1px;background:${s.color};margin-right:6px"></span>${s.name}: <strong class="mono">${config.valFmt ? config.valFmt(s.values[idx]) : s.values[idx]}</strong></div>`
       ).join("");
       tip.innerHTML = `<div style="font-weight:700;margin-bottom:3px">${config.xTitle || "横轴"}: ${config.xFmt ? config.xFmt(xs[idx]) : xs[idx]}</div>${lines}`;
       const px = ev.clientX - rect.left;
@@ -666,7 +771,7 @@
   }
 
   // =========================================================================
-  // 4. INTERACTIVE GLOBAL FACTORY TRANSFER ARC MAP (SECTION 5)
+  // 4. INTERACTIVE GLOBAL FACTORY TRANSFER ARC MAP (ARCHIVED CLONER MODULE)
   // =========================================================================
   function renderTransferMap(container, clonerData, activeId, onSelect) {
     const pal = palette();
@@ -675,7 +780,6 @@
     const mx = (mother.x / 100) * W;
     const my = (mother.y / 100) * H;
 
-    // Stylized clean world latitude/longitude grid + simplified continent silhouettes
     let grid = "";
     for (let x = 45; x < W; x += 55) grid += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="${pal.grid}"/>`;
     for (let y = 40; y < H; y += 50) grid += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${pal.grid}"/>`;
@@ -695,12 +799,12 @@
       if (t.id !== "PLANT_1_QINGDAO") {
         const cx = (mx + tx) * 0.5;
         const cy = Math.min(my, ty) - 38;
-        arcs += `<path d="M${mx},${my} Q${cx},${cy} ${tx},${ty}" fill="none" stroke="${isAct ? pal.s2 : pal.s1}" stroke-width="${isAct ? 2.6 : 1.4}" stroke-dasharray="${isAct ? "none" : "5 4"}" opacity="${isAct ? 1 : 0.65}"/>`;
+        arcs += `<path d="M${mx},${my} Q${cx},${cy} ${tx},${ty}" fill="none" stroke="${isAct ? pal.s2 : pal.s1}" stroke-width="${isAct ? 2.2 : 1.3}" stroke-dasharray="${isAct ? "none" : "5 4"}" opacity="${isAct ? 1 : 0.65}"/>`;
       }
       nodes += `
         <g class="map-node" data-plant="${t.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="${t.name}">
-          <circle cx="${tx}" cy="${ty}" r="${isAct ? 13 : 9}" fill="${isAct ? pal.s2 : pal.s1}" opacity="0.22"/>
-          <circle cx="${tx}" cy="${ty}" r="${isAct ? 6.5 : 5}" fill="${isAct ? pal.s2 : pal.s1}" stroke="${pal.surface}" stroke-width="2"/>
+          <circle cx="${tx}" cy="${ty}" r="${isAct ? 12 : 8}" fill="${isAct ? pal.s2 : pal.s1}" opacity="0.18"/>
+          <circle cx="${tx}" cy="${ty}" r="${isAct ? 6 : 4.5}" fill="${isAct ? pal.s2 : pal.s1}" stroke="${pal.elevated}" stroke-width="2"/>
           <text x="${tx}" y="${ty - 11}" text-anchor="middle" fill="${pal.ink}" font-size="11.5" font-weight="${isAct ? "700" : "500"}">${t.short}</text>
           <text x="${tx}" y="${ty + 18}" text-anchor="middle" fill="${pal.sub}" font-size="10.5" font-family="monospace">${t.ours_feas}%</text>
         </g>
@@ -712,7 +816,7 @@
         ${grid}
         ${continents}
         ${arcs}
-        <circle cx="${mx}" cy="${my}" r="16" fill="${pal.s3}" opacity="0.18"/>
+        <circle cx="${mx}" cy="${my}" r="14" fill="${pal.s3}" opacity="0.16"/>
         ${nodes}
         <text x="14" y="${H - 12}" fill="${pal.muted}" font-size="11">点击任意基地节点对比“工枢热启动” vs “从零冷启动” 8 批可行率</text>
       </svg>
@@ -730,7 +834,7 @@
   }
 
   // =========================================================================
-  // 5. BENCHMARK SINGLE-AXIS BAR & QUADRANT CHARTS (SECTION 7)
+  // 5. BENCHMARK SINGLE-AXIS BAR & QUADRANT CHARTS (SECTION 5/6)
   // =========================================================================
   function renderGroupedBars(container, config) {
     const pal = palette();
@@ -747,14 +851,14 @@
       const val = (yMax * i) / 4;
       const y = sy(val);
       grid += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="${pal.grid}"/>`;
-      grid += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="${pal.muted}" font-size="11" font-family="monospace">${config.yFmt ? config.yFmt(val) : Math.round(val)}</text>`;
+      grid += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="${pal.muted}" font-size="10.5" font-family="monospace">${config.yFmt ? config.yFmt(val) : Math.round(val)}</text>`;
     }
 
     const nGroups = config.categories.length;
     const nSeries = config.series.length;
     const groupW = pw / nGroups;
     const barGap = 4;
-    const barW = Math.min(34, (groupW * 0.64 - barGap * (nSeries - 1)) / nSeries);
+    const barW = Math.min(32, (groupW * 0.62 - barGap * (nSeries - 1)) / nSeries);
 
     let bars = "";
     config.categories.forEach((cat, gi) => {
@@ -767,25 +871,25 @@
         const x = startX + si * (barW + barGap);
         const y = sy(val);
         const bh = Math.max(2, pad.t + ph - y);
-        // 4px top rounded bar anchored cleanly to baseline
-        const r = Math.min(4, bh);
+        // Precision CNC milled 1.5px top corner anchored flat to baseline
+        const r = Math.min(1.5, bh);
         const path = `M${x},${y + r} Q${x},${y} ${x + r},${y} L${x + barW - r},${y} Q${x + barW},${y} ${x + barW},${y + r} L${x + barW},${pad.t + ph} L${x},${pad.t + ph} Z`;
         bars += `
           <g class="bar-hit" data-gi="${gi}" data-si="${si}" style="cursor:pointer">
             <path d="${path}" fill="${ser.color}"/>
-            <text x="${x + barW * 0.5}" y="${y - 6}" text-anchor="middle" fill="${pal.ink}" font-size="11" font-family="monospace">${config.valFmt ? config.valFmt(val) : val}</text>
+            <text x="${x + barW * 0.5}" y="${y - 6}" text-anchor="middle" fill="${pal.ink}" font-size="10.8" font-weight="600" font-family="monospace">${config.valFmt ? config.valFmt(val) : val}</text>
           </g>
         `;
       });
 
-      bars += `<text x="${gx}" y="${H - 22}" text-anchor="middle" fill="${pal.sub}" font-size="12">${cat}</text>`;
+      bars += `<text x="${gx}" y="${H - 20}" text-anchor="middle" fill="${pal.sub}" font-size="11.8">${cat}</text>`;
     });
 
     container.innerHTML = `
       <div class="svg-chart-wrap">
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${config.title}">
           ${grid}
-          <line x1="${pad.l}" y1="${pad.t + ph}" x2="${W - pad.r}" y2="${pad.t + ph}" stroke="${pal.border}"/>
+          <line x1="${pad.l}" y1="${pad.t + ph}" x2="${W - pad.r}" y2="${pad.t + ph}" stroke="${pal.border}" stroke-width="1.2"/>
           ${bars}
         </svg>
         <div class="chart-tooltip"></div>
@@ -803,7 +907,7 @@
         tip.innerHTML = `
           <div style="font-weight:700;margin-bottom:3px">${config.categories[gi]}</div>
           <div>${ser.name}: <strong class="mono">${config.valFmt ? config.valFmt(ser.values[gi]) : ser.values[gi]}</strong></div>
-          <div style="margin-top:4px;color:var(--ink-secondary)">${config.notes ? config.notes[gi] : ""}</div>
+          <div style="margin-top:4px;opacity:0.78">${config.notes ? config.notes[gi] : ""}</div>
         `;
         const px = ev.clientX - rect.left;
         const py = ev.clientY - rect.top;
@@ -834,9 +938,9 @@
       const col = colorMap[pt.group] || pal.s1;
       ptsSvg += `
         <g class="quad-pt" data-idx="${idx}" style="cursor:pointer" tabindex="0" role="button">
-          ${isOurs ? `<circle cx="${cx}" cy="${cy}" r="18" fill="${col}" opacity="0.22"/>` : ""}
-          <circle cx="${cx}" cy="${cy}" r="${isOurs ? 9 : 7}" fill="${col}" stroke="${pal.surface}" stroke-width="2"/>
-          <text x="${cx + (pt.x > 72 ? -12 : 12)}" y="${cy + 4}" text-anchor="${pt.x > 72 ? "end" : "start"}" fill="${pal.ink}" font-size="${isOurs ? 13 : 12}" font-weight="${isOurs ? "700" : "500"}">${pt.name}</text>
+          ${isOurs ? `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 2"/>` : ""}
+          <circle cx="${cx}" cy="${cy}" r="${isOurs ? 8 : 6}" fill="${col}" stroke="${pal.elevated}" stroke-width="2"/>
+          <text x="${cx + (pt.x > 72 ? -13 : 12)}" y="${cy + 4}" text-anchor="${pt.x > 72 ? "end" : "start"}" fill="${pal.ink}" font-size="${isOurs ? 12.8 : 11.8}" font-weight="${isOurs ? "700" : "500"}">${pt.name}</text>
         </g>
       `;
     });
@@ -844,11 +948,11 @@
     container.innerHTML = `
       <div class="svg-chart-wrap">
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${quadrantData.title}">
-          <rect x="${midX}" y="${pad.t}" width="${W - pad.r - midX}" height="${midY - pad.t}" fill="${pal.s2}" opacity="0.06"/>
+          <rect x="${midX}" y="${pad.t}" width="${W - pad.r - midX}" height="${midY - pad.t}" fill="${pal.s2}" opacity="0.05"/>
           <line x1="${midX}" y1="${pad.t}" x2="${midX}" y2="${pad.t + ph}" stroke="${pal.border}" stroke-dasharray="4 4"/>
           <line x1="${pad.l}" y1="${midY}" x2="${W - pad.r}" y2="${midY}" stroke="${pal.border}" stroke-dasharray="4 4"/>
-          <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="none" stroke="${pal.border}"/>
-          <text x="${W - pad.r - 8}" y="${pad.t + 18}" text-anchor="end" fill="${pal.sub}" font-size="11">物理原生 + 产线直达闭环区</text>
+          <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="none" stroke="${pal.border}" stroke-width="1.2"/>
+          <text x="${W - pad.r - 8}" y="${pad.t + 18}" text-anchor="end" fill="${pal.sub}" font-size="11" font-weight="600">物理原生 + 产线直达闭环区</text>
           <text x="${pad.l + pw * 0.5}" y="${H - 10}" text-anchor="middle" fill="${pal.sub}" font-size="12">物理原生成熟度（机理建模 · CAE 耦合 · 硬安全约束）</text>
           <text x="16" y="${pad.t + ph * 0.5}" text-anchor="middle" fill="${pal.sub}" font-size="12" transform="rotate(-90 16 ${pad.t + ph * 0.5})">产线闭环与组织协同能力</text>
           ${ptsSvg}

@@ -9,7 +9,7 @@
   let LIVE_API_OK = false;
 
   const state = {
-    theme: "dark",
+    theme: "light",
     domain: "tire",
     heroLayer: "thermal",
     heroHotspotId: "shoulder_core",
@@ -134,7 +134,7 @@
     $("#themeToggleBtn").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", state.theme);
-      $("#themeToggleText").textContent = state.theme === "dark" ? "蓝图浅色" : "深钛暗室";
+      $("#themeToggleText").textContent = state.theme === "dark" ? "工业白展厅" : "暗黑机箱";
       // Re-render all SVG/Canvas visuals with newly selected validated theme tokens
       drawHeroFrame();
       drawField2DFrame();
