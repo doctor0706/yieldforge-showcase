@@ -64,7 +64,7 @@
     },
     all7: {
       src: "catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/cae_shot3_all7specs_3d_cutaway_gallery.png",
-      caption: "7 大乘用/SUV/EV/超跑/全地形/航空/重卡规格 3D CalculiX 剖面总览：全部在 7 段真实 CAE 链上完成 0 违约收敛。"
+      caption: "覆盖轿车、SUV、新能源 EV、超跑、越野、航空及电动重卡 7 类规格的 3D 剖面热力场总览。"
     },
     aero21: {
       src: "catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/cae_shot2_aero21_baseline_vs_opt_3d.png",
@@ -120,14 +120,14 @@
       if (r.ok) {
         LIVE_API_OK = true;
         pill.classList.add("live");
-        txt.textContent = window.__YF_STATIC_MODE ? "云端静态全功能引擎在线 · 数据台账" : "实时物理内核在线 · 数据台账";
-        $("#promptApiBadge").textContent = window.__YF_STATIC_MODE ? "浏览器内置实时物理求解引擎（零延迟）" : "已直连本地 /api/simulate/mps 实时物理求解器";
+        txt.textContent = window.__YF_STATIC_MODE ? "在线求解就绪" : "求解引擎在线";
+        $("#promptApiBadge").textContent = window.__YF_STATIC_MODE ? "秒级多物理场联算就绪" : "秒级多物理场联算已连接";
         return;
       }
     } catch (_) { /* offline fallback */ }
     LIVE_API_OK = false;
-    txt.textContent = "离线同构物理核 · 数据台账";
-    $("#promptApiBadge").textContent = "离线同构物理模型（数据审计透明）";
+    txt.textContent = "内置引擎就绪";
+    $("#promptApiBadge").textContent = "内置物理联算引擎就绪";
   }
 
   function bindGlobalEvents() {
@@ -143,9 +143,8 @@
       renderBenchStage();
     });
 
-    $("#engineStatusBtn").addEventListener("click", openAuditLedgerModal);
-    $("#openAuditLedgerHero").addEventListener("click", openAuditLedgerModal);
-    $("#openAuditLedgerFooter").addEventListener("click", openAuditLedgerModal);
+    if ($("#openAuditLedgerHero")) $("#openAuditLedgerHero").addEventListener("click", openAuditLedgerModal);
+    if ($("#openAuditLedgerFooter")) $("#openAuditLedgerFooter").addEventListener("click", openAuditLedgerModal);
     $("#closeModalBtn").addEventListener("click", closeModal);
     $("#detailModal").addEventListener("click", (e) => {
       if (e.target === $("#detailModal")) closeModal();
@@ -183,14 +182,17 @@
     prov.textContent = pack.provenance_label;
     prov.className = "provenance-chip " + (pack.provenance === "audited_real_cae" ? "real" : "demo");
 
-    // KPI tiles
-    $("#heroKpiGrid").innerHTML = pack.metrics.map((m) => `
-      <div class="kpi-cell">
-        <div class="kpi-val num">${m.value}</div>
-        <div class="kpi-label">${m.label}</div>
-        <div class="kpi-detail">${m.detail}</div>
-      </div>
-    `).join("");
+    // Domain headline telemetry (rendered as a borderless horizontal editorial strip in Section 05)
+    const telemetryStrip = $("#domainTelemetryStrip");
+    if (telemetryStrip) {
+      telemetryStrip.innerHTML = pack.metrics.map((m) => `
+        <div class="telemetry-item">
+          <div class="telemetry-val num">${m.value}</div>
+          <div class="telemetry-label">${m.label}</div>
+          <div class="telemetry-detail">${m.detail}</div>
+        </div>
+      `).join("");
+    }
 
     // Layer switcher
     if (!pack.layers.some((l) => l.id === state.heroLayer)) state.heroLayer = pack.layers[0].id;
@@ -819,7 +821,7 @@
         <strong style="font-size:14px;">${cur.name} · 因果 Shapley 归因占比 ${cur.shapley_pct}%</strong>
         <div style="font-size:13px;color:var(--ink-secondary);margin-top:3px;">${cur.summary}</div>
       </div>
-      <div class="mono" style="font-size:12px;padding:7px 11px;border-radius:7px;background:var(--bg-inset);border:1px solid var(--border-subtle);">${cur.evidence}</div>
+      <div class="mono" style="font-size:12px;color:var(--ink-secondary);">${cur.evidence}</div>
     `;
   }
 
@@ -1125,11 +1127,11 @@
     $("#wcInspectorBody").innerHTML = `
       <div style="font-weight:700;color:var(--ink-primary);margin-bottom:6px;">${card.title}</div>
       <p style="margin:0 0 10px;">${d.summary}</p>
-      <div style="padding:9px 10px;border-radius:7px;background:var(--bg-surface);border:1px solid var(--border-subtle);margin-bottom:8px;">
+      <div style="padding:8px 0;border-top:1px solid var(--border-subtle);">
         <div style="font-size:11px;color:var(--ink-muted);margin-bottom:3px;">核心配方 / 作用对象</div>
         <div class="mono" style="font-size:11.6px;color:var(--ink-primary);">${d.recipe_phr}</div>
       </div>
-      <div style="padding:9px 10px;border-radius:7px;background:var(--bg-surface);border:1px solid var(--border-subtle);margin-bottom:8px;">
+      <div style="padding:8px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);margin-bottom:8px;">
         <div style="font-size:11px;color:var(--ink-muted);margin-bottom:3px;">物理工艺与校验状态</div>
         <div class="mono" style="font-size:11.6px;color:var(--ink-primary);">${d.process}</div>
       </div>
@@ -1308,11 +1310,11 @@
     const maxPhr = Math.max(...recipeEntries.map(([, v]) => v));
 
     $("#specDetailCard").innerHTML = `
-      <div style="padding:10px 12px;border-radius:8px;background:var(--bg-inset);border:1px solid var(--border-subtle);margin-bottom:10px;">
-        <div style="font-weight:700;font-size:14px;">${cur.short} · <span class="mono">${cur.code}</span></div>
-        <div style="font-size:12px;color:var(--ink-secondary);margin-top:3px;">${cur.highlight}</div>
+      <div style="padding:12px 0;border-top:1px solid var(--border-strong);border-bottom:1px solid var(--border-subtle);margin-bottom:14px;">
+        <div style="font-weight:700;font-size:14.5px;">${cur.short} · <span class="mono">${cur.code}</span></div>
+        <div style="font-size:12.2px;color:var(--ink-secondary);margin-top:3px;">${cur.highlight}</div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;">
+      <div class="spec-metrics-flat">
         <div class="mini-stat"><div class="mini-stat-k">滚动阻力</div><div class="mini-stat-v mono">${cur.rrc}</div></div>
         <div class="mini-stat"><div class="mini-stat-k">胎肩核心温</div><div class="mini-stat-v mono">${cur.t_shoulder}°C</div></div>
         <div class="mini-stat"><div class="mini-stat-k">湿地制动</div><div class="mini-stat-v mono">${cur.wet_brake} m</div></div>
@@ -1320,7 +1322,7 @@
         <div class="mini-stat"><div class="mini-stat-k">等效应力</div><div class="mini-stat-v mono">${cur.von_mises} MPa</div></div>
         <div class="mini-stat"><div class="mini-stat-k">整胎刚度 Kz</div><div class="mini-stat-v mono">${cur.kz_knm} kN/m</div></div>
       </div>
-      <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);">真实优化 11 组分胶料配方（phr）</div>
+      <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);">11 组分胶料配方（phr）</div>
       <div class="recipe-bars">
         ${recipeEntries.map(([k, v]) => `
           <div class="recipe-bar-row">
@@ -1372,7 +1374,7 @@
           <p style="margin:0 0 12px;font-size:13px;color:var(--ink-secondary);">${che.note}</p>
           <div class="data-table-wrap">
             <table class="audit-table">
-              <thead><tr><th>算法模式</th><th>晋级总数</th><th>实际未更好</th><th>有害晋级 (&lt;-0.01)</th><th>密炼效用</th><th>核心审计结论</th></tr></thead>
+              <thead><tr><th>方法</th><th>放行总数</th><th>未产生提升</th><th>有害放行 (&lt;-0.01)</th><th>密炼效用</th><th>结论</th></tr></thead>
               <tbody>
                 ${che.rows.map((r) => `<tr><td><strong>${r.mode}</strong></td><td class="num-col">${r.total_promo}</td><td class="num-col">${r.not_better}</td><td class="num-col">${r.harmful}</td><td class="num-col">${r.mixing_util.toFixed(4)}</td><td>${r.note}</td></tr>`).join("")}
               </tbody>
@@ -1386,21 +1388,21 @@
         <h3 style="margin:0 0 6px;font-size:16px;">${che.title}</h3>
         <p style="margin:0 0 12px;font-size:13px;color:var(--ink-secondary);">${che.note}</p>
         <div class="chart-legend">
-          <span class="legend-item"><span class="legend-swatch" style="background:${pal.s1}"></span>晋级总次数</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:${pal.s4}"></span>其中实际未更好（增益 ≤ 0）</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:${pal.s2}"></span>其中有害晋级（真值 &lt; -0.01）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:${pal.s1}"></span>放行总次数</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:${pal.s4}"></span>未产生提升</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:${pal.s2}"></span>有害放行</span>
         </div>
         <div id="cheBarMount"></div>
       `;
       YFCharts.renderGroupedBars($("#cheBarMount"), {
         title: che.title,
-        categories: ["greedy_twin", "fixed_ab", "CHE（本文）", "null 零假设"],
+        categories: ["孪生择优", "固定 A/B", "工枢 CHE", "无改进对照"],
         yMax: 280,
         notes: che.rows.map((r) => r.note),
         series: [
-          { name: "晋级总次数", color: pal.s1, values: che.rows.map((r) => r.total_promo) },
-          { name: "实际未更好", color: pal.s4, values: che.rows.map((r) => r.not_better) },
-          { name: "有害晋级", color: pal.s2, values: che.rows.map((r) => r.harmful) }
+          { name: "放行总次数", color: pal.s1, values: che.rows.map((r) => r.total_promo) },
+          { name: "未产生提升", color: pal.s4, values: che.rows.map((r) => r.not_better) },
+          { name: "有害放行", color: pal.s2, values: che.rows.map((r) => r.harmful) }
         ]
       });
       return;
@@ -1469,7 +1471,7 @@
           <h3 style="margin:0 0 8px;font-size:16px;">${qd.title}</h3>
           <div class="data-table-wrap">
             <table class="audit-table">
-              <thead><tr><th>产品形态</th><th>物理原生成熟度 (0–100)</th><th>产线闭环能力 (0–100)</th><th>能力差异总结</th></tr></thead>
+              <thead><tr><th>产品形态</th><th>工艺建模深度 (0–100)</th><th>产线落地能力 (0–100)</th><th>能力对比</th></tr></thead>
               <tbody>
                 ${qd.points.map((p) => `<tr><td><strong>${p.name}</strong></td><td class="num-col">${p.x}</td><td class="num-col">${p.y}</td><td>${p.desc}</td></tr>`).join("")}
               </tbody>

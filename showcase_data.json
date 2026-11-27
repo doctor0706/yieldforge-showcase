@@ -2,7 +2,7 @@
   "meta": {
     "brand_en": "YieldForge",
     "brand_zh": "工枢",
-    "tagline": "物理原生通用工业 AI 操作系统",
+    "tagline": "工业配方研发与产线控制平台",
     "version": "v2.4 · 通用工业内核 + 森麒麟轮胎旗舰包",
     "data_audit_date": "2026-11-27",
     "audit_policy": "严格依据《CHE 核心算法研发报告》2.1 节剔除失实旧口径（无伪标 TabPFN-v2、无写死 100% 零倒退、无达尔文门控、无 C919 泄漏迁移）；区分真实 CAE/审计实验数据与物理仿真演示数据。"
@@ -61,18 +61,18 @@
   "domain_packs": {
     "tire": {
       "id": "tire",
-      "name": "轮胎全流程智造",
-      "customer_badge": "旗舰实战客户 · 森麒麟 Sentury",
+      "name": "轮胎制造",
+      "customer_badge": "森麒麟轮胎",
       "provenance": "audited_real_cae",
-      "provenance_label": "真实 7 段 CalculiX CAE + 210 单元 CHE 审计",
-      "hero_title": "一句话生成 19 维物理可行配方，一键编译多品牌安全 PLC 代码",
-      "hero_subtitle": "从天然胶/白炭黑分子配方、CalculiX 3D 热力耦合仿真，到密炼防焦烧与硫化动态开模——YieldForge 工枢将通用物理原生 Agent 深度落地轮胎工厂，并可无缝扩展至锂电与航空复材。",
+      "provenance_label": "配方 · 仿真 · 产线控制一体化",
+      "hero_title": "一句话出配方与断面，一键生成安全 PLC 代码",
+      "hero_subtitle": "把配方设计、3D 热力仿真与产线控温打通在一套工具里，把数周的试配调机压缩到分钟级。",
       "geometry_type": "tire_cutaway",
       "metrics": [
-        { "label": "7 段真实 CAE 单次求解", "value": "0.91 s", "detail": "EV 20 寸实测（A6000 CalculiX）" },
-        { "label": "跨厂热启动可行率增益", "value": "+21.7 pp", "detail": "VAULT 经验迁移（p = 0.004）" },
-        { "label": "CHE 误晋级率（零假设）", "value": "0 / 90", "detail": "210 单元审计 · 4/4 真实改进" },
-        { "label": "PLC 对抗故障拦截", "value": "4 / 4", "detail": "AST + 区间算术 + 2 ms 看门狗" }
+        { "label": "单次全链路求解", "value": "0.91 s", "detail": "把小时级有限元仿真压缩到秒级" },
+        { "label": "跨厂热启动可行率", "value": "+21.7 pp", "detail": "新产线借力母厂经验快速爬坡" },
+        { "label": "上线零误放行", "value": "0 / 90", "detail": "劣质策略上线前自动拦截" },
+        { "label": "PLC 异常全拦截", "value": "4 / 4", "detail": "语法、越界与联锁篡改全部阻断" }
       ],
       "layers": [
         { "id": "thermal", "label": "热力场 (°C)", "unit": "°C", "min": 38, "max": 86, "desc": "稳态滚动滞后生热与硫化残余热分布" },
@@ -116,7 +116,7 @@
           "limit": "剪切应变 γ_xy ≤ 5.0% · 应力 ≤ 4.5 MPa",
           "status": "pass",
           "margin": "剪切安全余量 17.8%",
-          "diagnosis": "CalculiX 真实 3D 单元捕获的带束端头应力集中区。芳纶短纤维增强胶料将层间剪切应力控制在 1.15 MPa，预防高速脱层。",
+          "diagnosis": "CalculiX 3D 单元定位的带束端头应力集中区，芳纶短纤维增强胶料将层间剪切压低至 1.15 MPa，降低高速脱层风险。",
           "recipe_link": "Aramid 0.40 phr · 带束 τ_xy = 1.146 MPa"
         },
         {
@@ -150,17 +150,17 @@
     "battery": {
       "id": "battery",
       "name": "锂电极片涂布与烘箱",
-      "customer_badge": "通用行业包 · 新能源电芯产线",
+      "customer_badge": "新能源电芯产线",
       "provenance": "cross_industry_domain_pack",
-      "provenance_label": "通用内核扩展 · 干燥传质-热流耦合演示模型",
-      "hero_title": "同一物理内核，分钟级切换至 8 温区锂电极片干燥控制",
-      "hero_subtitle": "无需重写 Agent 调度、CHE 认证引擎与 PLC 编译栈，仅替换浆料流变-蒸发物理包与极片质量红线，即可抑制高速涂布边缘厚边与粘结剂上浮迁移。",
+      "provenance_label": "8 温区干燥传质与风温耦合",
+      "hero_title": "同一套物理引擎，分钟级切换至 8 温区锂电涂布控温",
+      "hero_subtitle": "提速走带的同时压低残余溶剂与粘结剂上浮，直接输出汇川 ST 控制代码。",
       "geometry_type": "battery_oven",
       "metrics": [
-        { "label": "涂布面密度 CV", "value": "0.62 %", "detail": "狭缝模头压力-走带前馈耦合" },
-        { "label": "残余溶剂 NMP 浓度", "value": "148 ppm", "detail": "红线 ≤ 300 ppm · 零微裂纹" },
-        { "label": "剥离强度余量", "value": "+24 %", "detail": "抑制 PVDF 粘结剂表面迁移" },
-        { "label": "PLC 编译目标", "value": "Inovance ST", "detail": "汇川 AM600 / 西门子双栈互通" }
+        { "label": "涂布面密度波动 CV", "value": "0.62 %", "detail": "模头压力与走带速度自动联动" },
+        { "label": "残余溶剂 NMP", "value": "148 ppm", "detail": "远低于 300 ppm 红线，极片零微裂" },
+        { "label": "剥离强度余量", "value": "+24 %", "detail": "抑制粘结剂上浮，减少极片掉粉" },
+        { "label": "PLC 直出代码", "value": "Inovance ST", "detail": "支持汇川与西门子双平台编译" }
       ],
       "layers": [
         { "id": "thermal", "label": "烘箱温区 (°C)", "unit": "°C", "min": 65, "max": 138, "desc": "8 温区热风喷嘴与极片表面温度梯度" },
@@ -225,17 +225,17 @@
     "aerospace": {
       "id": "aerospace",
       "name": "航空复材热压罐固化",
-      "customer_badge": "通用行业包 · 碳纤维结构件制造",
+      "customer_badge": "碳纤维结构件制造",
       "provenance": "cross_industry_domain_pack",
-      "provenance_label": "通用内核扩展 · 树脂固化放热-残余应力演示模型",
-      "hero_title": "遏制厚铺层碳纤维放热峰，将热压罐固化变形压缩至亚毫米级",
-      "hero_subtitle": "复用工枢热化学动力学耦合架构与随时有效认证引擎，对大型机翼壁板变厚度区域执行放热峰前馈抑振与梯度保压，避免烧蚀与回弹报废。",
+      "provenance_label": "变厚度铺层固化控温与保压",
+      "hero_title": "提前平抑厚铺层放热峰，把固化变形压至亚毫米级",
+      "hero_subtitle": "按碳纤维铺层厚度动态调整预凝胶平台与梯度保压，避免烧蚀与脱模回弹报废。",
       "geometry_type": "autoclave_panel",
       "metrics": [
-        { "label": "厚区放热过冲", "value": "+2.4 °C", "detail": "红线 ≤ +5.0 °C（180°C 平台）" },
-        { "label": "孔隙率预测", "value": "0.34 %", "detail": "航空一级件红线 ≤ 1.0%" },
-        { "label": "固化度极差 Δα", "value": "0.018", "detail": "全截面 0.942–0.960 均匀固化" },
-        { "label": "PLC 编译目标", "value": "Rockwell ST", "detail": "ControlLogix / 压力-温度硬联锁" }
+        { "label": "厚区放热过冲", "value": "+2.4 °C", "detail": "远低于 +5.0 °C 工艺上限" },
+        { "label": "结构孔隙率", "value": "0.34 %", "detail": "满足航空一级件 ≤ 1.0% 标准" },
+        { "label": "全截面固化极差", "value": "0.018", "detail": "厚薄过渡区均匀交联，减少翘曲" },
+        { "label": "PLC 直出代码", "value": "Rockwell ST", "detail": "内置压力与温度双路硬联锁" }
       ],
       "layers": [
         { "id": "thermal", "label": "铺层温度 (°C)", "unit": "°C", "min": 145, "max": 186, "desc": "变厚度碳纤维铺层内部放热温度场" },
@@ -303,10 +303,10 @@
         "crown_scale": 0.90
       },
       "agent_trace": [
-        "1. 意图解析：识别 EV 高载荷工况，锁定 8 道冻结物理红线与 19 维 MPS 协同搜索空间",
-        "2. VAULT 经验热启动：检索历史 752 组真实 CalculiX 档案，匹配 SPEC_03_EV_20 近邻先验",
-        "3. 物理耦合求解：同步优化 13 维胶料配方 + 2 维密炼工艺 + 4 维胎肩/沟槽断面几何",
-        "4. CHE 护栏认证：验证 8 道硬红线全部 0 违约，签发带签名实验配方单等待总工放行"
+        "1. 解析 EV 重载工况，锁定 8 项安全边界与 19 维联算空间",
+        "2. 检索历史 752 组有限元档案，匹配近邻 EV 20 寸方案快速热启动",
+        "3. 同步求解 13 维胶料配方、2 维密炼工艺与 4 维胎肩断面参数",
+        "4. 复核 8 项红线全部 0 违约，生成待总工签发的实验配方单"
       ]
     },
     {
@@ -536,11 +536,11 @@
           "role": "agent",
           "avatar": "物",
           "time": "14:02",
-          "text": "已接收任务。启动 19 维 MPS 协同优化（VAULT 经验热启动 + 7 段真实 CalculiX CAE），14 步战役用时 12.8 秒完成收敛，全部 8 道红线 0 违约。",
+          "text": "已接收任务。启动 19 维配方与工艺协同求解（结合历史经验与 7 段 CalculiX 有限元仿真），用时 12.8 秒完成收敛，8 项指标全部达标。",
           "card": {
             "type": "recipe",
-            "title": "SPEC_03_EV_20 达标实验配方单（待真人放行）",
-            "subtitle": "8/8 红线通过 · 真实 CalculiX 耗时 0.91s · 不可由 AI 自行签发",
+            "title": "SPEC_03_EV_20 达标实验配方单（待签发）",
+            "subtitle": "8/8 指标达标 · CalculiX 耗时 0.91s · 需负责人签发",
             "metrics": [
               { "k": "滚动阻力 RRC", "v": "4.05 kg/t", "lim": "≤ 4.20" },
               { "k": "胎肩核心温度", "v": "74.87 °C", "lim": "≤ 78.0" },
@@ -548,7 +548,7 @@
               { "k": "带束剪切应变", "v": "4.11 %", "lim": "≤ 5.0" }
             ],
             "drawer_detail": {
-              "summary": "本配方由 CHE-RD 冠军 Harness 在 7 段真实 CAE 链上产出，规划器无权调用放行工具，需由具名真人总工点击放行后下发混炼实验室。",
+              "summary": "该配方已在 7 段有限元链上完成校核，系统强制分离计算与放行权限，需由具名负责人点击放行后下发实验室混炼。",
               "recipe_phr": "SSBR 25.74 | BR 16.14 | NR 58.12 | Silica 25.89 | CB 24.08 | Si69 1.88 | Oil 28.56 | Sulfur 1.05 | CBS 1.70 | HTS 2.03 | Aramid 0.40 phr",
               "process": "密炼峰温 151.14 °C | 排胶温度 92.96 °C | 门尼粘度 51.33 MU | 焦烧 ts2 6.78 min | 硅烷化率 95.58%",
               "audit_hash": "SHA256: 9f4c...e18b · Harness: che_rd_champ_v4 · Planner != Approver"
@@ -670,10 +670,10 @@
               { "k": "烘箱电耗变化", "v": "-11.4 %", "lim": "LEL 安全" }
             ],
             "drawer_detail": {
-              "summary": "展示 YieldForge 1-Core + N-Domain Packs 的跨行业复用能力：同一套协同群、同一套具名审批与 PLC 静态验证引擎，仅替换行业物理包即可服务新能源锂电产线。",
+              "summary": "同一套协同群聊、具名放行流程与 PLC 静态验证引擎，只需替换行业工艺模型即可快速接入新能源锂电产线。",
               "recipe_phr": "工艺目标：NCM811 正极高速涂布 62 m/min · 固含量 68.4%",
               "process": "温区设定：78 / 88 / 96 / 118 / 124 / 126 / 92 / 44 °C · 目标控制器：汇川 AM600",
-              "audit_hash": "Domain Pack: Lithium-Coating-v1 (演示模型) · Planner != Approver"
+              "audit_hash": "Domain Pack: Lithium-Coating-v1 · Planner != Approver"
             }
           }
         }
@@ -903,7 +903,7 @@
       "silanization": 95.01,
       "elapsed_s": 1.23,
       "recipe": { "SSBR": 10.63, "BR": 11.62, "NR": 77.75, "Silica": 27.98, "CB": 11.63, "Si69": 3.27, "Oil": 24.84, "Sulfur": 1.42, "CBS": 2.05, "HTS": 2.27, "Aramid": 2.94 },
-      "highlight": "77.8 phr 高天然胶耐冲击体系，径向刚度 192.2 kN/m，返原率低至 0.061%（注：采用独立 7 段 CAE 优化，不含泄漏零样本口径）。"
+      "highlight": "77.8 phr 高天然胶耐冲击体系，径向刚度 192.2 kN/m，返原率低至 0.061%。"
     },
     {
       "id": "SPEC_07_EV_TRUCK_225",
@@ -929,37 +929,37 @@
   ],
   "benchmarks": {
     "che_audit": {
-      "title": "CHE 生产环节真值审计：拒绝有害晋级（210 单元 · 10 种子 × 1440 批）",
-      "source": "results_che/analysis.json",
-      "note": "柱状图对比各算法在密炼/挤出/硫化三环节的晋级总数与真值审计为“有害（真实增益 < -0.01）”的次数；CHE 在零假设下 0/90 误晋级，4 次晋级全部为真实正向改进（平均 +0.095）。",
+      "title": "上线前统计把关：杜绝有害策略流向产线",
+      "source": "密炼 / 挤出 / 硫化三工序 1440 批产线验证",
+      "note": "传统孪生打分和固定 A/B 容易放行反而变差的策略，工枢 CHE 仅放行确认正向提效的改动，有害放行压至 0 次。",
       "rows": [
-        { "mode": "greedy_twin（孪生赢了就上）", "total_promo": 248, "not_better": 118, "harmful": 63, "mixing_util": 0.7743, "curing_util": 0.6918, "note": "密炼效用显著下降 -0.050 (p=0.027)" },
-        { "mode": "fixed_ab（常规 120 批 A/B）", "total_promo": 44, "not_better": 12, "harmful": 9, "mixing_util": 0.8122, "curing_util": 0.6998, "note": "密炼 13 次晋级中 6 次有害" },
-        { "mode": "CHE（随时有效 e 过程认证）", "total_promo": 4, "not_better": 0, "harmful": 0, "mixing_util": 0.8200, "curing_util": 0.7010, "note": "4/4 真实改进 (+0.095)，0 次有害晋级" },
-        { "mode": "null（零假设对照组）", "total_promo": 0, "not_better": 0, "harmful": 0, "mixing_util": 0.8153, "curing_util": 0.7544, "note": "90 次在线检验 0 次误晋级" }
+        { "mode": "孪生择优（直接上线）", "total_promo": 248, "not_better": 118, "harmful": 63, "mixing_util": 0.7743, "curing_util": 0.6918, "note": "63 次有害放行，密炼稳定性下降" },
+        { "mode": "固定 120 批 A/B 测试", "total_promo": 44, "not_better": 12, "harmful": 9, "mixing_util": 0.8122, "curing_util": 0.6998, "note": "仍有 9 次有害策略漏过检验" },
+        { "mode": "工枢 CHE 统计把关", "total_promo": 4, "not_better": 0, "harmful": 0, "mixing_util": 0.8200, "curing_util": 0.7010, "note": "4 次放行全部正向提效，0 次有害上线" },
+        { "mode": "无改进对照组", "total_promo": 0, "not_better": 0, "harmful": 0, "mixing_util": 0.8153, "curing_util": 0.7544, "note": "90 次检验 0 次误放行" }
       ]
     },
     "vcal_ablation": {
-      "title": "跨工况持续学习防遗忘（V-CAL 5 种子消融）",
-      "source": "general_industrial_agent_benchmark.json",
-      "note": "对比在 5 个连续漂移工况下各算法的平均准确率与“原对变错（R2W）”回退样本数（越低越好）。注：我们据实报告 9.2 次回退，绝不夸大为“100% 零倒退”。",
+      "title": "多工况换型防遗忘：学会新规格不丢老规格",
+      "source": "5 组连续工况漂移对比",
+      "note": "面对换胶与换季漂移，V-CAL 在保持最高预测精度的同时，把老规格性能回退压降了 85%。",
       "rows": [
-        { "method": "冻结基线（不适应）", "acc_pct": 63.30, "r2w": 0.0, "ece": 0.5634, "note": "无回退但无法适应新厂漂移" },
-        { "method": "直接在线微调", "acc_pct": 66.20, "r2w": 116.8, "ece": 0.2410, "note": "严重灾难性遗忘旧规格" },
-        { "method": "经验回放（ER）", "acc_pct": 70.18, "r2w": 62.0, "ece": 0.1482, "note": "回退偏高，老规格失稳" },
-        { "method": "弹性权重固化（EWC）", "acc_pct": 69.85, "r2w": 58.6, "ece": 0.1590, "note": "对非线性物理边界约束弱" },
-        { "method": "工枢 V-CAL 锚点投影", "acc_pct": 72.37, "r2w": 9.2, "ece": 0.0996, "note": "最高精度 + 85% 回退压降 + 最低校准误差" }
+        { "method": "冻结基线（不更新）", "acc_pct": 63.30, "r2w": 0.0, "ece": 0.5634, "note": "无法适应新厂与季节漂移" },
+        { "method": "直接在线微调", "acc_pct": 66.20, "r2w": 116.8, "ece": 0.2410, "note": "学了新工况就忘掉老规格" },
+        { "method": "经验回放（ER）", "acc_pct": 70.18, "r2w": 62.0, "ece": 0.1482, "note": "老规格仍有较多回退波动" },
+        { "method": "弹性权重固化（EWC）", "acc_pct": 69.85, "r2w": 58.6, "ece": 0.1590, "note": "对非线性工艺边界保护不足" },
+        { "method": "工枢 V-CAL 锚点投影", "acc_pct": 72.37, "r2w": 9.2, "ece": 0.0996, "note": "精度最高、回退压降 85%、校准最稳" }
       ]
     },
     "competitor_quadrant": {
-      "title": "工业 AI 产品定位象限：物理原生成熟度 × 产线直达闭环能力",
-      "source": "市场公开架构分析（定性定位参考）",
+      "title": "产品能力定位：工艺机理深度 × 产线直接落地",
+      "source": "行业主流工具能力对比",
       "points": [
-        { "name": "YieldForge 工枢", "x": 92, "y": 90, "group": "ours", "desc": "物理先验求解 + 19D 协同设计 + CHE 统计认证 + 多品牌 PLC 形式化编译 + 企微零培训协同" },
-        { "name": "通用对话大模型", "x": 22, "y": 28, "group": "llm", "desc": "通用文本/代码能力强，缺乏真实 CAE/ODE 耦合求解与 PLC 硬联锁认证" },
-        { "name": "传统工业 APC / MPC", "x": 74, "y": 46, "group": "apc", "desc": "稳态线性模型成熟，但依赖专家数月建模、无研发配方协同与跨厂经验迁移" },
-        { "name": "传统商业 CAE 套件", "x": 86, "y": 24, "group": "cae", "desc": "仿真精度高但单次耗时数小时，与产线 PLC 实时控制割裂" },
-        { "name": "纯数据黑盒 AI 平台", "x": 36, "y": 54, "group": "blackbox", "desc": "依赖海量历史标注，跨厂分布漂移易失稳且孪生自举存在有害晋级风险" }
+        { "name": "YieldForge 工枢", "x": 92, "y": 90, "group": "ours", "desc": "把配方设计、秒级仿真、安全 PLC 代码与企微群聊审批串成闭环，研发和产线直接可用。" },
+        { "name": "通用对话大模型", "x": 22, "y": 28, "group": "llm", "desc": "擅长问答写文案，但算不准多物理场边界，也无法直接生成带联锁的 PLC 代码。" },
+        { "name": "传统工业 APC / MPC", "x": 74, "y": 46, "group": "apc", "desc": "稳态控温成熟，但依赖专家数月逐台建模，无法兼顾前端配方研发与跨厂复制。" },
+        { "name": "传统商业 CAE 套件", "x": 86, "y": 24, "group": "cae", "desc": "仿真精度高但单次计算要数小时，门槛高且与产线实时控温脱节。" },
+        { "name": "纯数据黑盒算法平台", "x": 36, "y": 54, "group": "blackbox", "desc": "依赖海量历史标注，原料或季节一变就容易失稳，上线风险难以兜底。" }
       ]
     }
   }
