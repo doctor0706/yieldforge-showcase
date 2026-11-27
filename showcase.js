@@ -6,6 +6,7 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   let DATA = null;
+  let TIRE_MESH = null;
   let LIVE_API_OK = false;
 
   const state = {
@@ -13,9 +14,9 @@
     domain: "tire",
     heroLayer: "thermal",
     heroHotspotId: "shoulder_core",
-    yaw: 0.52,
-    pitch: 0.34,
-    sliceDeg: 235,
+    yaw: 0.56,
+    pitch: -0.20,
+    sliceDeg: 290,
     dragging3d: false,
     dragStart: { x: 0, y: 0, yaw: 0, pitch: 0 },
     time: 0,
@@ -81,8 +82,14 @@
   // =========================================================================
   async function init() {
     try {
-      const resp = await fetch("showcase_data.json");
+      const [resp, meshResp] = await Promise.all([
+        fetch("showcase_data.json"),
+        fetch("hero_calculix_tire.json").catch(() => null)
+      ]);
       DATA = await resp.json();
+      if (meshResp && meshResp.ok) {
+        TIRE_MESH = await meshResp.json();
+      }
     } catch (err) {
       console.error("Failed to load showcase_data.json", err);
       return;
@@ -223,11 +230,10 @@
     $("#cbarMax").textContent = `${layerObj.max}${layerObj.unit === "idx" ? "" : layerObj.unit}`;
     $("#cbarMin").textContent = `${layerObj.min}${layerObj.unit === "idx" ? "" : layerObj.unit}`;
 
-    // Render clickable hotspot pins
+    // Render clickable hotspot pins (exact pixel placement & clamping runs inside positionHotspots)
     const layer = $("#heroHotspots");
     layer.innerHTML = pack.hotspots.map((hs) => `
       <button class="hotspot-pin ${hs.id === state.heroHotspotId ? "active" : ""}"
-              style="left:${hs.x * 100}%;top:${hs.y * 100}%"
               data-hs="${hs.id}" type="button">
         <span class="hotspot-dot"></span>
         <span>${hs.name}</span>
@@ -244,7 +250,10 @@
     });
 
     const active = pack.hotspots.find((h) => h.id === state.heroHotspotId) || pack.hotspots[0];
-    const l0 = pack.layers[0], l1 = pack.layers[1], l2 = pack.layers[2];
+    const statsHtml = pack.layers.map((lyr) => {
+      const val = active.values[lyr.id] ?? "—";
+      return `<div class="mini-stat"><div class="mini-stat-k">${lyr.label}</div><div class="mini-stat-v mono">${val}</div></div>`;
+    }).join("");
     $("#heroInspector").innerHTML = `
       <div>
         <div class="inspector-head">
@@ -255,9 +264,7 @@
         <p class="inspector-diag">${active.diagnosis}</p>
       </div>
       <div class="inspector-stats">
-        <div class="mini-stat"><div class="mini-stat-k">${l0.label}</div><div class="mini-stat-v mono">${active.values.thermal}</div></div>
-        <div class="mini-stat"><div class="mini-stat-k">${l1.label}</div><div class="mini-stat-v mono">${active.values.stress}</div></div>
-        <div class="mini-stat"><div class="mini-stat-k">${l2.label}</div><div class="mini-stat-v mono">${active.values.strain}</div></div>
+        ${statsHtml}
       </div>
       <div class="inspector-footer">
         <span>冻结约束：<strong>${active.limit}</strong></span>
@@ -266,18 +273,114 @@
     `;
   }
 
+  function positionHotspots(anchors) {
+    const wrap = $("#heroStageWrap");
+    const pack = DATA && DATA.domain_packs[state.domain];
+    if (!wrap || !pack) return;
+    const w = wrap.clientWidth || 760;
+    const h = wrap.clientHeight || 440;
+    const padL = 10;
+    const padR = 68; // reserve space for right-hand colorbar
+    const padT = 34; // reserve space for top-left hint
+    const padB = 34; // reserve space for bottom-left specimen caption
+
+    const pins = $$("#heroHotspots .hotspot-pin");
+    const items = pins.map((btn) => {
+      const id = btn.getAttribute("data-hs");
+      const hs = pack.hotspots.find((x) => x.id === id);
+      const pw = btn.offsetWidth || 108;
+      const ph = btn.offsetHeight || 22;
+      const anchor = anchors && anchors[id];
+      let targetX, targetY, ax = null, ay = null;
+      if (anchor) {
+        ax = anchor.sx;
+        ay = anchor.sy;
+        // Fan callout outward left or right from tire center so the 3D specimen stays unobstructed
+        const cx = w * 0.48;
+        const goLeft = ax < cx - 8;
+        targetX = goLeft ? (ax - pw - 22) : (ax + 22);
+        targetY = ay - ph * 0.5 + (ay < h * 0.45 ? -10 : 8);
+      } else if (hs) {
+        targetX = hs.x * w - pw * 0.5;
+        targetY = hs.y * h - ph * 0.5;
+      } else {
+        targetX = padL;
+        targetY = padT;
+      }
+      const x = Math.max(padL, Math.min(w - padR - pw, targetX));
+      const y = Math.max(padT, Math.min(h - padB - ph, targetY));
+      return { btn, id, x, y, pw, ph, ax, ay };
+    });
+
+    // 2-pass collision separation so pins on the same side never overlap
+    for (let pass = 0; pass < 3; pass++) {
+      items.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < items.length; i++) {
+        for (let j = 0; j < i; j++) {
+          const a = items[j], b = items[i];
+          const horizOverlap = a.x < b.x + b.pw + 8 && a.x + a.pw + 8 > b.x;
+          const minGap = a.ph + 7;
+          if (horizOverlap && b.y - a.y < minGap) {
+            const push = (minGap - (b.y - a.y)) * 0.55;
+            a.y = Math.max(padT, a.y - push);
+            b.y = Math.min(h - padB - b.ph, b.y + push);
+          }
+        }
+      }
+      // Final bounds clamp
+      for (const it of items) {
+        it.x = Math.max(padL, Math.min(w - padR - it.pw, it.x));
+        it.y = Math.max(padT, Math.min(h - padB - it.ph, it.y));
+      }
+    }
+
+    const svg = $("#heroHotspotLeaders");
+    const leaderLines = [];
+    for (const it of items) {
+      it.btn.style.left = `${Math.round(it.x)}px`;
+      it.btn.style.top = `${Math.round(it.y)}px`;
+      if (it.ax !== null && it.ay !== null) {
+        const isAct = it.id === state.heroHotspotId;
+        const connX = it.ax < it.x ? it.x : (it.ax > it.x + it.pw ? it.x + it.pw : it.x + it.pw * 0.5);
+        const connY = it.y + it.ph * 0.5;
+        leaderLines.push(
+          `<line x1="${it.ax.toFixed(1)}" y1="${it.ay.toFixed(1)}" x2="${connX.toFixed(1)}" y2="${connY.toFixed(1)}" class="leader-line ${isAct ? "active" : ""}" />`
+        );
+      }
+    }
+    if (svg) {
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.innerHTML = leaderLines.join("");
+    }
+  }
+
+  function syncSliceControls() {
+    const sl = $("#sliceSlider");
+    if (sl) sl.value = String(state.sliceDeg);
+    const valEl = $("#sliceVal");
+    if (valEl) valEl.textContent = state.sliceDeg >= 360 ? "360° 整胎" : `${state.sliceDeg}°`;
+    const toggleBtn = $("#toggleFullTireBtn");
+    if (toggleBtn) {
+      const isFull = state.sliceDeg >= 358;
+      toggleBtn.textContent = isFull ? "剖切 290°" : "整胎 360°";
+      toggleBtn.classList.toggle("active", isFull);
+    }
+  }
+
   function drawHeroFrame() {
     const canvas = $("#hero3dCanvas");
     if (!canvas || !DATA) return;
-    YFCharts.renderHero3D(canvas, {
+    const anchors = YFCharts.renderHero3D(canvas, {
       domain: state.domain,
       layer: state.heroLayer,
       yaw: state.yaw,
       pitch: state.pitch,
       sliceDeg: state.sliceDeg,
       activeHotspotId: state.heroHotspotId,
-      time: state.time
+      time: state.time,
+      tireMesh: TIRE_MESH
     });
+    positionHotspots(anchors);
   }
 
   function initHero3DLoop() {
@@ -295,22 +398,31 @@
       });
     });
 
-    // Slice slider & reset
+    // Slice slider, full 360 toggle & reset
     const sl = $("#sliceSlider");
     sl.addEventListener("input", () => {
       state.sliceDeg = Number(sl.value);
-      $("#sliceVal").textContent = `${state.sliceDeg}°`;
+      syncSliceControls();
       drawHeroFrame();
     });
 
+    const toggleFullBtn = $("#toggleFullTireBtn");
+    if (toggleFullBtn) {
+      toggleFullBtn.addEventListener("click", () => {
+        state.sliceDeg = state.sliceDeg >= 358 ? 290 : 360;
+        syncSliceControls();
+        drawHeroFrame();
+      });
+    }
+
     $("#reset3dBtn").addEventListener("click", () => {
-      state.yaw = 0.52;
-      state.pitch = 0.34;
-      state.sliceDeg = 235;
-      sl.value = "235";
-      $("#sliceVal").textContent = "235°";
+      state.yaw = 0.56;
+      state.pitch = -0.20;
+      state.sliceDeg = 290;
+      syncSliceControls();
       drawHeroFrame();
     });
+    syncSliceControls();
 
     // Pointer drag rotation on 3D stage
     const wrap = $("#heroStageWrap");

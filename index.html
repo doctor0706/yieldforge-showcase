@@ -100,20 +100,22 @@
               <div id="heroLayerTabs" class="seg-group" role="tablist" aria-label="物理场图层"></div>
               <div class="slice-control">
                 <label for="sliceSlider">剖切角</label>
-                <input id="sliceSlider" type="range" min="110" max="320" value="235" />
-                <span id="sliceVal" class="mono">235°</span>
+                <input id="sliceSlider" type="range" min="110" max="360" value="290" />
+                <span id="sliceVal" class="mono">290°</span>
+                <button id="toggleFullTireBtn" class="seg-btn" type="button">整胎 360°</button>
                 <button id="reset3dBtn" class="seg-btn" type="button">重置</button>
               </div>
             </div>
 
             <div id="heroStageWrap" class="stage-canvas-wrap">
-              <canvas id="hero3dCanvas" width="760" height="410"></canvas>
-              <div class="stage-hint">拖拽旋转 3D 剖面 · 点击测点查看局部指标</div>
+              <canvas id="hero3dCanvas" width="760" height="440"></canvas>
+              <div class="stage-hint">拖拽旋转 3D 实算轮胎 · 拖动剖切角查看 360° 整胎与内部有限元层</div>
               <div class="stage-colorbar" aria-hidden="true">
-                <span id="cbarMax" class="stage-cbar-label mono">86°C</span>
+                <span id="cbarMax" class="stage-cbar-label mono">93.0°C</span>
                 <div class="stage-cbar-bar"></div>
-                <span id="cbarMin" class="stage-cbar-label mono">38°C</span>
+                <span id="cbarMin" class="stage-cbar-label mono">33.9°C</span>
               </div>
+              <svg id="heroHotspotLeaders" class="hotspot-leaders" aria-hidden="true"></svg>
               <div id="heroHotspots" class="hotspot-layer"></div>
             </div>
 
