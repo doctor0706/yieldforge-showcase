@@ -75,10 +75,10 @@
         { "label": "PLC 异常全拦截", "value": "4 / 4", "detail": "语法、越界与联锁篡改全部阻断" }
       ],
       "layers": [
-        { "id": "thermal", "label": "温度场 (°C)", "unit": "°C", "min": 33.9, "max": 93.0, "desc": "CalculiX Step 2 稳态滚动滞后生热与对流散热温度场" },
-        { "id": "stress", "label": "等效应力 (MPa)", "unit": "MPa", "min": 0.04, "max": 2.85, "desc": "280 kPa 充气与 6,850 N 接地载荷下 von Mises 应力分布" },
-        { "id": "strain", "label": "带束剪切 (%)", "unit": "%", "min": 0.0, "max": 11.7, "desc": "接地入印/离印弯折区带束边缘与胎肩层间剪切应变" },
-        { "id": "dflux", "label": "滞后生热 (kW/m³)", "unit": "kW/m³", "min": 5.9, "max": 737.8, "desc": "120 km/h 高速滚动粘弹性滞后损耗生热率密度" }
+        { "id": "thermal", "label": "温度场 (°C)", "unit": "°C", "min": 33.9, "max": 93.0, "desc": "全周 3D SUPG 旋转对流-导热稳态温度场（res=5.2e-15）" },
+        { "id": "stress", "label": "等效应力 (MPa)", "unit": "MPa", "min": 0.0, "max": 4.18, "desc": "全周 3D SRI-C3D8 充气+接地载荷 von Mises 应力场（res=9.7e-7）" },
+        { "id": "strain", "label": "带束剪切 (%)", "unit": "%", "min": 0.0, "max": 16.1, "desc": "全周 3D 接地入印/离印弯折带束与胎肩层间剪切应变" },
+        { "id": "dflux", "label": "滞后生热 (kW/m³)", "unit": "kW/m³", "min": 1.4, "max": 737.8, "desc": "基于三维循环偏应变能求解的粘弹性滞后生热率密度" }
       ],
       "hotspots": [
         {

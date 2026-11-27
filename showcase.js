@@ -83,8 +83,8 @@
   async function init() {
     try {
       const [resp, meshResp] = await Promise.all([
-        fetch("showcase_data.json"),
-        fetch("hero_calculix_tire.json").catch(() => null)
+        fetch("showcase_data.json?v=full3d"),
+        fetch("hero_calculix_tire.json?v=full3d").catch(() => null)
       ]);
       DATA = await resp.json();
       if (meshResp && meshResp.ok) {
@@ -1413,6 +1413,10 @@
       b.addEventListener("click", () => {
         state.specId = b.getAttribute("data-sid");
         renderSpecExplorer();
+        const iframe = $("#caeIframe");
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: "setSpec", specId: state.specId }, "*");
+        }
       });
     });
 

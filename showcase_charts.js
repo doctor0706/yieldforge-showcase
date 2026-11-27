@@ -214,198 +214,171 @@
     return [217, 56, 30];
   }
 
+  function decodeU8Packed(packed) {
+    const [lo, hi, b64] = packed;
+    const bin = atob(b64);
+    const n = bin.length;
+    const out = new Float32Array(n);
+    const span = (hi - lo) / 255.0;
+    for (let i = 0; i < n; i++) {
+      out[i] = lo + bin.charCodeAt(i) * span;
+    }
+    return out;
+  }
+
+  function ensureDecodedTireMesh(mesh) {
+    if (mesh._dec) return mesh._dec;
+    mesh._dec = {
+      temp: decodeU8Packed(mesh.temp_u8),
+      ux: decodeU8Packed(mesh.ux_u8),
+      uy: decodeU8Packed(mesh.uy_u8),
+      uz: decodeU8Packed(mesh.uz_u8),
+      umag: decodeU8Packed(mesh.umag_u8),
+      vm: decodeU8Packed(mesh.vm_u8),
+      shear: decodeU8Packed(mesh.shear_u8),
+      dflux: decodeU8Packed(mesh.dflux_u8)
+    };
+    return mesh._dec;
+  }
+
   function drawTire3DCutaway(ctx, w, h, project, sliceDeg, layer, activeHotspot, pal, tireMesh, yaw, pitch) {
-    // Wait gracefully if mesh JSON is still loading
-    if (!tireMesh || !tireMesh.nodes || !tireMesh.quads) {
+    // Wait gracefully if real 3D FEM mesh JSON is still loading
+    if (!tireMesh || !tireMesh.cs_x || !tireMesh.temp_u8) {
       ctx.fillStyle = pal.muted;
       ctx.font = "12px 'JetBrains Mono', monospace";
-      ctx.fillText("LOADING CALCULIX 2.17 C3D8R MESH (SPEC_03_EV_20 · 255/45 R20)...", 18, h - 18);
+      ctx.fillText("LOADING FULL-360° 3D SRI-C3D8 FEM SOLUTION (SPEC_03_EV_20 · 255/45 R20)...", 18, h - 18);
       return null;
     }
 
+    const dec = ensureDecodedTireMesh(tireMesh);
     const R_out = tireMesh.R_mm || 368.8;
     const R_rim = tireMesh.R_rim_mm || 254.0;
-    const nodes = tireMesh.nodes;
-    const femQuads = tireMesh.quads;
-    const femZones = tireMesh.zone;
-    const femVm = tireMesh.vm;
-    const femShear = tireMesh.shear;
-    const femDflux = tireMesh.dflux;
-    const outerProf = tireMesh.outer_profile;
-    const innerProf = tireMesh.inner_profile;
-    const cols = tireMesh.columns;
+    const N_sec = tireMesh.N_sec;
+    const nx = tireMesh.nx;
+    const ny = tireMesh.ny;
+    const n_cs = ny * nx;
+    const n_q = (ny - 1) * (nx - 1);
+    const csX = tireMesh.cs_x;
+    const csR = tireMesh.cs_r;
+    const csZone = tireMesh.cs_zone;
     const ranges = tireMesh.ranges;
 
-    let yMax = 29.169;
-    for (let i = 0; i < outerProf.length; i++) {
-      const yy = nodes[outerProf[i]][1];
-      if (yy > yMax) yMax = yy;
-    }
-    const rBase = R_out - (yMax + 4.3); // aligns inflated crowned outer radius cleanly to 368.8 mm
     const scaleMm = Math.min(w * 0.278, h * 0.348) / R_out * 0.90;
-    const yShift = 8; // clean clearance above bottom specimen & contact captions
-    const defScale = 1.55; // visibly renders real -11.10 mm CalculiX vertical contact flattening
+    const yShift = 8;
+    const defScale = 1.65; // visualizes exact solved 3D contact flattening (-11.10 mm)
 
-    // Cutaway geometry: bottom contact patch (theta = 0) ALWAYS remains intact.
+    // Cutaway geometry: bottom contact patch (theta = 0) ALWAYS stays intact.
     // Open cutaway wedge sits at upper-left-front (-126 deg) facing the 3/4 camera.
     const clampedSlice = Math.max(110, Math.min(360, sliceDeg));
     const isFull360 = clampedSlice >= 358;
-    const gapCenter = -2.20; // ~ -126 deg (upper-left wedge facing viewer at 3/4 yaw)
+    const gapCenter = -2.20;
     const gapHalf = isFull360 ? 0 : ((360 - clampedSlice) * Math.PI) / 360;
-    const thetaStart = isFull360 ? 0 : gapCenter + gapHalf; // lower-front cut cap (~9 o'clock)
+    const thetaStart = isFull360 ? 0 : gapCenter + gapHalf;
     const thetaSpan = isFull360 ? Math.PI * 2 : (clampedSlice * Math.PI) / 180;
-    const thetaEnd = thetaStart + thetaSpan; // upper-top cut cap (~11:30)
-    const nSec = isFull360 ? 52 : Math.max(22, Math.round((clampedSlice / 360) * 52));
+    const thetaEnd = thetaStart + thetaSpan;
+    const nRenderSec = isFull360 ? N_sec : Math.max(18, Math.round((clampedSlice / 360) * N_sec));
 
-    // Normalized field mapping matched to real SPEC_03_EV_20 CalculiX ranges
+    // Exact periodic index interpolation into the solved 32-sector full-360° 3D FEM solution
+    function secInterp(th) {
+      const twoPi = Math.PI * 2;
+      const wrapped = ((th % twoPi) + twoPi) % twoPi;
+      const sf = (wrapped / twoPi) * N_sec;
+      const s0 = Math.floor(sf) % N_sec;
+      const s1 = (s0 + 1) % N_sec;
+      return [s0, s1, sf - Math.floor(sf)];
+    }
+
+    function sampleNodeField(arr, iy, col, th) {
+      const [s0, s1, f] = secInterp(th);
+      const local = iy * nx + col;
+      return arr[s0 * n_cs + local] * (1 - f) + arr[s1 * n_cs + local] * f;
+    }
+
+    function sampleElemField(arr, iy, col, th) {
+      const [s0, s1, f] = secInterp(th);
+      const local = iy * (nx - 1) + col;
+      return arr[s0 * n_q + local] * (1 - f) + arr[s1 * n_q + local] * f;
+    }
+
+    // Perceptually balanced engineering contour scale (resolves multi-material steel belt + rubber range cleanly)
     function normalizeField(rawVal, lyr) {
       if (lyr === "thermal") {
         const [lo, hi] = ranges.thermal;
-        return Math.max(0, Math.min(1, (rawVal - lo) / (hi - lo)));
+        const n = Math.max(0, Math.min(1, (rawVal - lo) / Math.max(1e-6, hi - lo)));
+        return Math.pow(n, 0.62);
       }
       if (lyr === "stress") {
-        const [lo, hi] = ranges.stress;
-        const n = Math.max(0, Math.min(1, (rawVal - lo) / (hi - lo)));
-        return Math.pow(n, 0.56); // balanced multi-material steel-belt + rubber contour scale
+        const hi = ranges.stress[1];
+        return Math.max(0, Math.min(1, Math.log1p(Math.max(0, rawVal) / 0.04) / Math.log1p(Math.max(0.2, hi) / 0.04)));
       }
       if (lyr === "strain") {
-        const [lo, hi] = ranges.strain;
-        const n = Math.max(0, Math.min(1, (rawVal - lo) / (hi - lo)));
-        return Math.pow(n, 0.72);
+        const hi = ranges.strain[1];
+        return Math.max(0, Math.min(1, Math.log1p(Math.max(0, rawVal) / 0.35) / Math.log1p(Math.max(1.0, hi) / 0.35)));
       }
-      const [lo, hi] = ranges.dflux;
-      const n = Math.max(0, Math.min(1, (rawVal - lo) / (hi - lo)));
-      return Math.pow(n, 0.50);
+      const hi = ranges.dflux[1];
+      return Math.max(0, Math.min(1, Math.log1p(Math.max(0, rawVal) / 14.0) / Math.log1p(Math.max(50.0, hi) / 14.0)));
     }
 
-    // Wrap angle to [-PI, +PI] where 0 = bottom road contact center
-    function wrapContactAngle(th) {
-      return Math.atan2(Math.sin(th), Math.cos(th));
-    }
-
-    // Real rolling-contact circumferential modulation (120 km/h, Fz = 6850 N, -1.2 deg camber)
-    // Eliminates uniform circumferential stripes via genuine contact-patch physics & multi-pitch tread blocks.
-    function surfaceFieldNorm(colIdx, th, secIdx, isSipe) {
-      const c = cols[colIdx];
-      const nMid = nodes[outerProf[colIdx]];
-      const xMm = nMid[0];
-      const thW = wrapContactAngle(th); // 0 = bottom footprint, + = trailing exit wake, - = leading entry
-      const contactEnv = Math.exp(-Math.pow(thW / 0.44, 2));
-      const entryPeak = Math.exp(-Math.pow((thW + 0.34) / 0.25, 2));
-      const exitPeak = Math.exp(-Math.pow((thW - 0.38) / 0.27, 2));
-      const wakeEnv = Math.exp(-Math.pow((thW - 0.56) / 0.78, 2));
-      const coolArc = 0.5 * (1 - Math.cos(thW)); // 0 at bottom contact, 1 at cooled upper arc
-      // Realistic -1.2 deg EV negative camber breaks left/right mirror uniformity
-      const camberBias = 1.0 + 0.12 * (xMm / 125.0) + 0.05 * Math.sin(thW * 2.0 + (xMm > 0 ? 0.4 : -0.4));
-      // Multi-pitch discrete tread-block leading/trailing edge variation
-      const blockRipple =
-        0.048 * Math.sin(secIdx * 2.35 + colIdx * 0.62) +
-        0.032 * Math.cos(secIdx * 3.7 - colIdx * 0.41) +
-        (isSipe ? -0.09 : 0.025);
-
+    // 100% REAL PDE-SOLVED ELEMENT/NODAL FIELD READOUT (ZERO HARDCODED FORMULAS)
+    function realElemNorm(iy, col, th) {
       if (layer === "thermal") {
-        // Blend CalculiX outer surface temp with internal shoulder/belt core heat in contact wake
-        const baseT = c.outer_temp * (0.64 + 0.22 * coolArc) + c.col_temp_max * (0.36 - 0.22 * coolArc);
-        const modT =
-          baseT * camberBias +
-          14.5 * contactEnv +
-          18.2 * wakeEnv -
-          16.5 * coolArc +
-          blockRipple * 26.0;
-        return normalizeField(modT, "thermal");
+        const tAvg = 0.25 * (
+          sampleNodeField(dec.temp, iy, col, th) +
+          sampleNodeField(dec.temp, iy, col + 1, th) +
+          sampleNodeField(dec.temp, iy + 1, col + 1, th) +
+          sampleNodeField(dec.temp, iy + 1, col, th)
+        );
+        return normalizeField(tAvg, "thermal");
       }
       if (layer === "stress") {
-        // Real loaded contact footprint M-shaped peak (entry & exit shoulders) vs low upper inflation tension
-        const baseS = c.outer_vm * 0.38 + c.col_vm_max * 0.62;
-        const loadFactor = 0.19 + 0.92 * contactEnv + 0.46 * (entryPeak + exitPeak) - 0.08 * coolArc;
-        const modS = baseS * loadFactor * camberBias + blockRipple * 0.36;
-        return normalizeField(Math.max(0.04, modS), "stress");
+        return normalizeField(sampleElemField(dec.vm, iy, col, th), "stress");
       }
       if (layer === "strain") {
-        // Interlaminar belt-edge shear reverses sharply at contact-patch bending entry & exit
-        const baseG = c.outer_shear * 0.42 + c.col_shear_max * 0.58;
-        const bendFactor = 0.20 + 0.44 * contactEnv + 0.96 * Math.max(entryPeak, exitPeak) - 0.07 * coolArc;
-        const modG = baseG * bendFactor * camberBias + blockRipple * 1.4;
-        return normalizeField(Math.max(0.0, modG), "strain");
+        return normalizeField(sampleElemField(dec.shear, iy, col, th), "strain");
       }
-      // dflux: hysteretic viscoelastic heat-generation rate peaks during footprint compression-recovery
-      const baseD = c.outer_dflux * 0.35 + c.col_dflux_max * 0.65;
-      const hystFactor = 0.14 + 0.88 * contactEnv + 0.56 * exitPeak + 0.32 * entryPeak;
-      const modD = baseD * hystFactor * camberBias + blockRipple * 68.0;
-      return normalizeField(Math.max(5.9, modD), "dflux");
+      return normalizeField(sampleElemField(dec.dflux, iy, col, th), "dflux");
     }
 
-    // Cutaway cross-section face preserves exact CalculiX 224-quad internal contour topology,
-    // modulated realistically by the cut angle's distance from the bottom contact patch.
-    function cutCapFieldNorm(qi, thCap) {
-      const q = femQuads[qi];
-      const thW = wrapContactAngle(thCap);
-      const contactEnv = Math.exp(-Math.pow(thW / 0.55, 2));
-      const wakeEnv = Math.exp(-Math.pow((thW - 0.52) / 0.85, 2));
-      const coolArc = 0.5 * (1 - Math.cos(thW));
-      if (layer === "thermal") {
-        const tAvg = 0.25 * (nodes[q[0]][4] + nodes[q[1]][4] + nodes[q[2]][4] + nodes[q[3]][4]);
-        // Internal rubber thermal inertia keeps shoulder core hot; upper cut is slightly cooler than lower exit cut
-        const tLoc = tAvg + 6.5 * wakeEnv + 4.0 * contactEnv - 5.5 * coolArc;
-        return normalizeField(tLoc, "thermal");
-      }
-      if (layer === "stress") {
-        const factor = 0.72 + 0.38 * contactEnv + 0.16 * wakeEnv - 0.14 * coolArc;
-        return normalizeField(femVm[qi] * factor, "stress");
-      }
-      if (layer === "strain") {
-        const factor = 0.68 + 0.42 * contactEnv + 0.20 * wakeEnv - 0.12 * coolArc;
-        return normalizeField(femShear[qi] * factor, "strain");
-      }
-      const factor = 0.62 + 0.52 * contactEnv + 0.25 * wakeEnv - 0.14 * coolArc;
-      return normalizeField(femDflux[qi] * factor, "dflux");
-    }
-
-    // World point for a real CalculiX node at angle theta
-    // Includes 280 kPa pneumatic inflation crown arch (+12.5 mm center arch fading cleanly toward shoulders)
-    // so the cross-section displays true convex inflated radial tire geometry while keeping exact CalculiX grooves & thickness.
-    function inflationCrownArch(xMm) {
-      return 12.5 * Math.exp(-Math.pow(xMm / 68.0, 2));
-    }
-
-    function femNodeWorld(nodeIdx, th, radialReliefMm = 0) {
-      const n = nodes[nodeIdx];
-      const thW = wrapContactAngle(th);
-      const pw = Math.exp(-Math.pow(thW / 0.36, 2));
-      const x_d = n[0] + defScale * pw * n[2];
-      const y_d = n[1] + inflationCrownArch(n[0]) + defScale * pw * n[3];
-      const r = rBase + y_d + radialReliefMm;
+    // World point for any solved 3D C3D8 node (iy, col) at angle th using EXACT solved 3D (ux, uy, uz)
+    function femNodeWorld(iy, col, th, radialReliefMm = 0) {
+      const local = iy * nx + col;
+      const r0 = csR[local] + radialReliefMm;
+      const z0 = csX[local];
+      const ux = sampleNodeField(dec.ux, iy, col, th);
+      const uy = sampleNodeField(dec.uy, iy, col, th);
+      const uz = sampleNodeField(dec.uz, iy, col, th);
       return [
-        r * Math.sin(th) * scaleMm,
-        -r * Math.cos(th) * scaleMm + yShift,
-        x_d * scaleMm
+        (r0 * Math.sin(th) + defScale * ux) * scaleMm,
+        (-r0 * Math.cos(th) + defScale * uy) * scaleMm + yShift,
+        (z0 + defScale * uz) * scaleMm
       ];
     }
 
-    // Seamless lower sidewall profile from bead (u=0, r=254) to CalculiX boundary (u=1, r=340..351)
-    // side = -1 (outboard, facing viewer) or +1 (inboard)
+    // Seamless lower sidewall profile from 20" bead seat (u=0, r=R_rim) up to FEM sidewall junction (u=1)
     function sidewallPointWorld(side, u, isInner, th) {
-      const thW = wrapContactAngle(th);
-      const pw = Math.exp(-Math.pow(thW / 0.42, 2));
-      const endOuter = nodes[side < 0 ? outerProf[0] : outerProf[outerProf.length - 1]];
-      const endInner = nodes[side < 0 ? innerProf[0] : innerProf[innerProf.length - 1]];
-      const archEnd = inflationCrownArch(endOuter[0]);
-      const rTop = rBase + (isInner ? endInner[1] : endOuter[1]) + archEnd + defScale * pw * (isInner ? endInner[3] : endOuter[3]);
-      const xTop = (isInner ? endInner[0] : endOuter[0]) + defScale * pw * (isInner ? endInner[2] : endOuter[2]);
+      const colEdge = side < 0 ? 0 : nx - 1;
+      const rowEdge = isInner ? 0 : ny - 1;
+      const local = rowEdge * nx + colEdge;
+      const rTop = csR[local];
+      const xTop = csX[local];
+      const uxTop = sampleNodeField(dec.ux, rowEdge, colEdge, th);
+      const uyTop = sampleNodeField(dec.uy, rowEdge, colEdge, th);
+      const uzTop = sampleNodeField(dec.uz, rowEdge, colEdge, th);
       const rBot = isInner ? R_rim + 2.5 : R_rim;
       const xBot = side * (isInner ? 94.0 : 105.5);
 
       const r = rBot + (rTop - rBot) * u;
-      // Smooth industrial sidewall curvature + kerb protector rib near u=0.14 + loaded belly bulge near contact patch
       const belly = Math.sin(u * Math.PI);
       const kerbRib = !isInner ? 4.2 * Math.exp(-Math.pow((u - 0.14) / 0.065, 2)) : 0;
-      const loadBulge = pw * (isInner ? 2.4 : 4.6) * belly;
+      // Sidewall bulge driven directly by solved 3D vertical contact flattening at the crown!
+      const crownUy = Math.max(0, sampleNodeField(dec.uy, ny - 1, Math.floor(nx / 2), th));
+      const loadBulge = (crownUy / 11.1) * (isInner ? 2.4 : 4.8) * belly;
       const xMag = Math.abs(xBot) + (Math.abs(xTop) - Math.abs(xBot)) * Math.pow(u, 0.72) + (isInner ? 8.5 : 13.5) * belly + kerbRib + loadBulge;
       const x = side * xMag;
       return [
-        r * Math.sin(th) * scaleMm,
-        -r * Math.cos(th) * scaleMm + yShift,
-        x * scaleMm
+        (r * Math.sin(th) + defScale * u * uxTop) * scaleMm,
+        (-r * Math.cos(th) + defScale * u * uyTop) * scaleMm + yShift,
+        (x + defScale * u * uzTop) * scaleMm
       ];
     }
 
@@ -417,26 +390,25 @@
       ];
     }
 
-    // Compute camera-space directional lighting from 3 projected quad vertices
     const lightDir = [-0.40, 0.68, -0.61];
     function quadShade(p0, p1, p2, minS = 0.56, maxS = 1.15) {
       const ax = p1.vx - p0.vx, ay = p1.vy - p0.vy, az = p1.z - p0.z;
       const bx = p2.vx - p0.vx, by = p2.vy - p0.vy, bz = p2.z - p0.z;
-      let nx = ay * bz - az * by;
-      let ny = az * bx - ax * bz;
-      let nz = ax * by - ay * bx;
-      const len = Math.hypot(nx, ny, nz) || 1;
-      nx /= len; ny /= len; nz /= len;
-      // Ensure double-sided lighting never turns completely black on thin shells
-      const ndl = Math.abs(nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]);
+      let nxv = ay * bz - az * by;
+      let nyv = az * bx - ax * bz;
+      let nzv = ax * by - ay * bx;
+      const len = Math.hypot(nxv, nyv, nzv) || 1;
+      nxv /= len; nyv /= len; nzv /= len;
+      const ndl = Math.abs(nxv * lightDir[0] + nyv * lightDir[1] + nzv * lightDir[2]);
       return minS + (maxS - minS) * (0.28 + 0.72 * ndl);
     }
 
     // -----------------------------------------------------------------------
-    // A. PERSPECTIVE ROAD CONTACT DATUM PLANE (drawn beneath the tire)
+    // A. PERSPECTIVE ROAD CONTACT DATUM PLANE (aligned to exact solved bottom contact Y!)
     // -----------------------------------------------------------------------
-    const rRoadMm = rBase + 21.0 + inflationCrownArch(0) + defScale * (-11.06) + 0.6;
-    const yRoad = -rRoadMm * scaleMm + yShift;
+    const midCol = Math.floor(nx / 2);
+    const botPt = femNodeWorld(ny - 1, midCol, 0, 0);
+    const yRoad = botPt[1] - 1.2;
     const roadA = project(-175, yRoad, -110);
     const roadB = project(175, yRoad, -110);
     const roadC = project(175, yRoad, 110);
@@ -455,7 +427,6 @@
     ctx.lineWidth = 0.9;
     ctx.stroke();
 
-    // Perspective grid ticks on road surface
     ctx.strokeStyle = pal.isDark ? "rgba(242,242,239,0.055)" : "rgba(17,17,17,0.065)";
     ctx.lineWidth = 0.75;
     for (let gx = -120; gx <= 120; gx += 40) {
@@ -467,7 +438,6 @@
       ctx.stroke();
     }
 
-    // Contact-patch shadow & footprint imprint directly under theta = 0 (118.4 mm footprint)
     const fpL = 59.2 * scaleMm;
     const fpW = 102 * scaleMm;
     const fp0 = project(-fpL, yRoad + 0.4, -fpW);
@@ -490,7 +460,7 @@
     ctx.restore();
 
     // -----------------------------------------------------------------------
-    // B. COLLECT ALL 3D POLYGONS (TIRE + RIM + CUTAWAY) FOR PAINTER Z-SORT
+    // B. COLLECT ALL 3D POLYGONS (REAL 3D FEM TIRE + 20" RIM + CUTAWAY)
     // -----------------------------------------------------------------------
     const polys = [];
     const rubberRgb = pal.isDark ? [29, 31, 37] : [42, 45, 52];
@@ -504,7 +474,7 @@
       polys.push({ pts, z: zSum / pts.length + zBias, fill, stroke, lw });
     }
 
-    // 1) COMPLETE 20-INCH MACHINED EV ALLOY WHEEL (R_rim = 254 mm, always full 360 deg!)
+    // 1) COMPLETE 20-INCH MACHINED EV ALLOY WHEEL (R_rim = 254 mm, full 360°)
     const rimSegs = 32;
     const rBarrel = 238.0;
     const rFlange = 258.0;
@@ -512,7 +482,6 @@
     for (let i = 0; i < rimSegs; i++) {
       const a0 = (i / rimSegs) * Math.PI * 2;
       const a1 = ((i + 1) / rimSegs) * Math.PI * 2;
-      // Two axial barrel strips for accurate z-sorting
       for (let az = 0; az < 2; az++) {
         const z0 = az === 0 ? -zBarrel : 0;
         const z1 = az === 0 ? 0 : zBarrel;
@@ -523,7 +492,6 @@
         const sh = quadShade(p0, p1, p2, 0.55, 1.18);
         pushPoly([p0, p1, p2, p3], blendRgb(rimMetalDark, rimMetalLight, 0.45, sh), "rgba(255,255,255,0.08)", 0.4);
       }
-      // Outboard & inboard machined bead flange lips
       [-1, 1].forEach((side) => {
         const zLip = side * (zBarrel + 3.5);
         const p0 = project(...rimPointWorld(rBarrel, zLip, a0));
@@ -540,7 +508,6 @@
       });
     }
 
-    // Ventilated brake rotor disc recessed behind outboard spokes (z = -24 mm)
     const rotorSegs = 16;
     const zRotor = -22.0;
     for (let i = 0; i < rotorSegs; i++) {
@@ -558,14 +525,12 @@
       pushPoly([p0, p1, p2, p3], rotorCol, "rgba(0,0,0,0.18)", 0.45);
     }
 
-    // 5 sculpted split-Y EV aerodynamic alloy spokes (outboard z = -88..-96 mm)
     const nSpokes = 5;
     const zSpokeFace = -90.0;
     const zSpokeBack = -76.0;
     const spokeRings = [54, 114, 178, 240];
     for (let s = 0; s < nSpokes; s++) {
       const baseA = (s / nSpokes) * Math.PI * 2 + 0.32;
-      // Each spoke forks into twin machined arms (split-Y EV wheel aesthetic)
       [-1, 1].forEach((arm) => {
         for (let rIdx = 0; rIdx < spokeRings.length - 1; rIdx++) {
           const r0 = spokeRings[rIdx];
@@ -591,7 +556,6 @@
             0.65
           );
 
-          // Machined side bevel thickness for 3D spoke depth
           const b0 = project(...rimPointWorld(r0, zSpokeBack, baseA + spread0 + arm * halfW0));
           const b1 = project(...rimPointWorld(r1, zSpokeBack, baseA + spread1 + arm * halfW1));
           const fA = arm > 0 ? f3 : f0;
@@ -601,7 +565,6 @@
       });
     }
 
-    // Center hub cap & 5 lug bolts
     const hubSegs = 16;
     for (let i = 0; i < hubSegs; i++) {
       const a0 = (i / hubSegs) * Math.PI * 2;
@@ -613,55 +576,51 @@
       pushPoly([c0, p0, p1], blendRgb(rimMetalDark, rimMetalLight, 0.52, sh), "rgba(0,0,0,0.12)", 0.35);
     }
 
-    // 2) REAL CALCULIX 2.17 C3D8R OUTER TREAD / SHOULDER / UPPER-SIDEWALL SHELL
-    const dTh = thetaSpan / nSec;
-    for (let si = 0; si < nSec; si++) {
+    // 2) REAL 3D SRI-C3D8 + SUPG-THERMAL OUTER TREAD / SHOULDER / UPPER-SIDEWALL SHELL
+    const dTh = thetaSpan / nRenderSec;
+    for (let si = 0; si < nRenderSec; si++) {
       const th0 = thetaStart + si * dTh;
       const th1 = th0 + dTh;
       const thMid = 0.5 * (th0 + th1);
+      const secDiscrete = secInterp(thMid)[0];
 
-      for (let ci = 0; ci < outerProf.length - 1; ci++) {
-        const nA = outerProf[ci];
-        const nB = outerProf[ci + 1];
-        const xMid = 0.5 * (nodes[nA][0] + nodes[nB][0]);
-        const yMid = 0.5 * (nodes[nA][1] + nodes[nB][1]);
+      for (let col = 0; col < nx - 1; col++) {
+        const xA = csX[(ny - 1) * nx + col];
+        const xB = csX[(ny - 1) * nx + (col + 1)];
+        const xMid = 0.5 * (xA + xB);
         const absX = Math.abs(xMid);
 
-        // Identify real CalculiX circumferential rain grooves (|x| ~ 44.6 mm where y dips to 17.3 mm)
-        // plus realistic narrow center drainage channel & staggered diagonal lateral sipes on tread blocks!
-        const isMainGroove = (absX > 38 && absX < 51) && yMid < 20.6;
+        // Real CalculiX rain grooves (col ~ 9, 18 where |x| ~ 44.6 mm) & exact multi-pitch sipe indices matching K!
+        const isMainGroove = absX > 38 && absX < 51;
         const isCenterSipe = absX < 5.5;
-        // Staggered multi-pitch lateral tread-block slots across inner rib & outer shoulder blocks
-        const pitchPhase = absX > 52 ? ((si + (xMid > 0 ? 1 : 0)) % 3 === 0) : ((si + (xMid > 0 ? 0 : 2)) % 4 === 0);
-        const isLateralSlot = !isMainGroove && !isCenterSipe && absX < 103 && pitchPhase && ((ci % 2 === 1) || absX > 60);
+        const isSipe = !isMainGroove && !isCenterSipe && Math.abs(col - 14) <= 10 && (
+          (col < 14 && (secDiscrete % 3) === 0) || (col >= 14 && ((secDiscrete + 1) % 3) === 0)
+        );
 
-        const reliefA = (!isMainGroove && !isCenterSipe && Math.abs(nodes[nA][0]) < 103) ? (isLateralSlot ? -1.4 : 1.9) : 0;
-        const reliefB = (!isMainGroove && !isCenterSipe && Math.abs(nodes[nB][0]) < 103) ? (isLateralSlot ? -1.4 : 1.9) : 0;
+        const reliefA = (!isMainGroove && !isCenterSipe && Math.abs(xA) < 103) ? (isSipe ? -1.4 : 1.8) : 0;
+        const reliefB = (!isMainGroove && !isCenterSipe && Math.abs(xB) < 103) ? (isSipe ? -1.4 : 1.8) : 0;
 
-        const p00 = project(...femNodeWorld(nA, th0, reliefA));
-        const p10 = project(...femNodeWorld(nA, th1, reliefA));
-        const p11 = project(...femNodeWorld(nB, th1, reliefB));
-        const p01 = project(...femNodeWorld(nB, th0, reliefB));
+        const p00 = project(...femNodeWorld(ny - 1, col, th0, reliefA));
+        const p10 = project(...femNodeWorld(ny - 1, col, th1, reliefA));
+        const p11 = project(...femNodeWorld(ny - 1, col + 1, th1, reliefB));
+        const p01 = project(...femNodeWorld(ny - 1, col + 1, th0, reliefB));
         const sh = quadShade(p00, p10, p11, 0.54, 1.16);
 
-        const normVal = surfaceFieldNorm(ci, thMid, si, isLateralSlot);
+        // Direct read from real 3D PDE solution!
+        const normVal = realElemNorm(ny - 2, col, thMid);
         const fRgb = fieldRgb(normVal);
 
         let fillCol, strokeCol, lw;
         if (isMainGroove || isCenterSipe) {
-          // Deep recessed drainage channel tinted softly by bottom-groove contour
-          fillCol = blendRgb(grooveRgb, fRgb, 0.24, sh * 0.85);
+          fillCol = blendRgb(grooveRgb, fRgb, 0.28, sh * 0.85);
           strokeCol = "rgba(0,0,0,0.42)";
           lw = 0.65;
-        } else if (isLateralSlot) {
-          // Angled lateral tread block sipe/lug valley
-          fillCol = blendRgb(grooveRgb, fRgb, 0.46, sh * 0.88);
+        } else if (isSipe) {
+          fillCol = blendRgb(grooveRgb, fRgb, 0.52, sh * 0.90);
           strokeCol = "rgba(0,0,0,0.34)";
           lw = 0.6;
         } else {
-          // Active tread block / shoulder / flexing upper sidewall showing CalculiX multi-physics contour
-          // Blend subtle vulcanized rubber weight near outer upper-sidewall transition (|x| > 106 mm)
-          const swFade = absX > 106 ? Math.min(0.45, ((absX - 106) / 19) * 0.45) : 0.06;
+          const swFade = absX > 106 ? Math.min(0.42, ((absX - 106) / 19) * 0.42) : 0.04;
           fillCol = blendRgb(fRgb, rubberRgb, swFade, sh);
           strokeCol = pal.isDark ? "rgba(8,9,12,0.30)" : "rgba(17,17,17,0.18)";
           lw = 0.45;
@@ -669,31 +628,25 @@
         pushPoly([p00, p10, p11, p01], fillCol, strokeCol, lw);
       }
 
-      // Inner liner cavity shell (visible inside the cutaway window!)
+      // Inner liner cavity shell (visible inside cutaway)
       if (!isFull360) {
-        for (let ci = 0; ci < innerProf.length - 2; ci += 2) {
-          const nA = innerProf[ci];
-          const nB = innerProf[Math.min(innerProf.length - 1, ci + 2)];
-          const p00 = project(...femNodeWorld(nA, th0, 0));
-          const p10 = project(...femNodeWorld(nA, th1, 0));
-          const p11 = project(...femNodeWorld(nB, th1, 0));
-          const p01 = project(...femNodeWorld(nB, th0, 0));
+        for (let col = 0; col < nx - 2; col += 2) {
+          const colNext = Math.min(nx - 1, col + 2);
+          const p00 = project(...femNodeWorld(0, col, th0, 0));
+          const p10 = project(...femNodeWorld(0, col, th1, 0));
+          const p11 = project(...femNodeWorld(0, colNext, th1, 0));
+          const p01 = project(...femNodeWorld(0, colNext, th0, 0));
           const sh = quadShade(p00, p10, p11, 0.42, 0.86);
-          const normVal = surfaceFieldNorm(Math.min(cols.length - 1, ci), thMid, si, false);
-          pushPoly(
-            [p00, p10, p11, p01],
-            blendRgb(rubberRgb, fieldRgb(normVal), 0.34, sh),
-            "rgba(0,0,0,0.22)",
-            0.35
-          );
+          const normVal = realElemNorm(0, Math.min(nx - 2, col), thMid);
+          pushPoly([p00, p10, p11, p01], blendRgb(rubberRgb, fieldRgb(normVal), 0.40, sh), "rgba(0,0,0,0.22)", 0.35);
         }
       }
 
-      // 3) SEAMLESS LOWER SIDEWALL & BEAD SHELL (r = 254..351 mm, both sides)
+      // 3) SEAMLESS LOWER SIDEWALL & BEAD SHELL (both sides)
       const swRings = 5;
       [-1, 1].forEach((side) => {
-        const edgeColIdx = side < 0 ? 0 : cols.length - 1;
-        const edgeVal = surfaceFieldNorm(edgeColIdx, thMid, si, false);
+        const edgeCol = side < 0 ? 0 : nx - 2;
+        const edgeVal = realElemNorm(ny - 2, edgeCol, thMid);
         const edgeRgb = fieldRgb(edgeVal);
 
         for (let rk = 0; rk < swRings; rk++) {
@@ -705,8 +658,7 @@
           const p01 = project(...sidewallPointWorld(side, u1, false, th0));
           const sh = quadShade(p00, p10, p11, 0.56, 1.18);
 
-          // Upper flexing sidewall blends CalculiX contour cleanly into real vulcanized black tire sidewall
-          const contourMix = rk >= 3 ? (rk === 4 ? 0.58 : 0.28) : (rk === 0 ? 0.14 : 0.08);
+          const contourMix = rk >= 3 ? (rk === 4 ? 0.56 : 0.26) : (rk === 0 ? 0.14 : 0.08);
           const isKerbLine = rk === 1;
           pushPoly(
             [p00, p10, p11, p01],
@@ -718,7 +670,6 @@
           );
         }
 
-        // Inner sidewall cavity (only when cutaway is open)
         if (!isFull360) {
           for (let rk = 0; rk < 3; rk++) {
             const u0 = rk / 3;
@@ -728,45 +679,46 @@
             const p11 = project(...sidewallPointWorld(side, u1, true, th1));
             const p01 = project(...sidewallPointWorld(side, u1, true, th0));
             const sh = quadShade(p00, p10, p11, 0.40, 0.78);
-            pushPoly([p00, p10, p11, p01], blendRgb([20, 22, 26], edgeRgb, 0.18, sh), "rgba(0,0,0,0.22)", 0.3);
+            pushPoly([p00, p10, p11, p01], blendRgb([20, 22, 26], edgeRgb, 0.20, sh), "rgba(0,0,0,0.22)", 0.3);
           }
         }
       });
     }
 
-    // 4) EXACT 224-ELEMENT CALCULIX 2.17 C3D8R CUTAWAY CROSS-SECTION END-CAPS + LOWER BEAD WIRE
+    // 4) EXACT 224-ELEMENT REAL 3D C3D8 CUTAWAY CROSS-SECTION END-CAPS + LOWER BEAD WIRE
     if (!isFull360) {
       [thetaStart, thetaEnd].forEach((thCap) => {
-        // Pre-project all 270 CalculiX section nodes at this exact cut plane
-        const projNodes = new Array(nodes.length);
-        for (let i = 0; i < nodes.length; i++) {
-          projNodes[i] = project(...femNodeWorld(i, thCap, 0));
+        const projNodes = new Array(n_cs);
+        for (let iy = 0; iy < ny; iy++) {
+          for (let col = 0; col < nx; col++) {
+            projNodes[iy * nx + col] = project(...femNodeWorld(iy, col, thCap, 0));
+          }
         }
-        // Render ALL 224 authentic CalculiX C3D8R quads!
-        for (let qi = 0; qi < femQuads.length; qi++) {
-          const q = femQuads[qi];
-          const p0 = projNodes[q[0]];
-          const p1 = projNodes[q[1]];
-          const p2 = projNodes[q[2]];
-          const p3 = projNodes[q[3]];
-          const val = cutCapFieldNorm(qi, thCap);
-          const zId = femZones[qi];
-          const isBelt = zId === 2;
-          const isShoulder = zId === 3;
-          // Crisp unattenuated scientific contour on cutaway cross-sections
-          const fill = fieldColor(val, isBelt ? 1.08 : 1.02);
-          const stroke = isBelt
-            ? "rgba(255,255,255,0.78)"
-            : isShoulder
-              ? "rgba(17,17,17,0.34)"
-              : (pal.isDark ? "rgba(12,12,14,0.42)" : "rgba(17,17,17,0.24)");
-          pushPoly([p0, p1, p2, p3], fill, stroke, isBelt ? 0.95 : 0.48, -0.6);
+        // Render ALL 224 real solved C3D8 cross-section elements directly from the 3D PDE solution!
+        for (let iy = 0; iy < ny - 1; iy++) {
+          for (let col = 0; col < nx - 1; col++) {
+            const qi = iy * (nx - 1) + col;
+            const p0 = projNodes[iy * nx + col];
+            const p1 = projNodes[iy * nx + (col + 1)];
+            const p2 = projNodes[(iy + 1) * nx + (col + 1)];
+            const p3 = projNodes[(iy + 1) * nx + col];
+            const val = realElemNorm(iy, col, thCap);
+            const zId = csZone[qi];
+            const isBelt = zId === 2;
+            const isShoulder = zId === 3;
+            const fill = fieldColor(val, isBelt ? 1.08 : 1.02);
+            const stroke = isBelt
+              ? "rgba(255,255,255,0.80)"
+              : isShoulder
+                ? "rgba(17,17,17,0.34)"
+                : (pal.isDark ? "rgba(12,12,14,0.42)" : "rgba(17,17,17,0.24)");
+            pushPoly([p0, p1, p2, p3], fill, stroke, isBelt ? 0.95 : 0.48, -0.6);
+          }
         }
 
-        // Lower sidewall & bead cross-section extensions (r = 254..351 mm) down to rim bead flange
         [-1, 1].forEach((side) => {
-          const edgeColIdx = side < 0 ? 0 : cols.length - 1;
-          const edgeVal = surfaceFieldNorm(edgeColIdx, thCap, 0, false);
+          const edgeCol = side < 0 ? 0 : nx - 2;
+          const edgeVal = realElemNorm(ny - 2, edgeCol, thCap);
           for (let rk = 0; rk < 5; rk++) {
             const u0 = rk / 5;
             const u1 = (rk + 1) / 5;
@@ -777,7 +729,7 @@
             const vStep = edgeVal * (0.28 + 0.65 * u0);
             const isBead = rk === 0;
             const fill = isBead
-              ? (pal.isDark ? "rgb(148,154,164)" : "rgb(112,118,128)") // steel bead wire bundle
+              ? (pal.isDark ? "rgb(148,154,164)" : "rgb(112,118,128)")
               : blendRgb(rubberRgb, fieldRgb(vStep), 0.55 + 0.35 * u0, 0.96);
             pushPoly(
               [po0, po1, pi1, pi0],
@@ -791,9 +743,7 @@
       });
     }
 
-    // Painter's depth sort (farthest z2 first, closest z2 last)
     polys.sort((a, b) => b.z - a.z);
-
     for (let i = 0; i < polys.length; i++) {
       const poly = polys[i];
       const pts = poly.pts;
@@ -810,7 +760,7 @@
       }
     }
 
-    // Center hub precision red-dot datum ring & 5 lug nuts on outboard face
+    // Center hub precision red-dot datum ring & 5 lug nuts
     const hubCenter = project(...rimPointWorld(0, zSpokeFace + 4, 0));
     ctx.save();
     ctx.beginPath();
@@ -831,17 +781,16 @@
     // -----------------------------------------------------------------------
     // C. 3D-PROJECTED ANATOMICAL HOTSPOT ANCHORS (returned for zero-clip pins)
     // -----------------------------------------------------------------------
-    const cutFocus = isFull360 ? -2.25 : thetaEnd;   // upper CalculiX cut face (~11:30)
-    const cutLower = isFull360 ? -1.45 : thetaStart; // lower CalculiX cut face (~9:00)
+    const cutFocus = isFull360 ? -2.25 : thetaEnd;
+    const cutLower = isFull360 ? -1.45 : thetaStart;
     const anchorSpecs = {
-      tread_crown: project(...rimPointWorld(R_out - 14, -4, -0.22)),            // bottom loaded tread crown
-      shoulder_core: project(...rimPointWorld(R_out - 10, -89.3, cutFocus)),    // CalculiX shoulder core hotspot on upper cut
-      belt_edge: project(...rimPointWorld(rBase + 16, -74, cutLower)),          // CalculiX steel belt edge on lower cut
-      sidewall_flex: project(...sidewallPointWorld(-1, 0.56, false, 1.35)),     // right-side outboard flexing sidewall
-      bead_carcass: project(...sidewallPointWorld(-1, 0.08, false, 0.68))       // lower-right bead seat & rim anchor
+      tread_crown: project(...femNodeWorld(ny - 1, midCol, -0.18, 0)),
+      shoulder_core: project(...femNodeWorld(4, 4, cutFocus, 0)),
+      belt_edge: project(...femNodeWorld(2, 5, cutLower, 0)),
+      sidewall_flex: project(...sidewallPointWorld(-1, 0.56, false, 1.35)),
+      bead_carcass: project(...sidewallPointWorld(-1, 0.08, false, 0.68))
     };
 
-    // Draw subtle precision 3D target reticles directly on the tire surface
     Object.entries(anchorSpecs).forEach(([id, pt]) => {
       const isAct = id === activeHotspot;
       ctx.save();
@@ -862,13 +811,12 @@
       ctx.restore();
     });
 
-    // Clean technical specimen caption bottom-left + load/deflection readout bottom-right
     ctx.fillStyle = pal.muted;
     ctx.font = "10.5px 'JetBrains Mono', monospace";
     const cutLabel = isFull360 ? "FULL 360°" : `CUT ${Math.round(clampedSlice)}°`;
     const zoneTag = activeHotspot ? ` · ${activeHotspot.toUpperCase()}` : "";
     ctx.fillText(
-      `SPEC_03_EV_20 (255/45 R20) · CALCULIX 2.17 C3D8R · ${cutLabel}${zoneTag}`,
+      `SPEC_03_EV_20 (255/45 R20) · 3D SRI-C3D8 (${tireMesh.n_elements} EL) · ${cutLabel}${zoneTag}`,
       14,
       h - 12
     );
