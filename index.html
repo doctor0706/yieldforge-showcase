@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YieldForge 工枢 — 物理原生通用工业 AI 操作系统</title>
+  <link rel="stylesheet" href="showcase.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top" aria-label="YieldForge 工枢 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="#3987e5" stroke-width="2" stroke-dasharray="14 6" />
+            <circle cx="12" cy="12" r="4.2" stroke="#d95926" stroke-width="2" />
+            <circle cx="12" cy="12" r="1.6" fill="#edf2f7" />
+          </svg>
+        </span>
+        <span class="brand-name">YieldForge <span class="brand-zh">工枢</span></span>
+      </a>
+
+      <nav class="topnav" aria-label="主导航">
+        <a href="#top" class="active">3D 物理舞台</a>
+        <a href="#prompt-workbench">一句话设计</a>
+        <a href="#plc-cursor">工业 Cursor</a>
+        <a href="#wechat-org">企微数字组织</a>
+        <a href="#cae-explorer">真实 3D CAE</a>
+        <a href="#benchmarks">真值审计</a>
+      </nav>
+
+      <div class="top-actions">
+        <button id="engineStatusBtn" class="status-pill" type="button" title="点击查看全站数据审计台账">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="engineStatusText">检测物理内核…</span>
+        </button>
+        <details class="legacy-menu">
+          <summary class="icon-btn">原有演示</summary>
+          <div class="legacy-dropdown" role="menu" aria-label="原有演示入口">
+            <a href="./legacy_demo.html" role="menuitem">
+              <span>原有实测全景台</span>
+              <small>index.html · 全景基准与原版演示</small>
+            </a>
+            <a href="./product.html" role="menuitem">
+              <span>原有微信协同客户端</span>
+              <small>product.html · 标准桌面协同端 v4.2</small>
+            </a>
+          </div>
+        </details>
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="切换深浅色主题">
+          <span id="themeToggleText">蓝图浅色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- SECTION 1: HERO + INTERACTIVE 3D MULTI-PHYSICS STAGE -->
+    <section class="hero-band">
+      <div class="shell">
+        <div class="domain-rail">
+          <div class="domain-tabs" role="tablist" aria-label="切换工业领域包">
+            <button class="domain-tab active" role="tab" aria-selected="true" data-domain="tire" type="button">
+              <span>轮胎全流程</span>
+              <span class="domain-tag">森麒麟旗舰</span>
+            </button>
+            <button class="domain-tab" role="tab" aria-selected="false" data-domain="battery" type="button">
+              <span>锂电极片涂布</span>
+              <span class="domain-tag">通用行业包</span>
+            </button>
+            <button class="domain-tab" role="tab" aria-selected="false" data-domain="aerospace" type="button">
+              <span>航空复材热压罐</span>
+              <span class="domain-tag">通用行业包</span>
+            </button>
+          </div>
+          <span id="heroProvenance" class="provenance-chip real">真实 7 段 CalculiX CAE + 210 单元 CHE 审计</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div>
+              <h1 id="heroTitle" class="hero-headline">一句话生成 19 维物理可行配方，一键编译多品牌安全 PLC 代码</h1>
+              <p id="heroSubtitle" class="hero-sub">
+                从天然胶/白炭黑分子配方、CalculiX 3D 热力耦合仿真，到密炼防焦烧与硫化动态开模——YieldForge 工枢将通用物理原生 Agent 深度落地轮胎工厂，并可无缝扩展至锂电与航空复材。
+              </p>
+              <div class="hero-cta-row">
+                <a class="btn-primary" href="#prompt-workbench">进入一句话设计台</a>
+                <a class="btn-secondary" href="#cae-explorer">打开真实 3D CalculiX 视口</a>
+                <button id="openAuditLedgerHero" class="btn-secondary" type="button">核查数据台账</button>
+              </div>
+            </div>
+
+            <div id="heroKpiGrid" class="hero-kpi-grid" aria-live="polite"></div>
+          </div>
+
+          <!-- INTERACTIVE 3D MULTI-PHYSICS CUTAWAY STAGE -->
+          <div class="stage-frame" aria-label="交互式 3D 多物理场剖面舞台">
+            <div class="stage-toolbar">
+              <div id="heroLayerTabs" class="seg-group" role="tablist" aria-label="物理场图层"></div>
+              <div class="slice-control">
+                <label for="sliceSlider">剖切角</label>
+                <input id="sliceSlider" type="range" min="110" max="320" value="235" />
+                <span id="sliceVal" class="mono">235°</span>
+                <button id="reset3dBtn" class="seg-btn" type="button">重置视角</button>
+              </div>
+            </div>
+
+            <div id="heroStageWrap" class="stage-canvas-wrap">
+              <canvas id="hero3dCanvas" width="760" height="360"></canvas>
+              <div class="stage-hint">拖拽旋转 3D 剖面 · 点击热区探针查看局部物理诊断</div>
+              <div class="stage-colorbar" aria-hidden="true">
+                <span id="cbarMax" class="stage-cbar-label mono">86°C</span>
+                <div class="stage-cbar-bar"></div>
+                <span id="cbarMin" class="stage-cbar-label mono">38°C</span>
+              </div>
+              <div id="heroHotspots" class="hotspot-layer"></div>
+            </div>
+
+            <div id="heroInspector" class="hotspot-inspector" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PROMPT-TO-PHYSICS WORKBENCH -->
+    <section id="prompt-workbench" class="band">
+      <div class="shell">
+        <div class="band-header">
+          <div class="band-title-wrap">
+            <h2 class="band-title">一句话物理求解：自然语言直达 19 维配方、断面与实时场探针</h2>
+            <p class="band-lead">
+              选择预设场景或直接拖动配方与工艺滑块，实时调用本地物理引擎复算 8 道冻结红线；在中间 2D 剖面场上移动鼠标或点击任意点，即可探针读取局部温度、应力与交联度。
+            </p>
+          </div>
+          <span id="promptApiBadge" class="provenance-chip real">连接 /api/simulate/mps 实时求解</span>
+        </div>
+
+        <div class="prompt-bar">
+          <div id="promptChips" class="preset-chips"></div>
+          <div class="prompt-input-row">
+            <textarea id="promptInput" class="prompt-textarea" rows="2" aria-label="输入研发物理目标"></textarea>
+            <button id="runPromptBtn" class="btn-primary" type="button">立即物理求解</button>
+          </div>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- Left: Interactive Sliders + Trace -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">19 维核心可控参数</h3>
+              <span id="simLatencyLabel" class="mono" style="font-size:11.5px;color:var(--ink-secondary)">0.91 s</span>
+            </div>
+            <div class="panel-body">
+              <div class="slider-item">
+                <div class="slider-top"><span>生物基白炭黑 Silica</span><span id="valSilica" class="mono">46 phr</span></div>
+                <input id="slSilica" type="range" min="20" max="75" step="1" value="46" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-top"><span>高乙烯基溶聚丁苯 SSBR</span><span id="valSsbr" class="mono">24 phr</span></div>
+                <input id="slSsbr" type="range" min="10" max="68" step="1" value="24" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-top"><span>硅烷偶联剂 NXT / Si69</span><span id="valSilane" class="mono">4.2 phr</span></div>
+                <input id="slSilane" type="range" min="1.5" max="7.5" step="0.1" value="4.2" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-top"><span>密炼机转子转速</span><span id="valRpm" class="mono">53.5 RPM</span></div>
+                <input id="slRpm" type="range" min="38" max="64" step="0.5" value="53.5" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-top"><span>密炼冷却水温</span><span id="valCoolant" class="mono">34.0 °C</span></div>
+                <input id="slCoolant" type="range" min="26" max="42" step="0.5" value="34.0" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-top"><span>胎肩厚度比例系数</span><span id="valShoulder" class="mono">0.90</span></div>
+                <input id="slShoulder" type="range" min="0.82" max="1.05" step="0.01" value="0.90" />
+              </div>
+
+              <ul id="agentTraceList" class="trace-list" aria-label="Agent 求解推理链"></ul>
+            </div>
+          </div>
+
+          <!-- Center: Probeable 2D Cross-Section Field -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">可探针 2D 物理剖面场（点击锁定测点）</h3>
+              <div id="field2dModeTabs" class="seg-group">
+                <button class="seg-btn active" data-f2mode="thermal" type="button">温度场</button>
+                <button class="seg-btn" data-f2mode="stress" type="button">应力场</button>
+                <button class="seg-btn" data-f2mode="cure" type="button">交联度</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="field-stage">
+                <canvas id="field2dCanvas" width="540" height="310"></canvas>
+              </div>
+              <div id="probeReadout" class="probe-readout" aria-live="polite">
+                <div><div class="probe-cell-k">剖面结构区</div><div class="probe-cell-v" id="prZone">胎肩核心 EL_SHOULDER</div></div>
+                <div><div class="probe-cell-k">局部温度</div><div class="probe-cell-v mono" id="prTemp">74.9 °C</div></div>
+                <div><div class="probe-cell-k">等效应力</div><div class="probe-cell-v mono" id="prStress">3.59 MPa</div></div>
+                <div><div class="probe-cell-k">交联度 α</div><div class="probe-cell-v mono" id="prCure">0.952</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 8 Frozen Redlines -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">8 道冻结物理红线校验</h3>
+              <span id="redlineSummaryBadge" class="badge-pass">8/8 全部达标</span>
+            </div>
+            <div class="panel-body">
+              <div id="redlineList" class="redline-list"></div>
+              <div id="redlineExplain" class="redline-explain">点击任意红线条目查看物理机理、约束来源与调控建议。</div>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="openRecipeSheetBtn" class="btn-primary btn-sm" type="button">查看签发配方单</button>
+                <button id="pushToWechatBtn" class="btn-secondary btn-sm" type="button">推送至企微审批群</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FAULT-TO-PLC "INDUSTRIAL CURSOR" -->
+    <section id="plc-cursor" class="band">
+      <div class="shell">
+        <div class="band-header">
+          <div class="band-title-wrap">
+            <h2 class="band-title">工业 Cursor：全厂因果 CT 溯源与多品牌安全 PLC 代码生成</h2>
+            <p class="band-lead">
+              点击产线拓扑中的任意工序查看因果 Shapley 归因；在下方切换西门子、汇川、罗克韦尔代码 Diff，并可亲手注入 4 种真实对抗故障检验形式化验证器的拦截机制。
+            </p>
+          </div>
+          <span class="provenance-chip real">审计来源：industrial_stability_audit.json</span>
+        </div>
+
+        <div id="causalStrip" class="causal-strip"></div>
+        <div id="causalDetailBanner" class="causal-detail-banner"></div>
+
+        <div class="plc-ide-grid">
+          <!-- Left: Multi-Brand PLC Diff + Adversarial Fault Injector -->
+          <div class="panel">
+            <div class="panel-head">
+              <div id="plcDialectTabs" class="seg-group" role="tablist" aria-label="PLC 品牌方言">
+                <button class="seg-btn active" data-dialect="siemens" type="button">西门子 S7-1500 SCL</button>
+                <button class="seg-btn" data-dialect="inovance" type="button">汇川 AM600 ST</button>
+                <button class="seg-btn" data-dialect="rockwell" type="button">罗克韦尔 ST</button>
+              </div>
+              <button id="copyPlcBtn" class="seg-btn" type="button">复制代码</button>
+            </div>
+            <div id="plcMetaStrip" style="padding:8px 14px;background:var(--bg-elevated);border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink-secondary);"></div>
+            <div id="plcCodeDiff" class="code-diff" aria-label="PLC 代码差异视图"></div>
+
+            <div class="panel-body" style="border-top:1px solid var(--border-subtle);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:13px;">对抗故障注入沙箱（4/4 实测全拦截）</strong>
+                <span class="badge-pass">AST + 区间算术 + 冻结联锁</span>
+              </div>
+              <div id="advFaultButtons" class="adv-grid"></div>
+              <div id="advFaultResult" class="adv-result-box" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Right: Live Banbury Closed-Loop Trajectory -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">密炼闭环仿真：工枢前馈 MPC vs 静态 PID</h3>
+              <button id="banburyTableToggle" class="seg-btn" type="button">查看数据表</button>
+            </div>
+            <div class="panel-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                <div class="slider-item" style="margin:0;">
+                  <div class="slider-top"><span>天然胶门尼漂移</span><span id="valDriftMu" class="mono">+4.2 MU</span></div>
+                  <input id="slDriftMu" type="range" min="-2" max="10" step="0.2" value="4.2" />
+                </div>
+                <div class="slider-item" style="margin:0;">
+                  <div class="slider-top"><span>冷却水温升</span><span id="valWaterDelta" class="mono">+3.0 °C</span></div>
+                  <input id="slWaterDelta" type="range" min="-2" max="8" step="0.2" value="3.0" />
+                </div>
+              </div>
+
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-2)"></span>传统静态 PID（易逼近焦烧红线）</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-1)"></span>工枢安全 MPC（g2_ast53 前馈控温）</span>
+              </div>
+
+              <div id="banburyChartWrap" class="svg-chart-wrap"></div>
+              <div id="banburyTableWrap" class="data-table-wrap" style="display:none;max-height:260px;overflow-y:auto;"></div>
+
+              <div id="banburySummaryRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ZERO-TRAINING WECHAT-STYLE INDUSTRIAL AI ORG -->
+    <section id="wechat-org" class="band">
+      <div class="shell">
+        <div class="band-header">
+          <div class="band-title-wrap">
+            <h2 class="band-title">零培训企微协同组织：实机嵌入工枢多 Agent 桌面客户端</h2>
+            <p class="band-lead">
+              直接操作已跑通的企微风格工业 Agent 客户端：顶部一键切换轮胎 / 锂电 / 航空复材多租户或 72h 接入新工厂，左侧切换登录员工身份与单聊数字专家，群内直接 @Agent、缩放 A6000 仿真图卡、展开右侧 PLC/RL/边缘工程抽屉并完成真人签核。
+            </p>
+          </div>
+          <span class="provenance-chip real">实机在线 · /api/enterprise/* 全链路可交互</span>
+        </div>
+
+        <div class="wx-mode-bar">
+          <div class="seg-group" role="tablist" aria-label="企微协同视图模式">
+            <button id="wxModeLiveBtn" class="seg-btn active" type="button">实机企微 Agent 客户端（product.html）</button>
+            <button id="wxModeGovBtn" class="seg-btn" type="button">CHE-RD 具名审批与越权拦截演练</button>
+          </div>
+          <div class="wx-mode-actions">
+            <span id="wxSyncStatus" class="mono wx-sync-pill">已同步空间：森麒麟全球三基地</span>
+            <button id="wxReloadIframeBtn" class="btn-secondary btn-sm" type="button">刷新客户端</button>
+            <a class="btn-secondary btn-sm" href="./product.html" target="_blank" rel="noopener">新窗口全屏打开企微端</a>
+          </div>
+        </div>
+
+        <!-- Primary View: Live Embedded Real WeChat Enterprise Agent Client (product.html) -->
+        <div id="wxLivePane" class="wx-live-frame">
+          <iframe
+            id="wxAgentIframe"
+            class="wx-live-iframe"
+            title="YieldForge 工枢 企微工业多 Agent 协同客户端"
+            src="./product.html?embed=1"
+          ></iframe>
+          <div class="wx-live-hint-bar">
+            <span><strong>实时联调提示：</strong>顶栏可切换 3 大行业空间或新建企业</span>
+            <span>点击左上角头像可切换厂长 / 总工 / 车间主任视角</span>
+            <span>点击群内仿真图卡可缩放，点击 PLC/RL 卡片可展开右侧工程抽屉</span>
+            <span>第二屏“推送至企微审批群”会实时写入本客户端签核流</span>
+          </div>
+        </div>
+
+        <!-- Secondary View: CHE-RD Named Human Release & Privilege-Escalation Refusal Drill -->
+        <div id="wxGovPane" class="wechat-app" aria-label="CHE-RD 具名审批与越权拦截演练工作台" style="display:none;">
+          <!-- Channels -->
+          <aside class="wc-sidebar">
+            <div class="wc-sidebar-head">
+              <span>工业数字员工群组</span>
+              <span class="mono" style="font-size:11.5px;color:var(--ink-muted)">4 活跃</span>
+            </div>
+            <div id="wcChannelList"></div>
+          </aside>
+
+          <!-- Chat Area -->
+          <div class="wc-chat">
+            <div id="wcChatHead" class="wc-chat-head"></div>
+            <div id="wcMessages" class="wc-messages" aria-live="polite"></div>
+            <div class="wc-composer">
+              <div class="wc-quick-row">
+                <button class="chip-btn wc-quick-cmd" data-cmd="@物理求解Agent 复核低滚阻与胎肩温升余量，输出对比结论" type="button">快捷指令：复核滚阻与肩温</button>
+                <button class="chip-btn wc-quick-cmd" data-cmd="@PLC编译Agent 导出汇川 AM600 ST 兼容补丁并做区间验证" type="button">快捷指令：编译汇川 ST</button>
+              </div>
+              <div class="wc-input-row">
+                <input id="wcInput" class="wc-input" type="text" placeholder="在群内直接 @物理求解Agent 或输入产线指令…" />
+                <button id="wcSendBtn" class="btn-primary btn-sm" type="button">发送</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Inspector & Named Human Release -->
+          <aside class="wc-inspector">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <h3 class="panel-title" style="margin:0;">卡片审计与签名详情</h3>
+                <span id="wcReleaseStatus" class="badge-warn">待具名真人放行</span>
+              </div>
+              <div id="wcInspectorBody" style="font-size:12.6px;color:var(--ink-secondary);line-height:1.58;"></div>
+            </div>
+
+            <div class="wc-release-box">
+              <strong style="font-size:13px;">具名真人审批门（human_release）</strong>
+              <label for="approverNameInput" style="font-size:12px;color:var(--ink-secondary);">审批人实名（含 agent / llm 字符将被系统强制拒绝）</label>
+              <input id="approverNameInput" class="wc-sign-input" type="text" value="张总工（研发总监）" />
+              <div style="display:flex;gap:8px;">
+                <button id="humanReleaseBtn" class="btn-primary btn-sm" style="flex:1;" type="button">具名签发下发</button>
+                <button id="testAiHackBtn" class="btn-secondary btn-sm" type="button">演练 AI 越权拦截</button>
+              </div>
+              <div id="wcAuditLog" class="wc-audit-log mono">等待具名审批操作…</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- [ARCHIVED MODULE] 10-Batch Factory Cloner preserved in factory_cloner_module.html + showcase_data.json + showcase.js -->
+
+    <!-- SECTION 6: REAL 7-SPEC 3D CALCULIX CAE INTERACTIVE EXPLORER -->
+    <section id="cae-explorer" class="band">
+      <div class="shell">
+        <div class="band-header">
+          <div class="band-title-wrap">
+            <h2 class="band-title">真实 7 段 CalculiX 3D 有限元交互视口与全规格实测档案</h2>
+            <p class="band-lead">
+              左侧嵌入离线真实 3D CATIA/CalculiX 有限元后处理视口（可直接拖拽旋转与切换 6 种物理场），右侧可逐一点击检查 7 组全链达标规格的 11 组分 PHR 配方与实测指标。
+            </p>
+          </div>
+          <span class="provenance-chip real">752 次 A6000 真实 CalculiX 求解 · 单次 0.87–1.23 s</span>
+        </div>
+
+        <div class="cae-mode-bar">
+          <div class="seg-group" role="tablist" aria-label="CAE 交互视图模式">
+            <button id="caeMode3dBtn" class="seg-btn active" type="button">实时 3D CalculiX 交互视口</button>
+            <button id="caeModeGalleryBtn" class="seg-btn" type="button">高清工况剖面图鉴（可缩放与热区查看）</button>
+          </div>
+          <a class="btn-secondary btn-sm" href="catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/sentury_3d_cae_interactive_viewer.html" target="_blank" rel="noopener">新窗口全屏打开 3D 视口</a>
+        </div>
+
+        <div class="cae-explorer-grid">
+          <!-- Left: Live 3D CalculiX Viewport OR Interactive Zoomable Gallery -->
+          <div class="cae-viewport-box">
+            <div id="cae3dPane" style="display:flex;flex-direction:column;flex:1;">
+              <div class="panel-head">
+                <span class="panel-title">CATIA / OpenCASCADE + CalculiX 2.17 真实 3D 节点场（可直接拖拽旋转）</span>
+                <span class="mono" style="font-size:11.5px;color:var(--ink-secondary)">离线本地引擎</span>
+              </div>
+              <iframe id="caeIframe" class="cae-iframe" title="Sentury 3D CalculiX Interactive Viewer" src="catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/sentury_3d_cae_interactive_viewer.html" loading="lazy"></iframe>
+            </div>
+
+            <div id="caeGalleryPane" style="display:none;flex-direction:column;flex:1;">
+              <div class="panel-head" style="flex-wrap:wrap;">
+                <div id="caeShotTabs" class="seg-group">
+                  <button class="seg-btn active" data-shot="ev20" type="button">EV 20 寸四场联立</button>
+                  <button class="seg-btn" data-shot="all7" type="button">7 大规格 3D 剖面群</button>
+                  <button class="seg-btn" data-shot="aero21" type="button">21 寸优化前后对比</button>
+                  <button class="seg-btn" data-shot="bo" type="button">优化迭代演进</button>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button id="zoomOutBtn" class="seg-btn" type="button">缩小</button>
+                  <span id="zoomLabel" class="mono" style="font-size:11.5px;">100%</span>
+                  <button id="zoomInBtn" class="seg-btn" type="button">放大</button>
+                  <button id="zoomResetBtn" class="seg-btn" type="button">复原</button>
+                </div>
+              </div>
+              <div class="cae-gallery-stage">
+                <img id="caeGalleryImg" class="cae-gallery-img" src="catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/cae_shot1_ev20_4panel_workbench.png" alt="CalculiX 3D 有限元多物理场工况视图" />
+              </div>
+              <div id="caeShotCaption" style="padding:11px 14px;background:var(--bg-elevated);border-top:1px solid var(--border-subtle);font-size:12.6px;color:var(--ink-secondary);"></div>
+            </div>
+          </div>
+
+          <!-- Right: Clickable 7-Spec Inspector -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">7 组全链达标规格实测档案</h3>
+              <span id="specElapsedBadge" class="mono" style="font-size:11.5px;color:var(--status-pass)">0.91 s · 0 违约</span>
+            </div>
+            <div class="panel-body">
+              <div id="specPills" class="spec-pills"></div>
+              <div id="specDetailCard"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: AUDITED INDUSTRIAL TRUST LAYER & HONEST BENCHMARKS -->
+    <section id="benchmarks" class="band">
+      <div class="shell">
+        <div class="band-header">
+          <div class="band-title-wrap">
+            <h2 class="band-title">工业信任层与真值审计：不靠孪生自嗨，拒绝失实口径</h2>
+            <p class="band-lead">
+              所有对外指标均经过配对真值审计。我们明确展示 CHE 随时有效 e 过程如何拦截有害晋级、V-CAL 的真实回退数字（不写死“零倒退”），并公开全站数据采纳与剔除台账。
+            </p>
+          </div>
+          <span class="provenance-chip real">严守 CHE 研发报告 §2.1 审计标准</span>
+        </div>
+
+        <div class="chart-toolbar">
+          <div id="benchTabs" class="seg-group" role="tablist" aria-label="切换基准视图">
+            <button class="seg-btn active" data-bench="che" type="button">CHE 210 单元真值审计</button>
+            <button class="seg-btn" data-bench="vcal" type="button">V-CAL 5 种子防遗忘消融</button>
+            <button class="seg-btn" data-bench="quadrant" type="button">工业 AI 定位象限</button>
+            <button class="seg-btn" data-bench="ledger" type="button">全站数据审计台账</button>
+          </div>
+          <button id="benchTableToggle" class="icon-btn" type="button">切换为数据表</button>
+        </div>
+
+        <div id="benchStage" class="chart-card"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: 1-CORE + N-DOMAIN PACKS ARCHITECTURE STRIP -->
+    <section class="band" style="padding:46px 0;">
+      <div class="shell">
+        <div class="band-header" style="margin-bottom:18px;">
+          <div class="band-title-wrap">
+            <h2 class="band-title" style="font-size:24px;">1-Core + N-Domain Packs 通用工业 AI 五层架构</h2>
+            <p class="band-lead">森麒麟轮胎是首个全栈跑通的旗舰行业包；底层物理求解、CHE 认证与 PLC 形式化编译栈完全解耦，可快速复制至离散与流程制造。</p>
+          </div>
+        </div>
+        <div class="arch-layers">
+          <div class="arch-layer">
+            <h4>L4 零培训协同层</h4>
+            <p>企微/桌面工作群直达多学科 Agent；规划器与审批人物理隔离，所有下发强制具名真人放行。</p>
+          </div>
+          <div class="arch-layer">
+            <h4>L3 多租户组织编排</h4>
+            <p>研发/密炼/挤出/硫化跨部门任务 DAG 调度，自动归档实验配方单与多厂审计证据链。</p>
+          </div>
+          <div class="arch-layer">
+            <h4>L2 CHE 与 AutoPLC</h4>
+            <p>随时有效 e 过程 + e-LOND 统计认证；西门子/汇川/罗克韦尔 IEC 61131-3 编译与 4/4 对抗拦截。</p>
+          </div>
+          <div class="arch-layer">
+            <h4>L1 物理原生求解核</h4>
+            <p>19D 协同设计、7 段 CAE 代理链、因果 Shapley、VAULT 跨厂热启动与 V-CAL 锚点梯度投影。</p>
+          </div>
+          <div class="arch-layer">
+            <h4>L0 产线硬安全底座</h4>
+            <p>OPC-UA / Modbus 边缘直连，3.65-Bit 量化推理 &lt;0.08 ms，2 ms 硬件看门狗故障退回经典 PID。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div><strong>YieldForge 工枢</strong> — 物理原生通用工业 AI 操作系统 · 旗舰客户实证：森麒麟轮胎</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <a href="./legacy_demo.html" style="color:var(--ink-secondary);text-decoration:none;">原版全景台 (index.html)</a>
+        <a href="./product.html" style="color:var(--ink-secondary);text-decoration:none;">原版协同端 (product.html)</a>
+        <button id="openAuditLedgerFooter" class="seg-btn" type="button">查看数据审计台账</button>
+        <a href="#top" style="color:var(--ink-secondary);text-decoration:none;">返回顶部</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL FOR AUDIT LEDGER / RECIPE SHEET -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="margin:0;font-size:16px;">详情</h3>
+        <button id="closeModalBtn" class="seg-btn" type="button">关闭</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="static_api_shim.js"></script>
+  <script src="showcase_charts.js"></script>
+  <script src="showcase.js"></script>
+</body>
+</html>

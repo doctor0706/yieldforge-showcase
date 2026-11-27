@@ -1,0 +1,555 @@
+/* =========================================================================
+   YieldForge™ Industrial Agent OS v4.2 — Authentic WeChat PC Desktop UI
+   Commercial Outward-Facing Universal Industrial Multi-Agent Client Styles
+   ========================================================================= */
+
+.wx-shell-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100vh - 118px);
+  min-height: 700px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+  border: 1px solid #2b2d30;
+  background: #f5f5f5;
+  color: #191919;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+body.wx-standalone-body {
+  margin: 0;
+  padding: 0;
+  background: #181a1f;
+  overflow: hidden;
+}
+body.wx-standalone-body .wx-shell-wrap {
+  height: 100vh;
+  min-height: 100vh;
+  border-radius: 0;
+  border: none;
+}
+
+/* Top Commercial OS Chrome & Multi-Tenant Switcher Bar */
+.wx-os-chrome {
+  height: 42px;
+  background: linear-gradient(90deg, #1e2228 0%, #252a32 100%);
+  color: #e6e8eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid #353b45;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.wx-chrome-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wx-mac-dots {
+  display: flex;
+  gap: 6px;
+  margin-right: 4px;
+}
+.wx-mac-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.wx-os-badge {
+  background: #07c160;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.wx-tenant-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+}
+.wx-tenant-pill {
+  background: rgba(255, 255, 255, 0.08);
+  color: #c9cdd4;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.wx-tenant-pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.wx-tenant-pill.active {
+  background: rgba(7, 193, 96, 0.22);
+  color: #5ef09c;
+  border-color: #07c160;
+  font-weight: 600;
+}
+.wx-tenant-pill.add-btn {
+  background: rgba(57, 135, 229, 0.22);
+  color: #8cc2ff;
+  border-color: rgba(57, 135, 229, 0.5);
+}
+.wx-chrome-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #aeb4be;
+  white-space: nowrap;
+}
+.wx-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #07c160;
+  display: inline-block;
+  box-shadow: 0 0 6px #07c160;
+  margin-right: 4px;
+}
+
+/* Main 3-Column WeChat Body */
+.wx-main-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #f5f5f5;
+}
+
+/* 1. Left Dark Icon Dock (#2E2E2E) */
+.wx-dock {
+  width: 64px;
+  background: #2e2e2e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0 12px;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 20;
+}
+.wx-dock-top, .wx-dock-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.wx-my-avatar-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  border: 2px solid rgba(255,255,255,0.22);
+}
+.wx-my-avatar-btn:hover {
+  border-color: #07c160;
+}
+.wx-online-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #07c160;
+  border: 2px solid #2e2e2e;
+}
+.wx-dock-btn {
+  position: relative;
+  width: 48px;
+  height: 46px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #9d9d9d;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: all 0.14s;
+}
+.wx-dock-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e2e2;
+}
+.wx-dock-btn.active {
+  color: #07c160;
+  background: rgba(7, 193, 96, 0.13);
+}
+.wx-dock-icon {
+  font-size: 19px;
+  line-height: 1;
+}
+.wx-dock-lbl {
+  font-size: 10px;
+  line-height: 1.1;
+}
+.wx-unread-badge {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  background: #fa5151;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* 2. Middle Session List (#EBE9E7 / Active #C6C5C4) */
+.wx-mid-col {
+  width: 274px;
+  background: #ebe9e7;
+  border-right: 1px solid #d6d6d6;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.wx-search-bar {
+  height: 54px;
+  padding: 12px 10px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f7f7f7;
+  border-bottom: 1px solid #e5e5e5;
+}
+.wx-search-input {
+  flex: 1;
+  height: 28px;
+  background: #e2e2e2;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: #191919;
+  outline: none;
+}
+.wx-search-input:focus {
+  background: #fff;
+  border-color: #07c160;
+}
+.wx-plus-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: none;
+  background: #e2e2e2;
+  color: #444;
+  font-size: 17px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wx-plus-btn:hover { background: #d1d1d1; color: #000; }
+.wx-session-list { flex: 1; overflow-y: auto; }
+.wx-sec-header {
+  padding: 6px 12px 3px;
+  font-size: 11px;
+  color: #7b7b7b;
+  font-weight: 600;
+  background: #e4e2e0;
+}
+.wx-session-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(0,0,0,0.03);
+  transition: background 0.1s;
+}
+.wx-session-item.pinned { background: #e2e0de; }
+.wx-session-item:hover { background: #dcdada; }
+.wx-session-item.active { background: #c6c5c4 !important; }
+
+/* Avatars: 9-Grid Group & Individual with AI Badge */
+.wx-avatar-grid {
+  width: 42px;
+  height: 42px;
+  border-radius: 5px;
+  background: #d4d4d4;
+  padding: 2px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1.5px;
+  flex-shrink: 0;
+}
+.wx-avatar-grid span {
+  border-radius: 2px;
+  font-size: 8px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.wx-avatar-single {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.wx-ai-corner {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  background: linear-gradient(135deg, #07c160, #059669);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 0 3.5px;
+  border-radius: 3px;
+  border: 1.5px solid #fff;
+  line-height: 1.25;
+}
+
+/* 3. Right Main Chat Window (#F5F5F5) */
+.wx-chat-col {
+  flex: 1;
+  min-width: 0;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+}
+.wx-chat-header {
+  height: 54px;
+  padding: 0 18px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.wx-chat-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wx-msg-stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  user-select: text;
+}
+.wx-sys-pill {
+  align-self: center;
+  background: #dadada;
+  color: #555;
+  font-size: 11.5px;
+  padding: 3px 11px;
+  border-radius: 4px;
+  max-width: 88%;
+  text-align: center;
+}
+.wx-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 88%;
+}
+.wx-msg-row.mine {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.wx-bubble {
+  position: relative;
+  background: #ffffff;
+  color: #191919;
+  padding: 9px 13px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  word-break: break-word;
+}
+.wx-msg-row:not(.mine) .wx-bubble::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 12px;
+  border-width: 6px 6px 6px 0;
+  border-style: solid;
+  border-color: transparent #ffffff transparent transparent;
+}
+.wx-msg-row.mine .wx-bubble {
+  background: #95ec69;
+  color: #0f170a;
+}
+.wx-msg-row.mine .wx-bubble::before {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 12px;
+  border-width: 6px 0 6px 6px;
+  border-style: solid;
+  border-color: transparent transparent transparent #95ec69;
+}
+
+/* Industrial Mini-Program Rich Cards inside Chat */
+.wx-rich-card {
+  width: 416px;
+  max-width: 100%;
+  background: #ffffff;
+  border: 1px solid #e3e5e8;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+  margin-top: 6px;
+}
+.wx-card-head {
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wx-card-body { padding: 10px 12px; }
+.wx-card-foot {
+  padding: 7px 12px;
+  background: #fafafa;
+  border-top: 1px solid #efefef;
+  font-size: 11.5px;
+  color: #576b95;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.wx-card-foot:hover { background: #f0f5ff; }
+
+/* Bottom WeChat Input Area */
+.wx-input-box {
+  height: 162px;
+  background: #ffffff;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+}
+.wx-toolbar {
+  height: 36px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #f2f2f2;
+  overflow-x: auto;
+}
+.wx-tool-btn {
+  border: 1px solid #e6e6e6;
+  background: #f8f8f8;
+  color: #333;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wx-tool-btn:hover { background: #e8f8ee; border-color: #07c160; color: #069c4d; }
+.wx-textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 8px 16px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: #191919;
+  background: #fff;
+}
+.wx-send-bar {
+  height: 38px;
+  padding: 0 16px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wx-send-btn {
+  background: #07c160;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wx-send-btn:hover { background: #06ad56; }
+
+/* Right Slide-over Engineering Workbench Drawer */
+.wx-eng-drawer {
+  width: 500px;
+  max-width: 46vw;
+  background: #ffffff;
+  border-left: 1px solid #dcdcdc;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -6px 0 20px rgba(0,0,0,0.08);
+  z-index: 15;
+}
+.wx-modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+

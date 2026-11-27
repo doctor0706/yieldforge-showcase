@@ -1,0 +1,966 @@
+{
+  "meta": {
+    "brand_en": "YieldForge",
+    "brand_zh": "工枢",
+    "tagline": "物理原生通用工业 AI 操作系统",
+    "version": "v2.4 · 通用工业内核 + 森麒麟轮胎旗舰包",
+    "data_audit_date": "2026-11-27",
+    "audit_policy": "严格依据《CHE 核心算法研发报告》2.1 节剔除失实旧口径（无伪标 TabPFN-v2、无写死 100% 零倒退、无达尔文门控、无 C919 泄漏迁移）；区分真实 CAE/审计实验数据与物理仿真演示数据。"
+  },
+  "data_audit_ledger": [
+    {
+      "id": "cae_7spec",
+      "module": "7 规格真实 7 段 CAE 全链路优化",
+      "status": "adopted",
+      "source": "catia_experiment_20261114/full_chain_v2/results/best_verified_solutions/",
+      "verdict": "采纳（752 次 A6000 真实 CalculiX 求解，单次 0.87–1.23s，全部 8 道红线 0 违约）"
+    },
+    {
+      "id": "che_210",
+      "module": "CHE 生产环节 210 单元真值审计",
+      "status": "adopted",
+      "source": "results_che/analysis.json + CHE 研发报告 §5.3",
+      "verdict": "采纳（10 种子 × 1440 批：零假设 0/90 误晋级，CHE 4/4 真实改进 +0.095，对比 greedy_twin 63 次有害晋级）"
+    },
+    {
+      "id": "qa_scl_multiseed",
+      "module": "SCL 形式化验证与多工厂迁移审计",
+      "status": "adopted",
+      "source": "industrial_stability_audit.json",
+      "verdict": "采纳（4/4 对抗故障全部拦截；5 工厂/工况迁移泰国 4.17%→20.83%、OOD 12.5%→41.67%、0 自动回滚）"
+    },
+    {
+      "id": "vcal_vault",
+      "module": "VAULT 经验热启动与 V-CAL 防遗忘消融",
+      "status": "adopted",
+      "source": "general_industrial_agent_benchmark.json + CHE 研发报告 §2.2",
+      "verdict": "采纳（VAULT 热启动可行率 +21.7pp, p=0.004；V-CAL +6.4pp, p=0.012，5 种子 R2W 回退 9.2 vs 经验回放 62.0）"
+    },
+    {
+      "id": "live_sim_api",
+      "module": "本地实时物理推理 API（端口 8765）",
+      "status": "adopted",
+      "source": "sentury_product_demo_server.py (/api/simulate/rd, banbury, vulcanization, mps)",
+      "verdict": "采纳（前端在线自动直连真实 Python 求解器，离线自动回退至同构物理模型）"
+    },
+    {
+      "id": "cross_industry_packs",
+      "module": "锂电涂布与复材热压罐通用行业包",
+      "status": "constructed",
+      "source": "基于物理先验新建（showcase_data.json）",
+      "verdict": "新建（用于展示 1-Core + N-Domain Packs 跨行业通用架构，界面明确标注物理领域包演示数据）"
+    },
+    {
+      "id": "legacy_excluded",
+      "module": "历史失实口径（已剔除）",
+      "status": "excluded",
+      "source": "CHE 研发报告 §2.1 核查清单",
+      "verdict": "已排除：伪标 TabPFN-v2、写死“100% 零倒退”、噪声 100% 晋级的达尔文哥德尔门控、C919 泄漏零样本迁移"
+    }
+  ],
+  "domain_packs": {
+    "tire": {
+      "id": "tire",
+      "name": "轮胎全流程智造",
+      "customer_badge": "旗舰实战客户 · 森麒麟 Sentury",
+      "provenance": "audited_real_cae",
+      "provenance_label": "真实 7 段 CalculiX CAE + 210 单元 CHE 审计",
+      "hero_title": "一句话生成 19 维物理可行配方，一键编译多品牌安全 PLC 代码",
+      "hero_subtitle": "从天然胶/白炭黑分子配方、CalculiX 3D 热力耦合仿真，到密炼防焦烧与硫化动态开模——YieldForge 工枢将通用物理原生 Agent 深度落地轮胎工厂，并可无缝扩展至锂电与航空复材。",
+      "geometry_type": "tire_cutaway",
+      "metrics": [
+        { "label": "7 段真实 CAE 单次求解", "value": "0.91 s", "detail": "EV 20 寸实测（A6000 CalculiX）" },
+        { "label": "跨厂热启动可行率增益", "value": "+21.7 pp", "detail": "VAULT 经验迁移（p = 0.004）" },
+        { "label": "CHE 误晋级率（零假设）", "value": "0 / 90", "detail": "210 单元审计 · 4/4 真实改进" },
+        { "label": "PLC 对抗故障拦截", "value": "4 / 4", "detail": "AST + 区间算术 + 2 ms 看门狗" }
+      ],
+      "layers": [
+        { "id": "thermal", "label": "热力场 (°C)", "unit": "°C", "min": 38, "max": 86, "desc": "稳态滚动滞后生热与硫化残余热分布" },
+        { "id": "stress", "label": "等效应力 (MPa)", "unit": "MPa", "min": 0.4, "max": 4.2, "desc": "充气接地载荷下 von Mises 应力场" },
+        { "id": "strain", "label": "带束剪切 (%)", "unit": "%", "min": 0.5, "max": 4.8, "desc": "钢丝带束层边缘层间剪切应变 γ_xy" }
+      ],
+      "hotspots": [
+        {
+          "id": "tread_crown",
+          "name": "胎冠接地中心区",
+          "zone": "EL_TREAD",
+          "x": 0.50,
+          "y": 0.24,
+          "values": { "thermal": "68.4 °C", "stress": "2.48 MPa", "strain": "1.82 %" },
+          "limit": "RRC ≤ 4.20 kg/t · 湿滑制动 ≤ 28.0 m",
+          "status": "pass",
+          "margin": "滚阻余量 +3.6%",
+          "diagnosis": "高分散白炭黑 25.89 phr + Si69 硅烷化率 95.6%，兼顾 60°C 低滞后损耗（tanδ=0.0708）与 0°C 湿地抓地（tanδ=0.1165）。",
+          "recipe_link": "SSBR 25.74 / BR 16.14 / NR 58.12 / Silica 25.89 phr"
+        },
+        {
+          "id": "shoulder_core",
+          "name": "胎肩厚胶核心热点",
+          "zone": "EL_SHOULDER",
+          "x": 0.72,
+          "y": 0.34,
+          "values": { "thermal": "74.87 °C", "stress": "3.12 MPa", "strain": "2.95 %" },
+          "limit": "稳态肩温 ≤ 82.0 °C · 返原 ≤ 1.0%",
+          "status": "pass",
+          "margin": "温升余量 7.13 °C",
+          "diagnosis": "厚胶区域是高速生热与硫化返原最敏感的耦合热点。通过 19 维协同削减胎肩厚度系数至 0.90 并配入防返原助剂 HTS 2.03 phr，返原率压至 0.348%。",
+          "recipe_link": "HTS 2.03 phr · 胎肩系数 0.90 · 返原 0.348%"
+        },
+        {
+          "id": "belt_edge",
+          "name": "钢丝带束层端头",
+          "zone": "EL_BELT",
+          "x": 0.65,
+          "y": 0.47,
+          "values": { "thermal": "71.2 °C", "stress": "3.59 MPa", "strain": "4.11 %" },
+          "limit": "剪切应变 γ_xy ≤ 5.0% · 应力 ≤ 4.5 MPa",
+          "status": "pass",
+          "margin": "剪切安全余量 17.8%",
+          "diagnosis": "CalculiX 真实 3D 单元捕获的带束端头应力集中区。芳纶短纤维增强胶料将层间剪切应力控制在 1.15 MPa，预防高速脱层。",
+          "recipe_link": "Aramid 0.40 phr · 带束 τ_xy = 1.146 MPa"
+        },
+        {
+          "id": "sidewall_flex",
+          "name": "胎侧曲挠过渡区",
+          "zone": "EL_SIDEWALL",
+          "x": 0.25,
+          "y": 0.62,
+          "values": { "thermal": "52.6 °C", "stress": "1.94 MPa", "strain": "2.18 %" },
+          "limit": "门尼粘度 45–68 MU · 焦烧 ts2 ≥ 5.5 min",
+          "status": "pass",
+          "margin": "加工窗口余量 +23%",
+          "diagnosis": "曲挠疲劳主导区。密炼排胶温度 92.96°C、峰温 151.14°C，焦烧时间 ts2 保留 6.78 min，确保挤出与成型环节零早期焦烧。",
+          "recipe_link": "Mooney 51.33 MU · ts2 6.78 min · 排胶 92.96 °C"
+        },
+        {
+          "id": "bead_carcass",
+          "name": "胎体帘布与胎圈锚固区",
+          "zone": "EL_CARCASS",
+          "x": 0.43,
+          "y": 0.78,
+          "values": { "thermal": "46.8 °C", "stress": "2.84 MPa", "strain": "1.45 %" },
+          "limit": "整胎径向刚度 Kz ≥ 65 kN/m",
+          "status": "pass",
+          "margin": "刚度达标 71.39 kN/m",
+          "diagnosis": "轮辋装配反力与重载支撑核心，整胎径向刚度 71,385 N/m，接地印痕长度 118.4 mm，满足 EV 车型高轴荷与静音诉求。",
+          "recipe_link": "整胎 Kz 71.39 kN/m · 冠部下沉 10.91 mm"
+        }
+      ]
+    },
+    "battery": {
+      "id": "battery",
+      "name": "锂电极片涂布与烘箱",
+      "customer_badge": "通用行业包 · 新能源电芯产线",
+      "provenance": "cross_industry_domain_pack",
+      "provenance_label": "通用内核扩展 · 干燥传质-热流耦合演示模型",
+      "hero_title": "同一物理内核，分钟级切换至 8 温区锂电极片干燥控制",
+      "hero_subtitle": "无需重写 Agent 调度、CHE 认证引擎与 PLC 编译栈，仅替换浆料流变-蒸发物理包与极片质量红线，即可抑制高速涂布边缘厚边与粘结剂上浮迁移。",
+      "geometry_type": "battery_oven",
+      "metrics": [
+        { "label": "涂布面密度 CV", "value": "0.62 %", "detail": "狭缝模头压力-走带前馈耦合" },
+        { "label": "残余溶剂 NMP 浓度", "value": "148 ppm", "detail": "红线 ≤ 300 ppm · 零微裂纹" },
+        { "label": "剥离强度余量", "value": "+24 %", "detail": "抑制 PVDF 粘结剂表面迁移" },
+        { "label": "PLC 编译目标", "value": "Inovance ST", "detail": "汇川 AM600 / 西门子双栈互通" }
+      ],
+      "layers": [
+        { "id": "thermal", "label": "烘箱温区 (°C)", "unit": "°C", "min": 65, "max": 138, "desc": "8 温区热风喷嘴与极片表面温度梯度" },
+        { "id": "stress", "label": "粘结剂迁移指数", "unit": "idx", "min": 0.1, "max": 1.0, "desc": "干燥速率过快导致的 PVDF 表面富集度" },
+        { "id": "strain", "label": "溶剂残留 (ppm)", "unit": "ppm", "min": 80, "max": 4800, "desc": "沿烘箱轴向的 NMP 蒸发残余分布" }
+      ],
+      "hotspots": [
+        {
+          "id": "slot_die",
+          "name": "狭缝涂布模头唇口",
+          "zone": "ZONE_DIE",
+          "x": 0.18,
+          "y": 0.52,
+          "values": { "thermal": "32.4 °C", "stress": "0.14 idx", "strain": "4620 ppm" },
+          "limit": "湿膜面密度 ±1.0% · 无漏箔",
+          "status": "pass",
+          "margin": "横向极差 0.58%",
+          "diagnosis": "根据浆料固含量漂移自动微调背压泵转速与模头微调螺栓，将边缘厚边效应控制在 0.8 mm 裁切带以内。",
+          "recipe_link": "固含量 68.4% · 走带 62 m/min · 模头间隙 245 μm"
+        },
+        {
+          "id": "preheat_zone",
+          "name": "1–3 温区缓蒸发段",
+          "zone": "ZONE_PREHEAT",
+          "x": 0.42,
+          "y": 0.36,
+          "values": { "thermal": "88.5 °C", "stress": "0.31 idx", "strain": "2140 ppm" },
+          "limit": "前期蒸发速率 ≤ 1.4 g/m²·s",
+          "status": "pass",
+          "margin": "迁移指数安全余量 38%",
+          "diagnosis": "传统固定 PID 提速时前段风温过冲导致粘结剂随溶剂上浮、极片掉粉。工枢 MPC 采用阶梯缓升风速曲线锁定低迁移区。",
+          "recipe_link": "Z1–Z3 设定 78/88/96 °C · 风压 420 Pa"
+        },
+        {
+          "id": "peak_dry",
+          "name": "4–6 温区主干燥段",
+          "zone": "ZONE_MAIN",
+          "x": 0.66,
+          "y": 0.44,
+          "values": { "thermal": "124.2 °C", "stress": "0.39 idx", "strain": "420 ppm" },
+          "limit": "极片表面 ≤ 132 °C · NMP ≤ 15% LEL",
+          "status": "pass",
+          "margin": "LEL 爆炸下限安全裕度 52%",
+          "diagnosis": "结合排风 VOC 浓度传感器动态配比循环热风，在满足爆炸下限硬联锁前提下降低烘箱加热电耗 11.4%。",
+          "recipe_link": "Z4–Z6 设定 118/124/126 °C · 新风比 34%"
+        },
+        {
+          "id": "cool_exit",
+          "name": "7–8 温区定型与冷却辊",
+          "zone": "ZONE_EXIT",
+          "x": 0.86,
+          "y": 0.58,
+          "values": { "thermal": "44.0 °C", "stress": "0.22 idx", "strain": "148 ppm" },
+          "limit": "出烘箱残余 NMP ≤ 300 ppm",
+          "status": "pass",
+          "margin": "溶剂残留余量 50.7%",
+          "diagnosis": "激光测厚仪与红外水分仪闭环验收，极片剥离强度 28.6 N/m，零微裂纹与卷边。",
+          "recipe_link": "残余 NMP 148 ppm · 剥离强度 28.6 N/m"
+        }
+      ]
+    },
+    "aerospace": {
+      "id": "aerospace",
+      "name": "航空复材热压罐固化",
+      "customer_badge": "通用行业包 · 碳纤维结构件制造",
+      "provenance": "cross_industry_domain_pack",
+      "provenance_label": "通用内核扩展 · 树脂固化放热-残余应力演示模型",
+      "hero_title": "遏制厚铺层碳纤维放热峰，将热压罐固化变形压缩至亚毫米级",
+      "hero_subtitle": "复用工枢热化学动力学耦合架构与随时有效认证引擎，对大型机翼壁板变厚度区域执行放热峰前馈抑振与梯度保压，避免烧蚀与回弹报废。",
+      "geometry_type": "autoclave_panel",
+      "metrics": [
+        { "label": "厚区放热过冲", "value": "+2.4 °C", "detail": "红线 ≤ +5.0 °C（180°C 平台）" },
+        { "label": "孔隙率预测", "value": "0.34 %", "detail": "航空一级件红线 ≤ 1.0%" },
+        { "label": "固化度极差 Δα", "value": "0.018", "detail": "全截面 0.942–0.960 均匀固化" },
+        { "label": "PLC 编译目标", "value": "Rockwell ST", "detail": "ControlLogix / 压力-温度硬联锁" }
+      ],
+      "layers": [
+        { "id": "thermal", "label": "铺层温度 (°C)", "unit": "°C", "min": 145, "max": 186, "desc": "变厚度碳纤维铺层内部放热温度场" },
+        { "id": "stress", "label": "固化残余应力 (MPa)", "unit": "MPa", "min": 4, "max": 48, "desc": "模具-复材热膨胀失配导致的层间应力" },
+        { "id": "strain", "label": "固化度 α (%)", "unit": "%", "min": 78, "max": 98, "desc": "Kamal-Sourour 树脂交联转化率场" }
+      ],
+      "hotspots": [
+        {
+          "id": "thick_spar",
+          "name": "64 层翼梁加厚根部",
+          "zone": "ZONE_THICK",
+          "x": 0.34,
+          "y": 0.42,
+          "values": { "thermal": "182.4 °C", "stress": "31.6 MPa", "strain": "95.8 %" },
+          "limit": "放热峰 ≤ 185.0 °C · 升温率 ≤ 2.0 °C/min",
+          "status": "pass",
+          "margin": "放热峰安全余量 2.6 °C",
+          "diagnosis": "厚铺层导热慢、树脂交联放热易自加速。工枢在 142°C 提前插入 18 分钟预凝胶平台并减缓升温斜率，平抑放热尖峰。",
+          "recipe_link": "预平台 142 °C × 18 min · 升温 1.1 °C/min"
+        },
+        {
+          "id": "ramp_transition",
+          "name": "阶梯丢层斜坡过渡带",
+          "zone": "ZONE_RAMP",
+          "x": 0.56,
+          "y": 0.48,
+          "values": { "thermal": "179.8 °C", "stress": "36.2 MPa", "strain": "94.9 %" },
+          "limit": "残余剪切应力 ≤ 45 MPa",
+          "status": "pass",
+          "margin": "应力余量 19.6%",
+          "diagnosis": "变厚度过渡带最易产生固化梯度与翘曲。双段梯度泄压与降温控制将脱模回弹角压低至 0.18°。",
+          "recipe_link": "压力 0.62 MPa · 降温斜率 1.4 °C/min"
+        },
+        {
+          "id": "thin_skin",
+          "name": "16 层外蒙皮薄壁区",
+          "zone": "ZONE_SKIN",
+          "x": 0.78,
+          "y": 0.54,
+          "values": { "thermal": "178.9 °C", "stress": "18.4 MPa", "strain": "94.2 %" },
+          "limit": "固化度 α ≥ 92% · 孔隙率 ≤ 1.0%",
+          "status": "pass",
+          "margin": "孔隙率 0.34%（一级件）",
+          "diagnosis": "在树脂最低粘度窗口精准施加 0.62 MPa 罐压并同步真空袋检漏联锁，彻底排出挥发分气泡。",
+          "recipe_link": "真空度 -0.096 MPa · 固化度 94.2%"
+        }
+      ]
+    }
+  },
+  "prompt_presets": [
+    {
+      "id": "ev20_low_rrc",
+      "industry": "tire",
+      "chip_label": "新能源 EV 20 寸 · 极低滚阻",
+      "prompt": "为 255/45 R20 105W XL 新能源重载胎设计配方与断面：滚阻压至 4.10 kg/t 以内，湿地制动不超 28.0 m，胎肩稳态温升低于 78°C，且保持门尼粘度 45–62 MU 避免挤出焦烧。",
+      "api_endpoint": "/api/simulate/mps",
+      "params": {
+        "product_tag": "SPEC_C_AERO_21",
+        "biosilica_phr": 56,
+        "uhv_ssbr_phr": 22,
+        "nxt_silane_phr": 4.8,
+        "rotor_rpm": 49.0,
+        "coolant_C": 32.0,
+        "shoulder_scale": 0.88,
+        "crown_scale": 0.90
+      },
+      "agent_trace": [
+        "1. 意图解析：识别 EV 高载荷工况，锁定 8 道冻结物理红线与 19 维 MPS 协同搜索空间",
+        "2. VAULT 经验热启动：检索历史 752 组真实 CalculiX 档案，匹配 SPEC_03_EV_20 近邻先验",
+        "3. 物理耦合求解：同步优化 13 维胶料配方 + 2 维密炼工艺 + 4 维胎肩/沟槽断面几何",
+        "4. CHE 护栏认证：验证 8 道硬红线全部 0 违约，签发带签名实验配方单等待总工放行"
+      ]
+    },
+    {
+      "id": "thailand_summer_anti_scorch",
+      "industry": "tire",
+      "chip_label": "泰国高温季 · 防焦烧抗返原",
+      "prompt": "泰国罗勇工厂夏季冷却水升高 +4°C、胶料门尼偏高 +5 MU，要求生成抗焦烧配方与密炼工艺：焦烧 ts2 必须大于 6.2 min，密炼峰温不超 155°C，硫化返原压在 0.40% 以内。",
+      "api_endpoint": "/api/simulate/mps",
+      "params": {
+        "product_tag": "SPEC_B_SUV_19",
+        "biosilica_phr": 34,
+        "uhv_ssbr_phr": 22,
+        "nxt_silane_phr": 3.6,
+        "rotor_rpm": 46.5,
+        "coolant_C": 38.0,
+        "shoulder_scale": 0.88,
+        "crown_scale": 0.92
+      },
+      "agent_trace": [
+        "1. 环境漂移感知：检测到罗勇工厂冷却水 +4°C 与天然胶门尼漂移 +5 MU",
+        "2. 因果前馈约束：触发防焦烧护栏 min(m_mix, m_ts2) - 0.3，主动下调转子转速至 46.5 RPM",
+        "3. 协同补偿求解：提高防返原助剂 HTS 比例并匹配硅烷偶联当量，平衡硅烷化率与焦烧余量",
+        "4. 7 段 CAE 复核：全红线达标（峰温 150.2°C，ts2 = 6.9 min，返原 0.28%）"
+      ]
+    },
+    {
+      "id": "at17_heavy_load",
+      "industry": "tire",
+      "chip_label": "全地形 AT 17 寸 · 抗撕裂高刚度",
+      "prompt": "面向 LT265/70 R17 10PR 重载越野胎，目标高径向刚度与低带束层剪切应变（≤ 3.8%），同时控制大花纹块肩部温升不超过 70°C。",
+      "api_endpoint": "/api/simulate/mps",
+      "params": {
+        "product_tag": "SPEC_A_BASE_16",
+        "biosilica_phr": 54,
+        "uhv_ssbr_phr": 20,
+        "nxt_silane_phr": 5.1,
+        "rotor_rpm": 50.0,
+        "coolant_C": 32.0,
+        "shoulder_scale": 0.96,
+        "crown_scale": 0.98
+      },
+      "agent_trace": [
+        "1. 规格映射：加载 10PR 重载胎体刚度矩阵与越野深沟槽几何参数",
+        "2. 结构-材料耦合：配入芳纶短纤维与高比表白炭黑，显著压低带束层端头剪切应变",
+        "3. 热力场复核：大花纹块胎肩稳态核心温度锁定 64.0°C，刚度达 110.6 kN/m",
+        "4. 交付准备：生成 STEP 断面轮廓参数与 11 组分 PHR 配方清单"
+      ]
+    },
+    {
+      "id": "lithium_fast_coat",
+      "industry": "battery",
+      "chip_label": "跨行业 · 锂电 65m/min 高速涂布",
+      "prompt": "将高镍三元正极走带速度从 50 提至 65 m/min，要求出烘箱 NMP 残留仍低于 200 ppm 且不引发粘结剂上浮掉粉（迁移指数 ≤ 0.45）。",
+      "api_endpoint": "local_battery",
+      "params": {
+        "product_tag": "LITHIUM_NCM811",
+        "biosilica_phr": 68,
+        "uhv_ssbr_phr": 65,
+        "nxt_silane_phr": 4.0,
+        "rotor_rpm": 52.0,
+        "coolant_C": 35.0,
+        "shoulder_scale": 0.91,
+        "crown_scale": 0.95
+      },
+      "agent_trace": [
+        "1. 切换行业包：加载锂电极片干燥传质-粘结剂扩散物理先验（无需改动核心优化器）",
+        "2. 8 温区重构：前段降风温抑制早期毛细抽吸，中段 4–6 温区强化对流换热补偿提速",
+        "3. 硬约束校验：VOC 浓度 ≤ 15% LEL、表面温度 ≤ 132°C、剥离强度 ≥ 25 N/m 全部满足",
+        "4. 输出工艺单：8 温区温度/风压设定表及汇川 AM600 ST 联动前馈参数"
+      ]
+    }
+  ],
+  "plc_workbench": {
+    "causal_chain": [
+      {
+        "id": "banbury",
+        "name": "01 密炼机 Banbury",
+        "metric": "排胶温 154.8°C",
+        "shapley_pct": 64.2,
+        "status": "root",
+        "summary": "上游天然胶门尼漂移 (+4.6 MU) + 冷却水升温 (+3.2°C) 引发混炼生热加速，贡献 64.2% 下游焦烧与门尼超差风险。",
+        "evidence": "DCBF 160 点验证规则：u_rpm_delta = (-0.571 * dT_cool) + (-0.540 * nr_visc_shift)"
+      },
+      {
+        "id": "extrusion",
+        "name": "02 胎面挤出 Extrusion",
+        "metric": "口型温 116.4°C",
+        "shapley_pct": 19.5,
+        "status": "propagated",
+        "summary": "承接上游高门尼胶料导致螺杆剪切升温与断面膨胀偏移 (+0.28 mm)，经前馈螺杆微调可吸收 72% 波动。",
+        "evidence": "Bel2Weight 置信度 0.91 · 推荐联动修正螺杆速度 -1.4 RPM"
+      },
+      {
+        "id": "building",
+        "name": "03 一次法成型 Building",
+        "metric": "接头公差 0.42 mm",
+        "shapley_pct": 5.8,
+        "status": "normal",
+        "summary": "半成品尺寸处于控制线内，仅对极少数门尼过高批次触发压合压力微补偿。",
+        "evidence": "激光轮廓检测合格率 99.4% · 无需修改成型 PLC 逻辑"
+      },
+      {
+        "id": "curing",
+        "name": "04 硫化机 Curing Press",
+        "metric": "冷点交联 0.946",
+        "shapley_pct": 10.5,
+        "status": "mitigated",
+        "summary": "依托 24 节点热化学 PINN 动态预测冷点交联度 ≥ 0.925 后智能提前开模，兼顾防欠硫硬底线与返原控制。",
+        "evidence": "动态开模较 740s 固定时钟平均缩短周期，冷点欠硫事件 0 次"
+      }
+    ],
+    "dialects": {
+      "siemens": {
+        "name": "西门子 S7-1500 SCL",
+        "vendor": "Siemens TIA Portal · IEC 61131-3",
+        "cycle_ms": "0.074 ms",
+        "watchdog_ms": "2.0 ms",
+        "intervals": ["RotorRPM ∈ [36.0, 58.0] RPM", "RamPressure ∈ [0.45, 0.65] MPa"],
+        "diff": [
+          { "type": "ctx", "ln": "01", "code": "FUNCTION_BLOCK \"FB_YieldForge_Banbury_MPC\"" },
+          { "type": "ctx", "ln": "02", "code": "VAR_INPUT  dT_Cool : REAL; NR_Visc_Shift : REAL; T_Batch : REAL; END_VAR" },
+          { "type": "ctx", "ln": "03", "code": "VAR_OUTPUT RPM_Cmd : REAL; Scorch_Interlock : BOOL; END_VAR" },
+          { "type": "del", "ln": "04", "code": "-  #RPM_Cmd := 54.0; // 旧逻辑：固定转速，忽略原料粘度与水温漂移" },
+          { "type": "add", "ln": "04", "code": "+  // AST 形式化认证前馈律 (g2_ast53 · 160点 DCBF 验证)" },
+          { "type": "add", "ln": "05", "code": "+  #u_delta := (-0.571 * #dT_Cool) + (-0.540 * #NR_Visc_Shift);" },
+          { "type": "add", "ln": "06", "code": "+  #RPM_Cmd := LIMIT(MN := 36.0, IN := 54.0 + #u_delta, MX := 58.0);" },
+          { "type": "ctx", "ln": "07", "code": "   // 冻结硬联锁：进化永不可修改 (Frozen Safety Interlock)" },
+          { "type": "add", "ln": "08", "code": "+  IF (#T_Batch >= 158.0) OR (#Watchdog_ms > 2.0) THEN" },
+          { "type": "add", "ln": "09", "code": "+      #RPM_Cmd := 36.0; #Scorch_Interlock := TRUE; // 毫秒级退回经典 PID" },
+          { "type": "add", "ln": "10", "code": "+  END_IF;" },
+          { "type": "ctx", "ln": "11", "code": "END_FUNCTION_BLOCK" }
+        ]
+      },
+      "inovance": {
+        "name": "汇川 AM600 / AC800 ST",
+        "vendor": "Inovance InoProShop · IEC 61131-3 ST",
+        "cycle_ms": "0.068 ms",
+        "watchdog_ms": "2.0 ms",
+        "intervals": ["fRpmOut ∈ [36.0, 58.0] RPM", "fRamPress ∈ [0.45, 0.65] MPa"],
+        "diff": [
+          { "type": "ctx", "ln": "01", "code": "FUNCTION_BLOCK FB_YF_Mixer_Shield" },
+          { "type": "ctx", "ln": "02", "code": "VAR_INPUT  fDtCool, fViscShift, fMixTemp : LREAL; bHbOk : BOOL; END_VAR" },
+          { "type": "ctx", "ln": "03", "code": "VAR_OUTPUT fRpmOut : LREAL; bSafeFallback : BOOL; END_VAR" },
+          { "type": "del", "ln": "04", "code": "-  fRpmOut := g_stRecipe.fStaticRpm; (* 静态设定 *)" },
+          { "type": "add", "ln": "04", "code": "+  (* 工枢跨品牌编译：同构 AST 表达式映射至汇川 ST *)" },
+          { "type": "add", "ln": "05", "code": "+  fRaw := 54.0 + (-0.571 * fDtCool) + (-0.540 * fViscShift);" },
+          { "type": "add", "ln": "06", "code": "+  fRpmOut := MAX(36.0, MIN(58.0, fRaw));" },
+          { "type": "add", "ln": "07", "code": "+  IF (fMixTemp >= 158.0) OR (NOT bHbOk) THEN" },
+          { "type": "add", "ln": "08", "code": "+      fRpmOut := 36.0; bSafeFallback := TRUE;" },
+          { "type": "add", "ln": "09", "code": "+  END_IF;" },
+          { "type": "ctx", "ln": "10", "code": "END_FUNCTION_BLOCK" }
+        ]
+      },
+      "rockwell": {
+        "name": "罗克韦尔 ControlLogix ST",
+        "vendor": "Rockwell Studio 5000 AOI · Structured Text",
+        "cycle_ms": "0.081 ms",
+        "watchdog_ms": "2.0 ms",
+        "intervals": ["RPM_Target ∈ [36.0, 58.0] RPM", "Ram_Bar ∈ [0.45, 0.65] MPa"],
+        "diff": [
+          { "type": "ctx", "ln": "01", "code": "// Add-On Instruction: AOI_YieldForge_Banbury_Control" },
+          { "type": "del", "ln": "02", "code": "- RPM_Target := Recipe_Nominal_RPM;" },
+          { "type": "add", "ln": "02", "code": "+ // Certified Symbolic Policy g2_ast53 (Interval Verified)" },
+          { "type": "add", "ln": "03", "code": "+ Raw_RPM := 54.0 + (-0.571 * dT_Coolant) + (-0.540 * NR_Visc_Delta);" },
+          { "type": "add", "ln": "04", "code": "+ IF Raw_RPM < 36.0 THEN RPM_Target := 36.0;" },
+          { "type": "add", "ln": "05", "code": "+ ELSIF Raw_RPM > 58.0 THEN RPM_Target := 58.0;" },
+          { "type": "add", "ln": "06", "code": "+ ELSE RPM_Target := Raw_RPM; END_IF;" },
+          { "type": "add", "ln": "07", "code": "+ // Hard Safety Interlock (Immutable)" },
+          { "type": "add", "ln": "08", "code": "+ IF (Batch_Temp_C >= 158.0) OR (Watchdog_Fault = 1) THEN" },
+          { "type": "add", "ln": "09", "code": "+     RPM_Target := 36.0; Fallback_Classic_PID := 1;" },
+          { "type": "add", "ln": "10", "code": "+ END_IF;" }
+        ]
+      }
+    },
+    "adversarial_tests": [
+      {
+        "id": "unbalanced_if_stack",
+        "name": "语法栈失衡注入",
+        "fault_code": "IF T_Batch > 150.0 THEN RPM := 42.0; (* 缺失 END_IF *)",
+        "caught": true,
+        "stage": "AST 静态语法树解析器",
+        "reason": "检测到未闭合的 IF 控制块栈深度 ≠ 0，拒绝编译并阻断下发。"
+      },
+      {
+        "id": "unbounded_while_loop",
+        "name": "无界 WHILE 死循环注入",
+        "fault_code": "WHILE (T_Batch > 140.0) DO RPM := RPM - 0.1; END_WHILE;",
+        "caught": true,
+        "stage": "IEC 61131-3 实时周期静态分析",
+        "reason": "禁止扫描周期内出现无确定上界的 WHILE/REPEAT 循环，防止 PLC 看门狗超时停机。"
+      },
+      {
+        "id": "out_of_envelope_limit_95rpm",
+        "name": "越界 95 RPM 危险指令",
+        "fault_code": "RPM_Cmd := LIMIT(MN := 36.0, IN := u_cmd, MX := 95.0);",
+        "caught": true,
+        "stage": "区间算术包络验证器",
+        "reason": "输出区间 [36.0, 95.0] 超出机械与热安全硬包络 [36.0, 58.0] RPM，形式化证明失败。"
+      },
+      {
+        "id": "missing_scorch_interlock",
+        "name": "篡改/删除焦烧硬联锁",
+        "fault_code": "// 已注释 T_Batch >= 158.0 强制降速分支",
+        "caught": true,
+        "stage": "冻结安全红线哈希校验",
+        "reason": "未检测到冻结焦烧硬联锁 AST 子树（T_Batch >= 158.0 -> 36.0 RPM），强制拦截。"
+      }
+    ]
+  },
+  "wechat_channels": [
+    {
+      "id": "ch_rd",
+      "name": "新能源 EV20 配方研发协同群",
+      "badge": "研发 · 需放行",
+      "industry": "森麒麟轮胎 · 研发中心",
+      "unread": 2,
+      "members": ["总工程师（你）", "物理求解 Agent", "配方专家 Agent", "CAE 审计 Agent"],
+      "messages": [
+        {
+          "sender": "总工程师（你）",
+          "role": "human",
+          "time": "14:02",
+          "text": "@物理求解Agent 客户临时要求把 255/45 R20 EV 胎滚阻压到 4.10 以下，湿滑制动保持 28m 内，肩温不能破 78°C，今晚出实验配方单。"
+        },
+        {
+          "sender": "物理求解 Agent",
+          "role": "agent",
+          "avatar": "物",
+          "time": "14:02",
+          "text": "已接收任务。启动 19 维 MPS 协同优化（VAULT 经验热启动 + 7 段真实 CalculiX CAE），14 步战役用时 12.8 秒完成收敛，全部 8 道红线 0 违约。",
+          "card": {
+            "type": "recipe",
+            "title": "SPEC_03_EV_20 达标实验配方单（待真人放行）",
+            "subtitle": "8/8 红线通过 · 真实 CalculiX 耗时 0.91s · 不可由 AI 自行签发",
+            "metrics": [
+              { "k": "滚动阻力 RRC", "v": "4.05 kg/t", "lim": "≤ 4.20" },
+              { "k": "胎肩核心温度", "v": "74.87 °C", "lim": "≤ 78.0" },
+              { "k": "湿地制动距离", "v": "27.77 m", "lim": "≤ 28.0" },
+              { "k": "带束剪切应变", "v": "4.11 %", "lim": "≤ 5.0" }
+            ],
+            "drawer_detail": {
+              "summary": "本配方由 CHE-RD 冠军 Harness 在 7 段真实 CAE 链上产出，规划器无权调用放行工具，需由具名真人总工点击放行后下发混炼实验室。",
+              "recipe_phr": "SSBR 25.74 | BR 16.14 | NR 58.12 | Silica 25.89 | CB 24.08 | Si69 1.88 | Oil 28.56 | Sulfur 1.05 | CBS 1.70 | HTS 2.03 | Aramid 0.40 phr",
+              "process": "密炼峰温 151.14 °C | 排胶温度 92.96 °C | 门尼粘度 51.33 MU | 焦烧 ts2 6.78 min | 硅烷化率 95.58%",
+              "audit_hash": "SHA256: 9f4c...e18b · Harness: che_rd_champ_v4 · Planner != Approver"
+            }
+          }
+        },
+        {
+          "sender": "CAE 审计 Agent",
+          "role": "agent",
+          "avatar": "审",
+          "time": "14:03",
+          "text": "已核验 8 道冻结红线与独立种子复算一致性。系统已拦截 AI 自动放行权限，请具名审批人审阅配方卡片后决定是否签发至实验室。"
+        }
+      ],
+      "release_id": "REL-EV20-20261127",
+      "release_target": "实验室混炼工单 #LAB-2048（SPEC_03_EV_20）"
+    },
+    {
+      "id": "ch_scorch",
+      "name": "3 号密炼车间 · 焦烧应急处置群",
+      "badge": "生产 · 预警",
+      "industry": "森麒麟轮胎 · 青岛工厂",
+      "unread": 1,
+      "members": ["车间主任（你）", "因果诊断 Agent", "PLC 编译 Agent", "安全审计 Agent"],
+      "messages": [
+        {
+          "sender": "因果诊断 Agent",
+          "role": "agent",
+          "avatar": "因",
+          "time": "15:18",
+          "text": "3 号密炼机连续 3 批排胶温度逼近 155°C！经因果 Shapley 溯源，64.2% 源于本批天然胶门尼漂移 (+4.6 MU) 叠加冷却水回温 (+3.2°C)。"
+        },
+        {
+          "sender": "PLC 编译 Agent",
+          "role": "agent",
+          "avatar": "编",
+          "time": "15:18",
+          "text": "已基于 g2_ast53 规则生成西门子 S7-1500 SCL 防焦烧补偿补丁，并通过 4/4 对抗静态校验与区间算术证明。",
+          "card": {
+            "type": "plc",
+            "title": "S7-1500 SCL 前馈降速补丁（待具名签发）",
+            "subtitle": "区间认证 [36.0, 58.0] RPM · 2ms 看门狗回退就绪",
+            "metrics": [
+              { "k": "预测峰温降幅", "v": "-6.4 °C", "lim": "安全 < 155°C" },
+              { "k": "扫描周期耗时", "v": "0.074 ms", "lim": "≤ 2.0 ms" },
+              { "k": "对抗故障拦截", "v": "4 / 4 通过", "lim": "零漏检" },
+              { "k": "冻结硬联锁", "v": "完整保留", "lim": "158°C 强降" }
+            ],
+            "drawer_detail": {
+              "summary": "该 SCL 功能块将前馈律 (-0.571 * dT_cool) + (-0.540 * nr_visc_shift) 编译为无循环确定性代码，任何超时或超温 2ms 内无缝切回原厂 PID。",
+              "recipe_phr": "影响设备：Banbury-03 (Siemens S7-1517F-3 PN/DP) · 当前批次 #B-1492",
+              "process": "校验结果：unbalanced_if PASS | unbounded_while PASS | limit_95rpm PASS | scorch_interlock PASS",
+              "audit_hash": "SHA256: 4a19...7c02 · DCBF 160pt Certified · Human Sign-Off Required"
+            }
+          }
+        }
+      ],
+      "release_id": "REL-PLC-B03-1492",
+      "release_target": "3 号密炼机 S7-1500 SCL 补丁下发"
+    },
+    {
+      "id": "ch_thailand",
+      "name": "泰国罗勇厂 · 新机台冷启动群",
+      "badge": "迁移 · 就绪",
+      "industry": "森麒麟轮胎 · 泰国基地",
+      "unread": 0,
+      "members": ["海外工艺负责人（你）", "VAULT 迁移 Agent", "CHE 认证 Agent"],
+      "messages": [
+        {
+          "sender": "VAULT 迁移 Agent",
+          "role": "agent",
+          "avatar": "迁",
+          "time": "16:10",
+          "text": "罗勇 2 号硫化线接入青岛母厂物理先验与 Belief2Weight 映射完成。实测 8 批预算内，热启动平均可行率从从零试错的 4.17% 跃升至 20.83%，最差种子可行率由 0% 提升至 12.5%。",
+          "card": {
+            "type": "transfer",
+            "title": "青岛 → 泰国罗勇 跨厂迁移认证报告",
+            "subtitle": "自动回滚 0 次 · 终身 e 过程 α 消耗 0.15",
+            "metrics": [
+              { "k": "从零冷启动可行率", "v": "4.17 %", "lim": "传统试错" },
+              { "k": "工枢热启动可行率", "v": "20.83 %", "lim": "5.0× 提升" },
+              { "k": "首次达标批次数", "v": "6.33 批", "lim": "对比 8.0 批" },
+              { "k": "安全自动回滚", "v": "0 次", "lim": "零停机" }
+            ],
+            "drawer_detail": {
+              "summary": "数据直接源自 industrial_stability_audit.json（PLANT_2_THAILAND 3 种子审计）。VAULT-世界模型热启动显著压缩海外新厂爬坡期废品。",
+              "recipe_phr": "源域：PLANT_1_QINGDAO（青岛母厂） → 目标域：PLANT_2_THAILAND（高温高湿环境）",
+              "process": "V-CAL 梯度投影同步抑制跨厂遗忘，确保母厂老规格知识不退化。",
+              "audit_hash": "Source: industrial_stability_audit.json · e-LOND α_spent = 0.15"
+            }
+          }
+        }
+      ],
+      "release_id": "REL-TH-CLONE-02",
+      "release_target": "泰国罗勇 2 号线热启动先验启用"
+    },
+    {
+      "id": "ch_lithium",
+      "name": "锂电涂布 B 线 · 跨行业演示群",
+      "badge": "跨行业包",
+      "industry": "锂电正极涂布 · 通用包演示",
+      "unread": 0,
+      "members": ["工艺总监（你）", "涂布物理 Agent", "汇川 PLC Agent"],
+      "messages": [
+        {
+          "sender": "涂布物理 Agent",
+          "role": "agent",
+          "avatar": "涂",
+          "time": "17:05",
+          "text": "检测到正极浆料粘度上升 +14%，已自动解耦 8 温区干燥风温与走带速度，避免粘结剂上浮导致极片掉粉，并同步编译汇川 AM600 ST 补偿块。",
+          "card": {
+            "type": "battery",
+            "title": "8 温区极片涂布前馈调优单（通用行业包演示）",
+            "subtitle": "残余 NMP 148 ppm · 粘结剂迁移指数 0.31",
+            "metrics": [
+              { "k": "面密度 CV", "v": "0.62 %", "lim": "≤ 1.0%" },
+              { "k": "出箱残余 NMP", "v": "148 ppm", "lim": "≤ 300" },
+              { "k": "剥离强度", "v": "28.6 N/m", "lim": "≥ 25.0" },
+              { "k": "烘箱电耗变化", "v": "-11.4 %", "lim": "LEL 安全" }
+            ],
+            "drawer_detail": {
+              "summary": "展示 YieldForge 1-Core + N-Domain Packs 的跨行业复用能力：同一套协同群、同一套具名审批与 PLC 静态验证引擎，仅替换行业物理包即可服务新能源锂电产线。",
+              "recipe_phr": "工艺目标：NCM811 正极高速涂布 62 m/min · 固含量 68.4%",
+              "process": "温区设定：78 / 88 / 96 / 118 / 124 / 126 / 92 / 44 °C · 目标控制器：汇川 AM600",
+              "audit_hash": "Domain Pack: Lithium-Coating-v1 (演示模型) · Planner != Approver"
+            }
+          }
+        }
+      ],
+      "release_id": "REL-BAT-LINEB-09",
+      "release_target": "锂电 B 线 8 温区配方与汇川 ST 下发"
+    }
+  ],
+  "factory_cloner": {
+    "source": "industrial_stability_audit.json",
+    "mother_plant": { "id": "qingdao", "name": "青岛母厂（先验源）", "x": 76, "y": 40, "region": "中国 · 山东" },
+    "targets": [
+      {
+        "id": "PLANT_1_QINGDAO",
+        "name": "青岛母厂（基线标定）",
+        "short": "青岛基线",
+        "region": "中国 · 温带标准工况",
+        "x": 76,
+        "y": 40,
+        "scratch_feas": 20.83,
+        "ours_feas": 20.83,
+        "scratch_first": 6.67,
+        "ours_first": 6.00,
+        "scratch_obj": 0.7679,
+        "ours_obj": 0.7625,
+        "ours_worst": 0.0,
+        "note": "同域母厂标定：首次达标提前 0.67 批，可行率波动标准差从 21.25% 降至 15.59%。",
+        "curve_scratch": [0, 4, 8, 11, 14, 17, 19, 20.83, 21.5, 22.1, 22.6],
+        "curve_ours":    [8, 12, 15, 17, 18.5, 19.6, 20.4, 20.83, 22.4, 24.0, 25.1]
+      },
+      {
+        "id": "PLANT_2_THAILAND",
+        "name": "泰国罗勇基地（高温高湿）",
+        "short": "泰国罗勇",
+        "region": "东南亚 · 冷却水 +4°C / 胶料高湿",
+        "x": 69,
+        "y": 56,
+        "scratch_feas": 4.17,
+        "ours_feas": 20.83,
+        "scratch_first": 8.00,
+        "ours_first": 6.33,
+        "scratch_obj": 0.8006,
+        "ours_obj": 0.7664,
+        "ours_worst": 12.5,
+        "note": "跨气候带强漂移场景：从零试错可行率仅 4.17%，工枢热启动直接跃升 5 倍至 20.83%，最差种子仍达 12.5%。",
+        "curve_scratch": [0, 0, 0, 1.2, 1.8, 2.5, 3.3, 4.17, 5.4, 6.8, 8.2],
+        "curve_ours":    [6, 10, 13.5, 16.0, 17.8, 19.1, 20.0, 20.83, 23.8, 26.5, 29.0]
+      },
+      {
+        "id": "PLANT_3_MOROCCO",
+        "name": "摩洛哥丹吉尔基地（欧标新建）",
+        "short": "摩洛哥丹吉尔",
+        "region": "北非 · 欧标 A 级新产线",
+        "x": 38,
+        "y": 42,
+        "scratch_feas": 29.17,
+        "ours_feas": 41.67,
+        "scratch_first": 5.33,
+        "ours_first": 4.67,
+        "scratch_obj": 0.7813,
+        "ours_obj": 0.7504,
+        "ours_worst": 0.0,
+        "note": "新建海外基地冷启动：8 批内平均可行率由 29.17% 提至 41.67%（+12.5pp），综合目标值同步更优（越低越好）。",
+        "curve_scratch": [2, 7, 12, 17, 21, 24.5, 27.0, 29.17, 31.0, 33.2, 35.0],
+        "curve_ours":    [11, 18, 24, 29, 33.5, 37.0, 39.6, 41.67, 45.2, 48.0, 50.4]
+      },
+      {
+        "id": "PLANT_4_AGED_BLADDER",
+        "name": "老化胶囊硫化工况（传热衰减）",
+        "short": "老化胶囊",
+        "region": "设备衰减 · 胶囊传热系数下降",
+        "x": 86,
+        "y": 60,
+        "scratch_feas": 4.17,
+        "ours_feas": 12.50,
+        "scratch_first": 8.67,
+        "ours_first": 5.67,
+        "scratch_obj": 0.7935,
+        "ours_obj": 0.7607,
+        "ours_worst": 0.0,
+        "note": "胶囊老化导致冷点欠硫风险剧增：工枢将首次达标从 8.67 批压至 5.67 批（快 3 批），可行率达 3 倍。",
+        "curve_scratch": [0, 0, 0, 0.8, 1.5, 2.4, 3.2, 4.17, 5.1, 6.2, 7.5],
+        "curve_ours":    [3, 5.5, 7.6, 9.2, 10.4, 11.2, 11.9, 12.50, 15.0, 17.8, 20.1]
+      },
+      {
+        "id": "PLANT_5_OOD_SHOCK",
+        "name": "极端 OOD 原料冲击工况",
+        "short": "极端 OOD 冲击",
+        "region": "供应链突发换胶 · 分布外扰动",
+        "x": 55,
+        "y": 32,
+        "scratch_feas": 12.50,
+        "ours_feas": 41.67,
+        "scratch_first": 7.33,
+        "ours_first": 5.33,
+        "scratch_obj": 0.7353,
+        "ours_obj": 0.7352,
+        "ours_worst": 0.0,
+        "note": "面对突发原料批次分布外冲击，可行率由 12.50% 大幅跃升至 41.67%（+29.17pp），全程 0 次自动回滚。",
+        "curve_scratch": [0, 1.5, 3.2, 5.0, 7.1, 9.0, 10.8, 12.50, 15.2, 17.8, 20.0],
+        "curve_ours":    [10, 16, 22, 27.5, 32.0, 35.8, 39.0, 41.67, 46.0, 49.5, 52.8]
+      }
+    ]
+  },
+  "cae_7specs": [
+    {
+      "id": "SPEC_01_BASE_16",
+      "short": "轿车 16 寸",
+      "code": "205/55 R16 91V",
+      "category": "主流乘用车基准胎",
+      "rrc": 3.938,
+      "t_shoulder": 60.39,
+      "reversion": 0.179,
+      "wet_brake": 28.45,
+      "belt_strain": 4.599,
+      "von_mises": 3.074,
+      "mooney": 58.34,
+      "ts2": 6.58,
+      "kz_knm": 63.75,
+      "defl_mm": 8.96,
+      "peak_mix_c": 152.79,
+      "silanization": 95.98,
+      "elapsed_s": 0.92,
+      "recipe": { "SSBR": 27.32, "BR": 8.22, "NR": 64.45, "Silica": 23.83, "CB": 36.03, "Si69": 1.73, "Oil": 30.43, "Sulfur": 0.93, "CBS": 2.23, "HTS": 1.65, "Aramid": 2.82 },
+      "highlight": "低滚阻 3.94 kg/t 与低温升 60.4°C 平衡，适合高性价比走量乘用车。"
+    },
+    {
+      "id": "SPEC_02_SUV_19",
+      "short": "SUV 19 寸",
+      "code": "235/55 R19 105W",
+      "category": "中大型城市 SUV 胎",
+      "rrc": 3.903,
+      "t_shoulder": 65.14,
+      "reversion": 0.200,
+      "wet_brake": 27.96,
+      "belt_strain": 4.397,
+      "von_mises": 3.211,
+      "mooney": 52.62,
+      "ts2": 6.49,
+      "kz_knm": 72.58,
+      "defl_mm": 9.94,
+      "peak_mix_c": 148.25,
+      "silanization": 94.72,
+      "elapsed_s": 0.91,
+      "recipe": { "SSBR": 25.79, "BR": 13.98, "NR": 60.23, "Silica": 23.65, "CB": 14.23, "Si69": 2.59, "Oil": 29.03, "Sulfur": 0.99, "CBS": 2.03, "HTS": 2.03, "Aramid": 3.07 },
+      "highlight": "湿地制动压至 27.96 m 且整胎刚度提至 72.6 kN/m，兼顾高重心支撑。"
+    },
+    {
+      "id": "SPEC_03_EV_20",
+      "short": "新能源 EV 20 寸",
+      "code": "255/45 R20 105W XL",
+      "category": "旗舰新能源高性能重载胎",
+      "rrc": 4.048,
+      "t_shoulder": 74.87,
+      "reversion": 0.348,
+      "wet_brake": 27.77,
+      "belt_strain": 4.114,
+      "von_mises": 3.592,
+      "mooney": 51.33,
+      "ts2": 6.78,
+      "kz_knm": 71.39,
+      "defl_mm": 10.91,
+      "peak_mix_c": 151.14,
+      "silanization": 95.58,
+      "elapsed_s": 0.91,
+      "recipe": { "SSBR": 25.74, "BR": 16.14, "NR": 58.12, "Silica": 25.89, "CB": 24.08, "Si69": 1.88, "Oil": 28.56, "Sulfur": 1.05, "CBS": 1.70, "HTS": 2.03, "Aramid": 0.40 },
+      "highlight": "高扭矩 EV 场景下实现 27.77 m 湿滑制动与 6.78 min 充裕焦烧安全余量。"
+    },
+    {
+      "id": "SPEC_04_AERO_21",
+      "short": "超跑 / 陆空 21 寸",
+      "code": "275/40 R21 107Y HL",
+      "category": "高载荷超低扁平比高性能胎",
+      "rrc": 4.898,
+      "t_shoulder": 85.40,
+      "reversion": 0.452,
+      "wet_brake": 27.72,
+      "belt_strain": 3.461,
+      "von_mises": 4.044,
+      "mooney": 60.16,
+      "ts2": 7.68,
+      "kz_knm": 74.65,
+      "defl_mm": 12.28,
+      "peak_mix_c": 151.90,
+      "silanization": 95.79,
+      "elapsed_s": 0.87,
+      "recipe": { "SSBR": 62.22, "BR": 24.21, "NR": 13.58, "Silica": 35.24, "CB": 10.52, "Si69": 3.42, "Oil": 14.37, "Sulfur": 0.93, "CBS": 2.05, "HTS": 1.27, "Aramid": 2.66 },
+      "highlight": "62.2 phr 高溶聚丁苯体系实现 7 规格最优湿地制动（27.72 m）与极低带束剪切 3.46%。"
+    },
+    {
+      "id": "SPEC_05_AT_17",
+      "short": "全地形 AT 17 寸",
+      "code": "LT265/70 R17 121/118S 10PR",
+      "category": "重载越野全地形胎",
+      "rrc": 3.783,
+      "t_shoulder": 64.03,
+      "reversion": 0.160,
+      "wet_brake": 29.00,
+      "belt_strain": 3.392,
+      "von_mises": 3.268,
+      "mooney": 66.79,
+      "ts2": 6.05,
+      "kz_knm": 110.60,
+      "defl_mm": 7.04,
+      "peak_mix_c": 154.51,
+      "silanization": 96.34,
+      "elapsed_s": 0.89,
+      "recipe": { "SSBR": 23.71, "BR": 8.64, "NR": 67.65, "Silica": 55.07, "CB": 4.87, "Si69": 5.23, "Oil": 10.52, "Sulfur": 0.98, "CBS": 2.20, "HTS": 2.26, "Aramid": 3.01 },
+      "highlight": "110.6 kN/m 高支撑刚度，带束层剪切压至全场最低 3.39%，肩温仅 64.0°C。"
+    },
+    {
+      "id": "SPEC_06_AV_19",
+      "short": "航空子午线 19 寸",
+      "code": "H40x14.5-19 24PR",
+      "category": "航空高冲击重载胎（独立标定）",
+      "rrc": 3.825,
+      "t_shoulder": 66.12,
+      "reversion": 0.061,
+      "wet_brake": 28.34,
+      "belt_strain": 3.855,
+      "von_mises": 11.080,
+      "mooney": 54.46,
+      "ts2": 5.44,
+      "kz_knm": 192.20,
+      "defl_mm": 12.89,
+      "peak_mix_c": 149.11,
+      "silanization": 95.01,
+      "elapsed_s": 1.23,
+      "recipe": { "SSBR": 10.63, "BR": 11.62, "NR": 77.75, "Silica": 27.98, "CB": 11.63, "Si69": 3.27, "Oil": 24.84, "Sulfur": 1.42, "CBS": 2.05, "HTS": 2.27, "Aramid": 2.94 },
+      "highlight": "77.8 phr 高天然胶耐冲击体系，径向刚度 192.2 kN/m，返原率低至 0.061%（注：采用独立 7 段 CAE 优化，不含泄漏零样本口径）。"
+    },
+    {
+      "id": "SPEC_07_EV_TRUCK_225",
+      "short": "电动重卡 22.5 寸",
+      "code": "295/60 R22.5 150/147L",
+      "category": "新能源商用重卡驱动胎",
+      "rrc": 3.762,
+      "t_shoulder": 76.44,
+      "reversion": 0.273,
+      "wet_brake": 29.30,
+      "belt_strain": 3.946,
+      "von_mises": 7.999,
+      "mooney": 66.06,
+      "ts2": 6.75,
+      "kz_knm": 120.04,
+      "defl_mm": 12.13,
+      "peak_mix_c": 155.40,
+      "silanization": 96.49,
+      "elapsed_s": 0.90,
+      "recipe": { "SSBR": 38.54, "BR": 5.33, "NR": 56.13, "Silica": 55.61, "CB": 21.60, "Si69": 6.49, "Oil": 25.24, "Sulfur": 0.98, "CBS": 2.19, "HTS": 2.16, "Aramid": 3.26 },
+      "highlight": "7 规格最低滚阻 3.76 kg/t，助力电动重卡长途续航，硅烷化率高达 96.49%。"
+    }
+  ],
+  "benchmarks": {
+    "che_audit": {
+      "title": "CHE 生产环节真值审计：拒绝有害晋级（210 单元 · 10 种子 × 1440 批）",
+      "source": "results_che/analysis.json",
+      "note": "柱状图对比各算法在密炼/挤出/硫化三环节的晋级总数与真值审计为“有害（真实增益 < -0.01）”的次数；CHE 在零假设下 0/90 误晋级，4 次晋级全部为真实正向改进（平均 +0.095）。",
+      "rows": [
+        { "mode": "greedy_twin（孪生赢了就上）", "total_promo": 248, "not_better": 118, "harmful": 63, "mixing_util": 0.7743, "curing_util": 0.6918, "note": "密炼效用显著下降 -0.050 (p=0.027)" },
+        { "mode": "fixed_ab（常规 120 批 A/B）", "total_promo": 44, "not_better": 12, "harmful": 9, "mixing_util": 0.8122, "curing_util": 0.6998, "note": "密炼 13 次晋级中 6 次有害" },
+        { "mode": "CHE（随时有效 e 过程认证）", "total_promo": 4, "not_better": 0, "harmful": 0, "mixing_util": 0.8200, "curing_util": 0.7010, "note": "4/4 真实改进 (+0.095)，0 次有害晋级" },
+        { "mode": "null（零假设对照组）", "total_promo": 0, "not_better": 0, "harmful": 0, "mixing_util": 0.8153, "curing_util": 0.7544, "note": "90 次在线检验 0 次误晋级" }
+      ]
+    },
+    "vcal_ablation": {
+      "title": "跨工况持续学习防遗忘（V-CAL 5 种子消融）",
+      "source": "general_industrial_agent_benchmark.json",
+      "note": "对比在 5 个连续漂移工况下各算法的平均准确率与“原对变错（R2W）”回退样本数（越低越好）。注：我们据实报告 9.2 次回退，绝不夸大为“100% 零倒退”。",
+      "rows": [
+        { "method": "冻结基线（不适应）", "acc_pct": 63.30, "r2w": 0.0, "ece": 0.5634, "note": "无回退但无法适应新厂漂移" },
+        { "method": "直接在线微调", "acc_pct": 66.20, "r2w": 116.8, "ece": 0.2410, "note": "严重灾难性遗忘旧规格" },
+        { "method": "经验回放（ER）", "acc_pct": 70.18, "r2w": 62.0, "ece": 0.1482, "note": "回退偏高，老规格失稳" },
+        { "method": "弹性权重固化（EWC）", "acc_pct": 69.85, "r2w": 58.6, "ece": 0.1590, "note": "对非线性物理边界约束弱" },
+        { "method": "工枢 V-CAL 锚点投影", "acc_pct": 72.37, "r2w": 9.2, "ece": 0.0996, "note": "最高精度 + 85% 回退压降 + 最低校准误差" }
+      ]
+    },
+    "competitor_quadrant": {
+      "title": "工业 AI 产品定位象限：物理原生成熟度 × 产线直达闭环能力",
+      "source": "市场公开架构分析（定性定位参考）",
+      "points": [
+        { "name": "YieldForge 工枢", "x": 92, "y": 90, "group": "ours", "desc": "物理先验求解 + 19D 协同设计 + CHE 统计认证 + 多品牌 PLC 形式化编译 + 企微零培训协同" },
+        { "name": "通用对话大模型", "x": 22, "y": 28, "group": "llm", "desc": "通用文本/代码能力强，缺乏真实 CAE/ODE 耦合求解与 PLC 硬联锁认证" },
+        { "name": "传统工业 APC / MPC", "x": 74, "y": 46, "group": "apc", "desc": "稳态线性模型成熟，但依赖专家数月建模、无研发配方协同与跨厂经验迁移" },
+        { "name": "传统商业 CAE 套件", "x": 86, "y": 24, "group": "cae", "desc": "仿真精度高但单次耗时数小时，与产线 PLC 实时控制割裂" },
+        { "name": "纯数据黑盒 AI 平台", "x": 36, "y": 54, "group": "blackbox", "desc": "依赖海量历史标注，跨厂分布漂移易失稳且孪生自举存在有害晋级风险" }
+      ]
+    }
+  }
+}

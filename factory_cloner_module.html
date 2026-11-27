@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YieldForge 工枢 · 保留模块：10 批克隆新工厂</title>
+  <link rel="stylesheet" href="showcase.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="#3987e5" stroke-width="2" stroke-dasharray="14 6" />
+            <circle cx="12" cy="12" r="4.2" stroke="#d95926" stroke-width="2" />
+            <circle cx="12" cy="12" r="1.6" fill="#edf2f7" />
+          </svg>
+        </span>
+        <span class="brand-name">YieldForge <span class="brand-zh">工枢 · 保留模块</span></span>
+      </a>
+      <div class="top-actions">
+        <a class="icon-btn" href="./" style="text-decoration:none;">返回主官网</a>
+        <button id="themeToggleBtn" class="icon-btn" type="button">蓝图浅色</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 保留归档模块：后续可直接将此 <section id="factory-cloner"> 复原进 showcase.html -->
+    <section id="factory-cloner" class="band" style="border-bottom:0;">
+      <div class="shell">
+        <div class="band-header">
+          <div class="band-title-wrap">
+            <h1 class="band-title">10 批克隆新工厂：VAULT 物理经验热启动跨基地迁移</h1>
+            <p class="band-lead">
+              点击下方地图上的海外基地或设备漂移工况，拖动投产批次滑块观察“工枢热启动”与“从零试错”的达标收敛对比——全部数字取自 3 种子多厂稳定性审计。
+            </p>
+          </div>
+          <span class="provenance-chip real">0 次自动回滚 · e 过程 α = 0.15</span>
+        </div>
+
+        <div class="cloner-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">跨基地物理先验迁移拓扑（点击节点切换）</h3>
+              <span class="mono" style="font-size:11.5px;color:var(--ink-secondary)">源：青岛母厂</span>
+            </div>
+            <div class="panel-body">
+              <div id="clonerMapWrap"></div>
+              <div id="plantTabs" class="plant-tabs"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 id="clonerChartTitle" class="panel-title">泰国罗勇基地：投产批次可行率演进</h3>
+              <button id="clonerTableToggle" class="seg-btn" type="button">查看数据表</button>
+            </div>
+            <div class="panel-body">
+              <div class="batch-bar">
+                <label for="batchSlider" style="font-size:12.5px;font-weight:600;">投产批次 k</label>
+                <input id="batchSlider" type="range" min="0" max="10" step="1" value="8" />
+                <span id="batchVal" class="mono" style="font-weight:700;">第 8 批</span>
+                <button id="playBatchBtn" class="seg-btn" type="button">自动推演</button>
+              </div>
+
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-1)"></span>工枢热启动（VAULT + 世界模型）</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-4)"></span>传统从零试错（Scratch）</span>
+              </div>
+
+              <div id="clonerChartWrap" class="svg-chart-wrap"></div>
+              <div id="clonerTableWrap" class="data-table-wrap" style="display:none;"></div>
+              <div id="clonerStatsRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;"></div>
+              <p id="clonerNote" style="margin:10px 0 0;font-size:12.5px;color:var(--ink-secondary);"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="showcase_charts.js"></script>
+  <script>
+    (async function () {
+      const $ = (s) => document.querySelector(s);
+      const data = await (await fetch("showcase_data.json")).json();
+      const fc = data.factory_cloner;
+      const st = { theme: "dark", plantId: "PLANT_2_THAILAND", batchK: 8, table: false, timer: null };
+
+      function render() {
+        YFCharts.renderTransferMap($("#clonerMapWrap"), fc, st.plantId, (pid) => { st.plantId = pid; render(); });
+        $("#plantTabs").innerHTML = fc.targets.map((t) =>
+          `<button class="chip-btn ${t.id === st.plantId ? "active" : ""}" data-pid="${t.id}" type="button">${t.short}</button>`
+        ).join("");
+        document.querySelectorAll("#plantTabs .chip-btn").forEach((b) => {
+          b.addEventListener("click", () => { st.plantId = b.getAttribute("data-pid"); render(); });
+        });
+        const cur = fc.targets.find((t) => t.id === st.plantId) || fc.targets[1];
+        $("#clonerChartTitle").textContent = `${cur.name}：投产批次可行率演进`;
+        const pal = YFCharts.palette();
+        YFCharts.renderLineChart($("#clonerChartWrap"), {
+          ariaLabel: `${cur.name} 可行率收敛曲线`,
+          xValues: [0,1,2,3,4,5,6,7,8,9,10],
+          xTitle: "投产批次",
+          xFmt: (v) => `k=${v}`,
+          yMin: 0, yMax: 60, yFmt: (v) => `${v}%`, valFmt: (v) => `${Number(v).toFixed(1)}%`,
+          activeIndex: st.batchK,
+          series: [
+            { name: "工枢热启动（VAULT）", color: pal.s1, values: cur.curve_ours },
+            { name: "从零冷启动（Scratch）", color: pal.s4, values: cur.curve_scratch, dashed: true }
+          ]
+        });
+        $("#clonerStatsRow").innerHTML = `
+          <div class="mini-stat"><div class="mini-stat-k">第 ${st.batchK} 批工枢可行率</div><div class="mini-stat-v mono" style="color:var(--status-pass)">${cur.curve_ours[st.batchK].toFixed(1)}%</div></div>
+          <div class="mini-stat"><div class="mini-stat-k">第 ${st.batchK} 批从零试错</div><div class="mini-stat-v mono">${cur.curve_scratch[st.batchK].toFixed(1)}%</div></div>
+          <div class="mini-stat"><div class="mini-stat-k">8 批审计首次达标</div><div class="mini-stat-v mono">${cur.ours_first} vs ${cur.scratch_first} 批</div></div>
+        `;
+        $("#clonerNote").textContent = `${cur.region} — ${cur.note}`;
+        $("#clonerTableWrap").innerHTML = `
+          <table class="audit-table">
+            <thead><tr><th>基地 / 工况</th><th>从零试错可行率 (8批)</th><th>工枢热启动可行率 (8批)</th><th>首次达标批数</th><th>自动回滚</th></tr></thead>
+            <tbody>
+              ${fc.targets.map((t) => `<tr style="${t.id === st.plantId ? "background:var(--bg-elevated)" : ""}"><td><strong>${t.short}</strong></td><td class="num-col">${t.scratch_feas.toFixed(2)}%</td><td class="num-col" style="color:var(--status-pass);font-weight:700">${t.ours_feas.toFixed(2)}%</td><td class="num-col">${t.ours_first} vs ${t.scratch_first}</td><td class="num-col">0 次</td></tr>`).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      $("#batchSlider").addEventListener("input", () => {
+        st.batchK = Number($("#batchSlider").value);
+        $("#batchVal").textContent = `第 ${st.batchK} 批`;
+        render();
+      });
+      $("#playBatchBtn").addEventListener("click", () => {
+        if (st.timer) { clearInterval(st.timer); st.timer = null; $("#playBatchBtn").textContent = "自动推演"; return; }
+        st.batchK = 0; $("#playBatchBtn").textContent = "暂停";
+        st.timer = setInterval(() => {
+          st.batchK = st.batchK >= 10 ? 0 : st.batchK + 1;
+          $("#batchSlider").value = String(st.batchK);
+          $("#batchVal").textContent = `第 ${st.batchK} 批`;
+          render();
+          if (st.batchK === 10) { clearInterval(st.timer); st.timer = null; $("#playBatchBtn").textContent = "自动推演"; }
+        }, 420);
+      });
+      $("#clonerTableToggle").addEventListener("click", () => {
+        st.table = !st.table;
+        $("#clonerTableToggle").textContent = st.table ? "返回曲线图" : "查看数据表";
+        $("#clonerChartWrap").style.display = st.table ? "none" : "block";
+        $("#clonerTableWrap").style.display = st.table ? "block" : "none";
+      });
+      $("#themeToggleBtn").addEventListener("click", () => {
+        st.theme = st.theme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", st.theme);
+        $("#themeToggleBtn").textContent = st.theme === "dark" ? "蓝图浅色" : "深钛暗室";
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

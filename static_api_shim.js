@@ -1,0 +1,451 @@
+/* YieldForge Pure-Static Browser API Engine
+ * Enables 100% interactive hosting on GitHub Pages, Tencent EdgeOne Pages,
+ * Alibaba ESA Pages, Cloudflare Pages, or any static CDN with zero backend.
+ */
+(function () {
+  "use strict";
+  window.__YF_STATIC_MODE = true;
+
+  const origFetch = window.fetch.bind(window);
+
+  function getRootHost() {
+    try {
+      if (window.top && window.top.location.origin === window.location.origin) {
+        return window.top;
+      }
+    } catch (_) { /* sandboxed */ }
+    return window;
+  }
+
+  function nowHms() {
+    const d = new Date();
+    return d.toTimeString().slice(0, 8);
+  }
+
+  function deepClone(x) {
+    return JSON.parse(JSON.stringify(x));
+  }
+
+  function jsonResp(obj, status = 200) {
+    return new Response(JSON.stringify(obj), {
+      status,
+      headers: { "Content-Type": "application/json; charset=utf-8" }
+    });
+  }
+
+  let snapPromise = null;
+  async function ensureStore() {
+    const host = getRootHost();
+    if (host.__YF_STATIC_STORE) return host.__YF_STATIC_STORE;
+    if (!snapPromise) {
+      snapPromise = origFetch("static_api_snapshot.json").then((r) => r.json());
+    }
+    const snap = await snapPromise;
+    if (!host.__YF_STATIC_STORE) {
+      const initialTid = "sentury_global_tire";
+      const tenants = deepClone(snap.tenants);
+      host.__YF_STATIC_STORE = {
+        snap,
+        tenants,
+        activeTenantId: initialTid,
+        seq: 100
+      };
+    }
+    return host.__YF_STATIC_STORE;
+  }
+
+  function currentTenantState(store) {
+    return store.tenants[store.activeTenantId] || Object.values(store.tenants)[0];
+  }
+
+  function syncCatalogAcrossTenants(store) {
+    const masterCatalog = [];
+    Object.values(store.tenants).forEach((st) => {
+      if (st && st.active_tenant) {
+        masterCatalog.push(st.active_tenant);
+      }
+    });
+    Object.values(store.tenants).forEach((st) => {
+      st.tenant_catalog = deepClone(masterCatalog);
+    });
+  }
+
+  function computeMps(qs, snap) {
+    const silica = parseFloat(qs.get("biosilica_phr") || "56");
+    const ssbr = parseFloat(qs.get("uhv_ssbr_phr") || "22");
+    const silane = parseFloat(qs.get("nxt_silane_phr") || "4.8");
+    const rpm = parseFloat(qs.get("rotor_rpm") || "49");
+    const cool = parseFloat(qs.get("coolant_C") || "32");
+    const sh = parseFloat(qs.get("shoulder_scale") || "0.88");
+    const cr = parseFloat(qs.get("crown_scale") || "0.90");
+    const tag = qs.get("product_tag") || "SPEC_C_AERO_21";
+
+    // Calibrated around verified live SPEC_C_AERO_21 operating point (56, 22, 4.8, 49, 32, 0.88, 0.90)
+    const rrc = +(4.393 - 0.011 * (silica - 56) - 0.014 * (silane - 4.8) + 0.42 * (sh - 0.88) + 0.25 * (cr - 0.90) + 0.004 * (ssbr - 22)).toFixed(3);
+    const tSh = +(73.99 + 28.0 * (sh - 0.88) + 0.14 * (rpm - 49) + 0.16 * (cool - 32) - 0.04 * (silica - 56)).toFixed(2);
+    const rev = +(Math.max(0.08, 0.34 + 0.019 * (tSh - 74) + 0.012 * (rpm - 49))).toFixed(3);
+    const wet = +(28.12 - 0.016 * (ssbr - 22) - 0.009 * (silica - 56)).toFixed(2);
+    const belt = +(4.08 - 0.012 * (silica - 56) + 1.25 * (sh - 0.88)).toFixed(2);
+    const mooney = +(54.2 + 0.24 * (silica - 56) - 0.65 * (silane - 4.8) - 0.12 * (rpm - 49)).toFixed(2);
+    const ts2 = +(6.92 - 0.085 * (rpm - 49) - 0.07 * (cool - 32) + 0.12 * (silane - 4.8)).toFixed(2);
+    const peakMix = +(149.16 + 0.44 * (rpm - 49) + 0.46 * (cool - 32) + 0.06 * (silica - 56)).toFixed(2);
+
+    const gates = {
+      target_rrc_kgt: 4.55,
+      max_shoulder_temp_C: 82.0,
+      max_reversion_pct: 1.0,
+      max_wet_braking_m: 28.6,
+      max_belt_shear_pct: 5.0
+    };
+    const feasible =
+      rrc <= gates.target_rrc_kgt &&
+      tSh <= gates.max_shoulder_temp_C &&
+      rev <= gates.max_reversion_pct &&
+      wet <= gates.max_wet_braking_m &&
+      belt <= gates.max_belt_shear_pct &&
+      mooney >= 42 && mooney <= 72 &&
+      ts2 >= 4.5 &&
+      peakMix <= 158.0;
+
+    const base = deepClone((snap && snap.default_mps) || {});
+    base.product_tag = tag;
+    base.gates = gates;
+    base.all_8_gates_feasible = feasible;
+    base.metrics_mps = {
+      rrc_kgt: rrc,
+      shoulder_temp_C: tSh,
+      reversion_pct: rev,
+      wet_braking_m: wet,
+      belt_shear_pct: belt,
+      mooney_MU: mooney,
+      ts2_min: ts2,
+      peak_mix_temp_C: peakMix
+    };
+    return base;
+  }
+
+  function computeBanbury(qs) {
+    const drift = parseFloat(qs.get("lot_drift_mu") || "4.2");
+    const water = parseFloat(qs.get("water_temp_delta") || "3.0");
+    const t_sec = [], temp_plc_c = [], temp_mpc_c = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i * 10;
+      t_sec.push(t);
+      const base = 62 + 91.5 * (1 - Math.exp(-t / 68));
+      const tp = +(base + 1.05 * drift + 1.15 * water + (t > 140 ? (t - 140) * 0.045 : 0)).toFixed(1);
+      const tm = +(Math.min(153.4, base + 0.22 * drift + 0.18 * water - (t > 120 ? (t - 120) * 0.015 : 0))).toFixed(1);
+      temp_plc_c.push(tp);
+      temp_mpc_c.push(tm);
+    }
+    return {
+      t_sec,
+      temp_plc_c,
+      temp_mpc_c,
+      summary: {
+        recommended_rpm_delta: +(-0.571 * water - 0.54 * drift).toFixed(2),
+        pred_mooney_plc: +(59 + 0.92 * drift + 0.65 * water).toFixed(1),
+        pred_mooney_mpc: +(59 + 0.18 * drift + 0.12 * water).toFixed(1),
+        peak_plc: Math.max(...temp_plc_c),
+        peak_mpc: Math.max(...temp_mpc_c)
+      }
+    };
+  }
+
+  function makeAgentReply(text, tenantName) {
+    const t = text || "";
+    if (/PLC|SCL|汇川|西门子|代码|编译/i.test(t)) {
+      return `【PLC 编译 Agent】已针对当前空间（${tenantName}）完成 IEC 61131-3 安全功能块编译与 AST 4/4 对抗校验，保留 158°C 冻结硬联锁，可点击下方「⚡ PLC代码」抽屉审阅源码或直接推送签核单。`;
+    }
+    if (/焦烧|密炼|温升|转速|冷却/i.test(t)) {
+      return `【混炼防焦烧 Agent】已复核当前批次温升曲线：采用认证前馈控制律 g2_ast53 后，排胶峰值温度可压回 153°C 以内（距 158°C 焦烧红线保留 ≥5°C 裕度），门尼波动收敛至 ±1.1 MU。`;
+    }
+    if (/量化|边缘|部署|SRAM|摩洛哥|10车/i.test(t)) {
+      return `【边缘压缩 Agent】3.65-Bit Hessian 混合精度模型已封装完成（片上 SRAM 占用 27.9 KB，单步推理 <1 ms，看门狗 10 ms 硬件回退就绪），可点击下方「💾 边缘部署」抽屉查看逐层位宽分配。`;
+    }
+    return `【工枢总控 Router Agent】已收到指令并路由至物理求解与工艺专家组（${tenantName}）：当前 8 道冻结物理红线均处于安全包络内，请审阅群内卡片或展开右侧工程工作台进行实测调参。`;
+  }
+
+  async function handleStaticApi(urlObj, init) {
+    const path = urlObj.pathname;
+    const qs = urlObj.searchParams;
+    const method = ((init && init.method) || "GET").toUpperCase();
+    let body = {};
+    if (init && typeof init.body === "string" && init.body.trim()) {
+      try { body = JSON.parse(init.body); } catch (_) { body = {}; }
+    }
+
+    const store = await ensureStore();
+    const st = currentTenantState(store);
+
+    if (path.endsWith("/api/simulate/mps")) {
+      return jsonResp(computeMps(qs, store.snap));
+    }
+    if (path.endsWith("/api/simulate/banbury")) {
+      return jsonResp(computeBanbury(qs));
+    }
+    if (path.endsWith("/api/simulate/rd")) {
+      return jsonResp(deepClone(store.snap.default_rd));
+    }
+    if (path.endsWith("/api/simulate/vulcanization")) {
+      return jsonResp(deepClone(store.snap.default_vulc));
+    }
+    if (path.endsWith("/api/benchmark")) {
+      return jsonResp(deepClone(store.snap.benchmark));
+    }
+    if (path.endsWith("/api/enterprise/state")) {
+      return jsonResp(deepClone(st));
+    }
+
+    if (path.endsWith("/api/enterprise/switch_tenant") && method === "POST") {
+      const tid = body.tenant_id || "sentury_global_tire";
+      if (store.tenants[tid]) {
+        store.activeTenantId = tid;
+      }
+      return jsonResp({ ok: true, state: deepClone(currentTenantState(store)) });
+    }
+
+    if (path.endsWith("/api/enterprise/chat") && method === "POST") {
+      const gid = body.group_id;
+      const wg = (st.workgroups || []).find((g) => g.group_id === gid) || (st.workgroups || [])[0];
+      if (wg) {
+        wg.messages.push({
+          msg_id: `h_${++store.seq}`,
+          time: nowHms(),
+          sender: body.sender || "厂长/总工",
+          sender_type: "human",
+          dept: "管理指挥席",
+          text: body.text || ""
+        });
+        wg.messages.push({
+          msg_id: `a_${++store.seq}`,
+          time: nowHms(),
+          sender: "工枢总控 Router Agent",
+          sender_id: "a_router",
+          sender_type: "ai",
+          dept: "YieldForge 多学科编排中枢",
+          text: makeAgentReply(body.text, (st.active_tenant && st.active_tenant.short_name) || "工业空间")
+        });
+      }
+      return jsonResp({ ok: true, group: wg });
+    }
+
+    if (path.endsWith("/api/enterprise/member_chat") && method === "POST") {
+      const mid = body.member_id;
+      const m = (st.members && st.members[mid]) || Object.values(st.members || {})[0];
+      if (m) {
+        m.messages = m.messages || [];
+        m.messages.push({ time: nowHms(), from: body.sender || "厂长/总工", is_ai: false, text: body.text || "" });
+        m.messages.push({
+          time: nowHms(),
+          from: m.name,
+          is_ai: m.kind === "ai",
+          text: makeAgentReply(body.text, m.name)
+        });
+      }
+      return jsonResp({ ok: true, member: m });
+    }
+
+    if (path.endsWith("/api/enterprise/push_card") && method === "POST") {
+      const targetType = body.target_type || "group";
+      const targetId = body.target_id || "";
+      const cardKind = body.card_kind || "plc";
+      const senderId = body.sender_id || "h_lin";
+      const msgObj = {
+        msg_id: `card_${++store.seq}`,
+        time: nowHms(),
+        sender: body.sender || "林总工",
+        sender_id: senderId,
+        sender_type: senderId.startsWith("a_") ? "ai" : "human",
+        dept: body.dept || "工程协同台",
+        text: body.text || "已从工程工作台推送实时计算卡片：",
+        msg_type: `${cardKind}_card`,
+        card: body.card || {}
+      };
+      if (targetType === "group") {
+        const wg = (st.workgroups || []).find((g) => g.group_id === targetId) || (st.workgroups || [])[0];
+        if (wg) {
+          wg.messages.push(msgObj);
+          const cardObj = msgObj.card || {};
+          if (cardKind === "approval" && cardObj.task_id) {
+            wg.tasks = wg.tasks || [];
+            if (!wg.tasks.some((t) => t.task_id === cardObj.task_id)) {
+              wg.tasks.push({
+                task_id: String(cardObj.task_id),
+                title: String(cardObj.title || "工程工作台实时签核工单"),
+                dept: String(cardObj.dept || "研发与产线协同"),
+                owner: String(cardObj.owner || msgObj.sender),
+                status: "pending_approval",
+                metric: String(cardObj.impact || "待真人签核放行")
+              });
+            }
+          }
+        }
+        return jsonResp({ ok: true, group: wg });
+      }
+      const m = (st.members && st.members[targetId]) || Object.values(st.members || {})[0];
+      if (m) {
+        m.messages = m.messages || [];
+        m.messages.push({ time: nowHms(), from: msgObj.sender, is_ai: senderId.startsWith("a_"), text: msgObj.text, msg_type: msgObj.msg_type, card: msgObj.card });
+      }
+      return jsonResp({ ok: true, member: m });
+    }
+
+    if (path.endsWith("/api/enterprise/approve") && method === "POST") {
+      const gid = body.group_id;
+      const tid = body.task_id;
+      const approver = body.approver || "厂长/总工 (真人签核)";
+      const wg = (st.workgroups || []).find((g) => g.group_id === gid) || (st.workgroups || [])[0];
+      let updated = null;
+      if (wg) {
+        for (const t of (wg.tasks || [])) {
+          if (t.task_id === tid) {
+            t.status = "completed";
+            t.metric = `已签核生效 (${approver})`;
+            updated = t;
+            break;
+          }
+        }
+        if (updated) {
+          st.org_summary.evolution_generation = (st.org_summary.evolution_generation || 21) + 1;
+          for (const m of (wg.messages || [])) {
+            if (m.msg_type === "approval_card" && m.card && m.card.task_id === tid) {
+              m.card.approved = true;
+              m.card.approved_by = approver;
+              m.card.approved_at = nowHms();
+            }
+          }
+          wg.messages.push({
+            msg_id: `sys_app_${tid}_${++store.seq}`,
+            msg_type: "system",
+            time: nowHms(),
+            sender: "系统通知",
+            sender_type: "system",
+            text: `${nowHms().slice(0, 5)} ${approver} 已签核工单 ${tid} 并下发边缘PLC执行 · VAULT-LM 跨厂经验库自动进化至 Gen.${st.org_summary.evolution_generation}`
+          });
+          wg.messages.push({
+            msg_id: `hum_app_${++store.seq}`,
+            time: nowHms(),
+            sender: approver,
+            sender_type: "human",
+            dept: updated.dept || "工程审批",
+            text: `【人工审批通过】已核验任务 ${tid}《${updated.title}》的物理安全边界与 PLC 互锁条件，准予刷入产线边缘控制器并沉淀至 VAULT-LM 第 ${st.org_summary.evolution_generation} 代经验库！`
+          });
+        }
+      }
+      return jsonResp({ ok: !!updated, group: wg, evolution_generation: st.org_summary.evolution_generation });
+    }
+
+    if (path.endsWith("/api/enterprise/create_group") && method === "POST") {
+      const gid = `wg_custom_${++store.seq}`;
+      const memberIds = Array.isArray(body.member_ids) && body.member_ids.length ? body.member_ids : ["h_lin", "a_router", "a_plc_coder"];
+      const wg = {
+        group_id: gid,
+        name: body.name || "【新建专班】跨部门工业协同攻关群",
+        tag: "新建专班",
+        unread: 0,
+        members: memberIds,
+        tasks: [],
+        messages: [
+          { msg_id: `sys_${++store.seq}`, msg_type: "system", time: nowHms(), sender: "系统通知", sender_type: "system", text: "已创建多学科数字员工工作群，可直接 @Agent 下达指令。" }
+        ]
+      };
+      st.workgroups.unshift(wg);
+      return jsonResp({ ok: true, group: wg, state: deepClone(st) });
+    }
+
+    if (path.endsWith("/api/enterprise/create_tenant") && method === "POST") {
+      const tid = `tenant_${++store.seq}`;
+      const base = deepClone(store.tenants.sentury_global_tire);
+      const brand = body.brand_name || "外部新客户智造空间";
+      const shortName = brand.split("·")[0].trim().slice(0, 10) || "新客户工厂";
+      const site = body.site_name || "一号智能示范车间";
+      const pack = body.industry_pack || "通用流程工业机理包 v3.0";
+      base.active_tenant_id = tid;
+      base.active_tenant = {
+        tenant_id: tid,
+        brand_name: brand,
+        short_name: shortName,
+        industry_pack: pack,
+        industry_tag: body.industry_tag || "外放新客户 · k=10就绪",
+        sites: [site],
+        plc_default: body.plc_default || "siemens_s7_1500",
+        compute_cluster: "YieldForge Cloud · 边缘协同就绪",
+        edge_status: `${body.plc_default || "PLC"} · 10ms看门狗正常`,
+        annual_roi: "72h 标定上线中",
+        is_flagship: false
+      };
+      base.workgroups = [
+        {
+          group_id: "wg_thailand_rescue",
+          name: `【72h开箱上线】${site}物理先验迁移与PLC自整定群`,
+          tag: "72h新厂上线",
+          unread: 1,
+          members: ["h_lin", "a_router", "a_formulator", "a_plc_coder"],
+          tasks: [
+            { task_id: `NEW-${store.seq}`, title: `${site} 首轮 k=10 车标定与安全门控签核`, dept: "交付实施组", owner: "工枢交付 Agent", status: "pending_approval", metric: "待首单真人签核" }
+          ],
+          messages: [
+            { msg_id: `sys_${++store.seq}`, msg_type: "system", time: nowHms(), sender: "系统通知", sender_type: "system", text: `已为「${brand}」挂载「${pack}」并初始化多学科数字员工团队。` },
+            {
+              msg_id: `app_${++store.seq}`,
+              time: nowHms(),
+              sender: "工枢总控 Router Agent",
+              sender_id: "a_router",
+              sender_type: "ai",
+              dept: "多租户交付中枢",
+              text: `已完成 ${site} 产线点位映射与首轮物理模型校准，请负责人审阅首单签核卡：`,
+              msg_type: "approval_card",
+              card: {
+                card_type: "approval",
+                task_id: `NEW-${store.seq}`,
+                title: `${site} 边缘控制器上线签核`,
+                dept: "产线自动化交付",
+                owner: "工枢总控 Agent",
+                vcal_badge: "物理区间约束 + 4/4 对抗安全校验通过",
+                impact: "10 批快速收敛，保留原有硬件硬联锁"
+              }
+            }
+          ]
+        }
+      ];
+      store.tenants[tid] = base;
+      syncCatalogAcrossTenants(store);
+      store.activeTenantId = tid;
+      return jsonResp({ ok: true, state: deepClone(currentTenantState(store)) });
+    }
+
+    if (path.endsWith("/api/enterprise/evolve_plc")) {
+      const vendor = qs.get("plc_vendor") || "siemens_s7_1500";
+      const equip = qs.get("equipment") || "banbury_270l";
+      const key = `${vendor}|${equip}`;
+      const d = deepClone(store.snap.plc[key] || Object.values(store.snap.plc)[0]);
+      return jsonResp(d);
+    }
+
+    if (path.endsWith("/api/enterprise/run_rl")) {
+      const task = qs.get("task") || "banbury_mpc_rl";
+      const d = deepClone(store.snap.rl[task] || Object.values(store.snap.rl)[0]);
+      return jsonResp(d);
+    }
+
+    if (path.endsWith("/api/enterprise/quantize")) {
+      const hw = qs.get("hardware") || "siemens_tm_npu";
+      const k = qs.get("anchor_k") || "10";
+      const d = deepClone(store.snap.quantize[`${hw}|${k}`] || store.snap.quantize[`${hw}|10`] || Object.values(store.snap.quantize)[0]);
+      return jsonResp(d);
+    }
+
+    return jsonResp({ ok: false, error: `Unknown static API route: ${path}` }, 404);
+  }
+
+  window.fetch = function (input, init) {
+    try {
+      const urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+      const urlObj = new URL(urlStr, window.location.href);
+      if (urlObj.pathname.startsWith("/api/") || urlObj.pathname.includes("/api/")) {
+        return handleStaticApi(urlObj, init);
+      }
+    } catch (_) { /* pass through */ }
+    return origFetch(input, init);
+  };
+})();
