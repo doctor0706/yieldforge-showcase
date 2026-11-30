@@ -25,12 +25,13 @@
       </a>
 
       <nav class="topnav" role="tablist" aria-label="主频道切换">
-        <button class="channel-tab active" role="tab" aria-selected="true" data-channel="overview" type="button">总览与 3D 剖面</button>
+        <button class="channel-tab active" role="tab" aria-selected="true" data-channel="overview" type="button">总览与设备</button>
         <button class="channel-tab" role="tab" aria-selected="false" data-channel="col1" type="button">专栏一 · 配方扩规格</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="col2" type="button">专栏二 · 首件放行排队</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="evorl" type="button">自进化算法实测对比</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="workbench" type="button">在线试配与 3D 有限元</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="collab" type="button">企微协同与配方保密</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="col2" type="button">专栏二 · 首件排队</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="evorl" type="button">自进化算法对比</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="datasets" type="button">数据集与评测基准</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="workbench" type="button">在线试配与 3D</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="collab" type="button">企微对话与保密</button>
       </nav>
 
       <div class="top-actions">
@@ -94,8 +95,9 @@
                 </p>
                 <div class="hero-cta-row">
                   <button class="btn-primary" data-jump-channel="col1" type="button">专栏一 · 配方扩规格</button>
-                  <button class="btn-secondary" data-jump-channel="col2" type="button">专栏二 · 首件放行排队</button>
-                  <button class="btn-secondary" data-jump-channel="evorl" type="button">自进化算法实测对比</button>
+                  <button class="btn-secondary" data-jump-channel="col2" type="button">专栏二 · 首件排队</button>
+                  <button class="btn-secondary" data-jump-channel="datasets" type="button">数据集与评测基准</button>
+                  <button class="btn-secondary" data-jump-channel="collab" type="button">企微在线对话</button>
                 </div>
               </div>
             </div>
@@ -270,6 +272,27 @@
           </div>
 
           <div id="benchStage" class="chart-card"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- CHANNEL 5/7: datasets — 数据集与评测基准                             -->
+    <!-- =================================================================== -->
+    <div id="channel-datasets" class="channel-view" data-channel-panel="datasets" role="tabpanel" hidden>
+      <section class="band">
+        <div class="shell">
+          <div class="band-header">
+            <div class="band-title-wrap">
+              <span class="band-index">数据评测</span>
+              <h2 class="band-title">数据集建设与严格评测集体系（公开实测 + 三轨合成 + 盲测 + 真机复核）</h2>
+              <p class="band-lead">
+                用最透明的方式把数据从哪来、怎么防止“背题”和“贴边刷分”、怎么保证厂内机密配方不进训练集，以及 816 次真实 CalculiX 2.24 三维有限元复核成绩全部摆出来。
+              </p>
+            </div>
+            <span class="provenance-chip real">65,619 公开实测 · 4,553 三轨语料 · 960 盲测 · 816 真机有限元</span>
+          </div>
+          <div id="datasetsRoot"></div>
         </div>
       </section>
     </div>
@@ -824,9 +847,10 @@
     <div class="shell footer-inner">
       <div><strong>YieldForge 工枢</strong> — 跨规格配方扩展 · 首件放行约束 · EvoRL 工业自进化平台（2026-11-30 实测核对版）</div>
       <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
-        <button class="footer-link-btn" data-jump-channel="col1" type="button">配方规格扩展专栏</button>
-        <button class="footer-link-btn" data-jump-channel="col2" type="button">首件放行约束专栏</button>
-        <button class="footer-link-btn" data-jump-channel="evorl" type="button">EvoRL 自进化基准</button>
+        <button class="footer-link-btn" data-jump-channel="col1" type="button">配方扩规格专栏</button>
+        <button class="footer-link-btn" data-jump-channel="col2" type="button">首件排队专栏</button>
+        <button class="footer-link-btn" data-jump-channel="evorl" type="button">自进化算法对比</button>
+        <button class="footer-link-btn" data-jump-channel="datasets" type="button">数据集与评测基准</button>
         <a href="./product.html" style="color:var(--ink-secondary);text-decoration:none;">独立企微协同端</a>
         <a href="./legacy_demo.html" style="color:var(--ink-secondary);text-decoration:none;">历史基准台</a>
       </div>

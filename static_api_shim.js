@@ -151,18 +151,62 @@
     };
   }
 
-  function makeAgentReply(text, tenantName) {
-    const t = text || "";
-    if (/PLC|SCL|汇川|西门子|代码|编译/i.test(t)) {
-      return `【PLC 编译 Agent】已针对当前空间（${tenantName}）完成 IEC 61131-3 安全功能块编译与 AST 4/4 对抗校验，保留 158°C 冻结硬联锁，可点击下方「⚡ PLC代码」抽屉审阅源码或直接推送签核单。`;
+  async function tryLocalLiveLlm(payload) {
+    // When viewing GitHub Pages on a machine running the local YieldForge backend (port 8788),
+    // automatically bridge chat messages to the real TokenMatrix LLM (Gemini/GPT/Claude).
+    const endpoints = ["http://127.0.0.1:8788/api/enterprise/live_chat", "http://localhost:8788/api/enterprise/live_chat"];
+    for (const ep of endpoints) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 14000);
+        const r = await origFetch(ep, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (r.ok) {
+          const d = await r.json();
+          if (d && d.ok && d.reply && d.reply.trim()) {
+            return { reply: d.reply.trim(), model: d.model || "tokenmatrix" };
+          }
+        }
+      } catch (_) {
+        // Local bridge not running on this client; fall back seamlessly
+      }
     }
-    if (/焦烧|密炼|温升|转速|冷却/i.test(t)) {
-      return `【混炼防焦烧 Agent】已复核当前批次温升曲线：采用认证前馈控制律 g2_ast53 后，排胶峰值温度可压回 153°C 以内（距 158°C 焦烧红线保留 ≥5°C 裕度），门尼波动收敛至 ±1.1 MU。`;
+    return null;
+  }
+
+  function makeAgentReply(text, roleName) {
+    const t = String(text || "").trim();
+    const low = t.toLowerCase();
+    if (/^(你好|您好|在吗|嗨|哈喽|早|早上好|下午好|晚上好|hi|hello|hey)/i.test(t)) {
+      return `你好！我是 ${roleName}，随时在线。今天是想先聊跨规格配方调优、克虏伯密炼/东和硫化工艺参数，还是换型首件检验排队？直接把具体问题发我就行。`;
+    }
+    if (/PLC|SCL|汇川|西门子|罗克韦尔|代码|编译|联锁/i.test(t)) {
+      return `没问题，西门子 S7-1500、汇川 AM600 和罗克韦尔带软限幅和 156.5°C 急停联锁的 ST/SCL 草案都已经过 4 类异常注入拦截校验。你可以点右侧「⚡ PLC代码」抽屉逐行核对，确认无误再真人签核下发。`;
+    }
+    if (/焦烧|密炼|温升|转速|冷却|门尼|克虏伯|大连橡塑|排胶/i.test(t)) {
+      return `密炼这边（克虏伯/大连橡塑机台）如果遇到天然胶来料门尼偏高或者冷却水温升，建议先按前馈曲线提前微降转子转速、拉低冷却水设定，把排胶峰温稳在 153°C 以内（离 158°C 焦烧红线留足余量），硅烷化率也能稳住。你报一下当前门尼和水温，我帮你算具体转速。`;
+    }
+    if (/配方|滚阻|湿抓|湿地|白炭黑|硅烷|phr|称量|扩规格|新能源|重卡|高载/i.test(t)) {
+      return `跨规格调配方的话，拿 205/55 R16 成熟经验起步，把生物基白炭黑和高乙烯基溶聚丁苯搭配好，同时放开胎冠/胎肩厚度一起调，新能源 20 寸（RRC 4.887）、高载 21 寸和重卡 22.5 寸（肩温压回 92.02°C、返原 0.471%）都能第 1 轮过线。需要我直接帮你核对哪款胎的 200 kg 称量单吗？`;
+    }
+    if (/首检|首件|排队|换型|换模|排产|交期|订单/i.test(t)) {
+      return `换型首检排队这块，咱们拿 30 份新订单簿跑过 900 次对比：3 天合批、按需求配齐模具的前提下，把并发首检工位从 2 个加到 4 个，30 份订单全部按期率提升，硫化机等首检的窝工耗时直降 63.7%（少等 1,492 机台·小时）。只改 2 工位派检顺序会有部分订单反降，扩工位最稳。`;
+    }
+    if (/硫化|开模|返原|胎肩|东和|巨轮|交联/i.test(t)) {
+      return `硫化（南京东和/广东巨轮）重点盯厚胎肩内层交联度和返原率。像重卡 22.5 寸旧方案上精细网格就暴露了胎肩 95.15°C 和返原 0.773% 超限，调整胶料与密炼冷却后把胎肩压回 92.02°C、返原压到 0.471%，同时能安全缩短开模周期。`;
+    }
+    if (/数据集|评测|测试集|基准|准确|误差|可信/i.test(t)) {
+      return `咱们所有算法都经过四层硬评测：① 10 套公开真实工业数据集（65,619 条实测，含橡胶流变与化工软测量）；② 4,553 条三轨合规合成语料（零机密混入）；③ 24 款留出规格 × 4 种子 960 场盲测；④ 816 次真实 CalculiX 2.24 三维有限元闭环复核。你可以直接切到顶栏「数据集与评测基准」频道看明细。`;
     }
     if (/量化|边缘|部署|SRAM|摩洛哥|10车/i.test(t)) {
-      return `【边缘压缩 Agent】3.65-Bit Hessian 混合精度模型已封装完成（片上 SRAM 占用 27.9 KB，单步推理 <1 ms，看门狗 10 ms 硬件回退就绪），可点击下方「💾 边缘部署」抽屉查看逐层位宽分配。`;
+      return `边缘部署这边已经把控制模型压缩到 3.65-bit 混合精度（275 KB 左右，单次推理不到 1 ms），西门子 TM-NPU 的 512 KB 片上内存完全放得下，且保留 2 ms 硬件回退原 PID 保护，新基地拿 10 车数据就能快速热启动。`;
     }
-    return `【工枢总控 Router Agent】已收到指令并路由至物理求解与工艺专家组（${tenantName}）：当前 8 道冻结物理红线均处于安全包络内，请审阅群内卡片或展开右侧工程工作台进行实测调参。`;
+    return `收到你说的「${t.slice(0, 42)}」。我是 ${roleName}，可以围绕具体轮胎规格（如 255/45 R20 新能源、295/60 R22.5 重卡）、青岛产线机台（密炼/压出/成型/硫化/UFDB）或首件排产细节跟你一起往下拆解——你先告诉我你现在最卡的那一项参数或现象？`;
   }
 
   async function handleStaticApi(urlObj, init) {
@@ -208,22 +252,39 @@
       const gid = body.group_id;
       const wg = (st.workgroups || []).find((g) => g.group_id === gid) || (st.workgroups || [])[0];
       if (wg) {
+        const userText = body.text || "";
+        const userSender = body.sender || "厂长/总工";
+        const hist = (wg.messages || []).slice(-8).map((hm) => ({
+          role: hm.sender_type === "ai" ? "assistant" : "user",
+          content: String(hm.text || "")
+        }));
         wg.messages.push({
           msg_id: `h_${++store.seq}`,
           time: nowHms(),
-          sender: body.sender || "厂长/总工",
+          sender: userSender,
           sender_type: "human",
           dept: "管理指挥席",
-          text: body.text || ""
+          text: userText
+        });
+        const tenantShort = (st.active_tenant && st.active_tenant.short_name) || "森麒麟全球三基地";
+        const liveRes = await tryLocalLiveLlm({
+          persona_name: "工枢协同工程师",
+          persona_role: "森麒麟轮胎研发与车间工艺协同工程师",
+          dept_name: "跨部门工艺协同",
+          context_summary: `工作群：${wg.name || ""}；基地：${tenantShort}`,
+          history: hist,
+          sender: userSender,
+          text: userText,
+          is_group: true
         });
         wg.messages.push({
           msg_id: `a_${++store.seq}`,
           time: nowHms(),
-          sender: "工枢总控 Router Agent",
+          sender: "工枢协同工程师",
           sender_id: "a_router",
           sender_type: "ai",
-          dept: "YieldForge 多学科编排中枢",
-          text: makeAgentReply(body.text, (st.active_tenant && st.active_tenant.short_name) || "工业空间")
+          dept: liveRes ? `实时模型 (${liveRes.model})` : "工艺与研发协同",
+          text: liveRes ? liveRes.reply : makeAgentReply(userText, "工枢协同工程师")
         });
       }
       return jsonResp({ ok: true, group: wg });
@@ -233,13 +294,29 @@
       const mid = body.member_id;
       const m = (st.members && st.members[mid]) || Object.values(st.members || {})[0];
       if (m) {
+        const userText = body.text || "";
+        const userSender = body.sender || "厂长/总工";
         m.messages = m.messages || [];
-        m.messages.push({ time: nowHms(), from: body.sender || "厂长/总工", is_ai: false, text: body.text || "" });
+        const hist = m.messages.slice(-8).map((hm) => ({
+          role: hm.from === m.name ? "assistant" : "user",
+          content: String(hm.text || "")
+        }));
+        m.messages.push({ time: nowHms(), from: userSender, is_ai: false, text: userText });
+        const liveRes = await tryLocalLiveLlm({
+          persona_name: m.name || "工程同事",
+          persona_role: m.role || "轮胎研发与工艺工程师",
+          dept_name: m.dept_name || "研发与生产协同",
+          context_summary: m.current_work || "森麒麟产线与配方研发",
+          history: hist,
+          sender: userSender,
+          text: userText,
+          is_group: false
+        });
         m.messages.push({
           time: nowHms(),
           from: m.name,
           is_ai: m.kind === "ai",
-          text: makeAgentReply(body.text, m.name)
+          text: liveRes ? liveRes.reply : makeAgentReply(userText, m.name)
         });
       }
       return jsonResp({ ok: true, member: m });

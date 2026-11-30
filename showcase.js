@@ -165,8 +165,8 @@
       drawField2DFrame();
     });
 
-    // 6-channel instant tab router + hash deep-linking
-    const validChannels = ["overview", "col1", "col2", "evorl", "workbench", "collab"];
+    // 7-channel instant tab router + hash deep-linking
+    const validChannels = ["overview", "col1", "col2", "evorl", "datasets", "workbench", "collab"];
     function switchChannel(chId, opts = {}) {
       const target = validChannels.includes(chId) ? chId : "overview";
       state.activeChannel = target;

@@ -1308,41 +1308,45 @@ async function wxSendChatMessage() {
   inp.value = "";
   const me = wxGetCurrentIdentity();
 
-  WX_TYPING_HINT = "🤖 工程智能副驾驶正在调用 A6000 仿真与计算引擎推演物理指标并生成 PLC 安全代码草案...";
+  WX_TYPING_HINT = "正在思考并整理回复，请稍候…";
   renderEnterpriseOsTab();
 
-  await new Promise((r) => setTimeout(r, 320));
-  let postData = null;
-  if (WX_ACTIVE_SESSION.type === "group") {
-    const r = await fetch("/api/enterprise/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ group_id: WX_ACTIVE_SESSION.id, sender: me.name, text }),
-    });
-    postData = await r.json().catch(() => null);
-  } else {
-    const r = await fetch("/api/enterprise/member_chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ member_id: WX_ACTIVE_SESSION.id, sender: me.name, text }),
-    });
-    postData = await r.json().catch(() => null);
+  try {
+    let postData = null;
+    if (WX_ACTIVE_SESSION.type === "group") {
+      const r = await fetch("/api/enterprise/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ group_id: WX_ACTIVE_SESSION.id, sender: me.name, text }),
+      });
+      postData = await r.json().catch(() => null);
+    } else {
+      const r = await fetch("/api/enterprise/member_chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ member_id: WX_ACTIVE_SESSION.id, sender: me.name, text }),
+      });
+      postData = await r.json().catch(() => null);
+    }
+    if (postData && postData.blocked_by_security) {
+      WX_SECURITY_ALERT = {
+        action: "敏感外泄 / 越权指令拦截",
+        reasons: Array.from(new Set(postData.reasons || [postData.error || "出口防外泄守卫判定为高敏风险并已阻断"])),
+      };
+    } else {
+      WX_SECURITY_ALERT = null;
+    }
+    const [stRes] = await Promise.all([
+      fetch("/api/enterprise/state"),
+      wxFetchSecurityAudit(true),
+    ]);
+    ENT_STATE = await stRes.json();
+  } catch (err) {
+    console.error("wxSendChatMessage error:", err);
+  } finally {
+    WX_TYPING_HINT = "";
+    renderEnterpriseOsTab();
   }
-  if (postData && postData.blocked_by_security) {
-    WX_SECURITY_ALERT = {
-      action: "敏感外泄 / 越权指令拦截",
-      reasons: Array.from(new Set(postData.reasons || [postData.error || "出口 DLP / CRELT 判定为高敏外泄风险并已阻断"])),
-    };
-  } else {
-    WX_SECURITY_ALERT = null;
-  }
-  const [stRes] = await Promise.all([
-    fetch("/api/enterprise/state"),
-    wxFetchSecurityAudit(true),
-  ]);
-  ENT_STATE = await stRes.json();
-  WX_TYPING_HINT = "";
-  renderEnterpriseOsTab();
 }
 
 async function wxApproveTaskInChat(groupId, taskId) {

@@ -75,6 +75,7 @@
     renderColumn1();
     renderColumn2();
     renderColumn3();
+    renderDatasetsChannel();
   }
 
   // =========================================================================
@@ -1171,6 +1172,153 @@
         </div>
       `;
     }
+  }
+
+  // =========================================================================
+  // CHANNEL 5: 数据集与评测基准 (PLAIN-LANGUAGE DATASETS & EVAL SUITE)
+  // =========================================================================
+  function renderDatasetsChannel() {
+    const root = $("#datasetsRoot");
+    if (!root || !REPORT.datasets_and_eval) return;
+    const ds = REPORT.datasets_and_eval;
+
+    root.innerHTML = `
+      <!-- 4.0 四层数据与评测金字塔总览 -->
+      <div class="ef-subblock">
+        <div class="ef-stage-grid">
+          ${ds.summary_cards.map((c, idx) => `
+            <div class="ef-stage-col ${idx === 3 ? "ef-stage-active" : ""}">
+              <div class="ef-kicker mono">${esc(c.kicker)}</div>
+              <div class="ef-kpi-value mono" style="font-size:26px;margin:4px 0 8px;">${esc(c.value)}</div>
+              <div style="font-size:14.2px;font-weight:700;color:var(--series-1);margin-bottom:10px;line-height:1.5;">${esc(c.sub)}</div>
+              <p class="ef-stage-desc">${esc(c.desc)}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- 4.1 公开真实工业数据集验证 (10 套 / 65,619 条) -->
+      <div class="ef-subblock">
+        <div class="ef-subhead">
+          <div>
+            <span class="ef-step-tag mono">4.1 公开真实工业数据集验证（10 套权威数据集 · 65,619 条实测）</span>
+            <h3 class="ef-h3">先拿真实实验室和工厂公开数据硬考：配方预测、大滞后软测量、力学场求解与跨厂迁移全线领先</h3>
+            <p class="ef-lead-sm">数据来源包括 Mendeley 硫化天然胶、UCI 材料与工业设备集、OpenML 化工软测量集及 NASA 力学场数据集，不依赖任何内部仿真即可独立复现。</p>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table class="audit-table ef-table-lg">
+            <thead>
+              <tr><th>公开真实数据集</th><th>数据规模</th><th>对应工程能力</th><th>本系统实测成绩</th><th>主流对比基线</th><th>对橡胶研发/产线的意义</th></tr>
+            </thead>
+            <tbody>
+              ${ds.public_datasets.map((r) => `
+                <tr>
+                  <td><strong>${esc(r.name)}</strong></td>
+                  <td class="num-col">${esc(r.records)}</td>
+                  <td>${esc(r.task)}</td>
+                  <td class="num-col"><strong style="color:var(--series-1)">${esc(r.ours)}</strong></td>
+                  <td>${esc(r.baseline)}</td>
+                  <td>${esc(r.takeaway)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4.2 橡胶专属三轨合规合成语料库 (4,553 条) -->
+      <div class="ef-subblock">
+        <div class="ef-subhead">
+          <div>
+            <span class="ef-step-tag mono">4.2 橡胶工业专属三轨合成训练集（4,553 条 · 零厂内机密混入）</span>
+            <h3 class="ef-h3">怎么在“不碰厂内机密配方”的前提下，训出真正懂橡胶工艺与车间流程的垂直模型？</h3>
+            <p class="ef-lead-sm">把训练数据拆成「可制造物理配方库」「专家纠偏推理轨迹」「车间工单与越权拒答」三条独立轨道，并逐条过机密指纹扫描，确保 0 条厂内机密、0 条航空胎、0 条考试题混入训练。</p>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table class="audit-table ef-table-lg">
+            <thead>
+              <tr><th>数据轨道</th><th>规模</th><th>覆盖内容</th><th>质量与合规把关实测</th><th>训练作用</th></tr>
+            </thead>
+            <tbody>
+              ${ds.three_track_corpus.map((r, idx) => `
+                <tr class="${idx === 3 ? "ef-row-highlight" : ""}">
+                  <td><strong>${esc(r.track)}</strong></td>
+                  <td class="num-col"><strong>${esc(r.count)}</strong></td>
+                  <td>${esc(r.focus)}</td>
+                  <td>${esc(r.qc)}</td>
+                  <td>${esc(r.purpose)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4.3 24 规格留出盲测集 (960 场) + 真机 CalculiX 2.24 双轨复核 (816 次) -->
+      <div class="ef-subblock">
+        <div class="ef-two-col">
+          <div class="ef-col-panel">
+            <div class="ef-panel-head">
+              <div>
+                <span class="ef-step-tag mono">4.3 24 规格留出盲测集（960 场配对测试）</span>
+                <h4 class="ef-h4">18 款训练胎与 24 款考试胎零重合，专门揪出“贴工艺极限刷分”</h4>
+              </div>
+            </div>
+            <div class="data-table-wrap">
+              <table class="audit-table ef-table-lg">
+                <thead>
+                  <tr><th>评测版本</th><th>综合得分 ↑</th><th>通过率 ↑</th><th>4 遍全过 ↑</th><th>边界贴边率 (≤15%)</th><th>评测结论</th></tr>
+                </thead>
+                <tbody>
+                  ${ds.eval_24spec_arms.map((r) => `
+                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                      <td><strong>${esc(r.arm)}</strong></td>
+                      <td class="num-col"><strong>${r.mean_u.toFixed(4)}</strong></td>
+                      <td class="num-col">${r.feas_pct.toFixed(1)}%</td>
+                      <td class="num-col">${r.pass4_pct.toFixed(1)}%</td>
+                      <td class="num-col"><strong style="color:${r.sat_pct <= 15 ? "var(--status-pass)" : "var(--status-fail)"}">${r.sat_pct.toFixed(2)}%</strong></td>
+                      <td>${esc(r.verdict)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+            <p class="ef-note-sm">重点看第 4 行和第 5 行：如果只追求分数高、不管工艺余量，算法会把 41.7% 的参数顶死在机台极限上（车间根本没法稳产）；加上内点安全余量约束后，贴边率压到 <strong>4.06%</strong>，同时保持 <strong>100% 全部过线</strong>。</p>
+          </div>
+
+          <div class="ef-col-panel">
+            <div class="ef-panel-head">
+              <div>
+                <span class="ef-step-tag mono">4.4 真机 CalculiX 2.24 三维有限元双轨复核（816 次实算）</span>
+                <h4 class="ef-h4">不轻信代理模型，直接扔进真实三维有限元跑 816 次硬验</h4>
+              </div>
+            </div>
+            <div class="data-table-wrap">
+              <table class="audit-table ef-table-lg">
+                <thead>
+                  <tr><th>评测版本</th><th>直迁真机通过</th><th>真机闭环得分</th><th>真机闭环通过</th><th>真机贴边率</th><th>真机门禁判定</th></tr>
+                </thead>
+                <tbody>
+                  ${ds.real_ccx_816.map((r) => `
+                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                      <td><strong>${esc(r.arm)}</strong></td>
+                      <td class="num-col">${r.t1_feas.toFixed(1)}%</td>
+                      <td class="num-col"><strong>${r.t2_mean_u.toFixed(4)}</strong></td>
+                      <td class="num-col">${r.t2_feas.toFixed(1)}%</td>
+                      <td class="num-col"><strong style="color:${r.t2_sat <= 15 ? "var(--status-pass)" : "var(--status-fail)"}">${r.t2_sat.toFixed(2)}%</strong></td>
+                      <td>${r.highlight ? `<span class="badge-pass">${esc(r.alarm)}</span>` : `<span class="badge-fail">${esc(r.alarm)}</span>`}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+            <p class="ef-note-sm">在 6 类民用规格的 816 次真实 CalculiX 2.24 求解复核中，其他 3 个版本全部因为工艺参数顶死边界（21.7%–62.8%）触发告警，<strong>仅本系统内点进化版实现零告警（贴边仅 5.56%），且真机综合得分较人工手调提升 +33.8%</strong>。</p>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   // =========================================================================

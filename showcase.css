@@ -1667,9 +1667,9 @@ body {
   border: 0;
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 14.8px;
+  font-size: 14.2px;
   font-weight: 500;
-  padding: 0 13px;
+  padding: 0 10px;
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
@@ -1680,8 +1680,8 @@ body {
 .channel-tab::after {
   content: "";
   position: absolute;
-  left: 13px;
-  right: 13px;
+  left: 10px;
+  right: 10px;
   bottom: 0;
   height: 2.5px;
   background: transparent;
