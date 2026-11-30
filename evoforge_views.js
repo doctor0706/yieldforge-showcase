@@ -107,28 +107,28 @@
       pMount.innerHTML = `
         <div class="ef-portal-grid">
           <div class="ef-portal-col">
-            <div class="ef-kicker">专题专栏一 · 研发端核心难题</div>
-            <h3 class="ef-portal-title">配方与断面跨规格扩展（15D / 19D + 7,168 单元精细复核）</h3>
+            <div class="ef-kicker">专题专栏一 · 胶料与结构研发难题</div>
+            <h3 class="ef-portal-title">成熟配方怎么快速扩到新规格？（配方 + 密炼 + 胎冠胎肩一起算）</h3>
             <p class="ef-portal-desc">
-              围绕「成熟轿车胎配方如何不靠盲试，快速扩展到新能源 20 寸、高载 21 寸、长途重卡 22.5 寸及未见规格」展开。展示 228 轮逐轮轨迹、7,168 单元单边接触终检与重卡超限自动纠偏实例，以及 7 款基础方案的 phr 与 200 kg 称量配方单。
+              解决研发日常最头疼的事：成熟轿车胎配方一搬到新能源 20 寸、高载 21 寸、重卡 22.5 寸就滚阻高、胎肩过热、硫化返原。这里给出 228 轮逐轮寻优对比、精细接触有限元把重卡胎肩超温抓出来并自动调回来的真实实例，以及 7 款胎可直接拿去密炼车间的 phr / 200 kg 称量配方单。
             </p>
             <div class="ef-portal-stats mono">
-              <span>15D：42/48 vs 冷启动 34/48</span>
-              <span>19D：36/42 vs 冷启动 24/42</span>
-              <span>3 款全部第 1 轮即过线</span>
+              <span>调配方工艺：42/48 vs 从零摸索 34/48</span>
+              <span>加调断面厚：36/42 vs 从零摸索 24/42</span>
+              <span>3 款新规格全部第 1 轮就过线</span>
             </div>
             <button class="btn-primary ef-jump-btn" data-jump-channel="col1" type="button">进入专栏一 · 配方规格扩展</button>
           </div>
 
           <div class="ef-portal-col">
-            <div class="ef-kicker">专题专栏二 · 制造端核心难题</div>
-            <h3 class="ef-portal-title">首件放行约束与产线转产联控（900 次配对订单簿回放）</h3>
+            <div class="ef-kicker">专题专栏二 · 车间换型与质量放行难题</div>
+            <h3 class="ef-portal-title">换型首件排队怎么不拖垮硫化机？（900 次同订单簿实测）</h3>
             <p class="ef-portal-desc">
-              围绕「换型必须先做首件、质检签字放行才能批量硫化，首检排队如何拖垮 144 台硫化机与原订单交期」展开。还原批次 6 两次首检失败扣留 38.4 h 的真实案例，并提供 30 份新订单簿 × 30 组合共 900 次配对回放的交互筛选与 30 批转产联控实测。
+              解决排产与车间最真实的卡点：每换一次模就得先做首件、等质检签字才能批量硫化，一旦首检排队或复检，整台硫化机和模具就一直锁死干等。这里还原“批次 6 两次复检锁死 38.4 小时”的案例，给出 900 次订单模拟交互对比，以及新配方转产后连续 30 批怎么稳住门尼和硫化合格率。
             </p>
             <div class="ef-portal-stats mono">
-              <span>2→4 工位：30/30 订单簿全胜</span>
-              <span>排队直降 1,492 机台·h (-63.7%)</span>
+              <span>2→4 个首检工位：30 份订单全赢</span>
+              <span>硫化机少等 1,492 机台·小时 (-63.7%)</span>
               <span>转产 30 批合格率 99.17%</span>
             </div>
             <button class="btn-primary ef-jump-btn" data-jump-channel="col2" type="button">进入专栏二 · 首件放行约束</button>
@@ -210,14 +210,14 @@
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.2 228 轮逐轮寻优实测（历史经验迁移 vs 冷启动 vs 无模型）</span>
-            <h3 class="ef-h3">同预算逐轮累计通过数对比：迁移让三款新规格全部第 1 轮即过线</h3>
-            <p class="ef-lead-sm">15 维（仅改配方与密炼工艺，每款 16 次预算 = 48 次）与 19 维（开放胎冠/胎肩厚度与主沟参数并新增带束层剪切门限，每款 14 次预算 = 42 次）完整逐轮核对：</p>
+            <span class="ef-step-tag mono">1.2 228 轮寻优对比（带老配方经验 vs 从零摸索 vs 随机盲试）</span>
+            <h3 class="ef-h3">同样算十几轮：带着老配方经验去调，三款新胎全都是第 1 轮就过线</h3>
+            <p class="ef-lead-sm">我们分了两步测：① 只调胶料配比和密炼转速/水温（15 个参数，每款给 16 次机会）；② 再把胎冠厚、胎肩厚、主沟深宽一起放开，并加严带束层剪切考核（19 个参数，每款给 14 次机会）：</p>
           </div>
           <div class="ef-controls-inline">
-            <div id="c1DimTabs" class="seg-group" role="tablist" aria-label="选择维度阶段">
-              <button class="seg-btn ${st.expDim === "15" ? "active" : ""}" data-dim="15" type="button">15 维配方+工艺 (42/48)</button>
-              <button class="seg-btn ${st.expDim === "19" ? "active" : ""}" data-dim="19" type="button">19 维配方+断面联算 (36/42)</button>
+            <div id="c1DimTabs" class="seg-group" role="tablist" aria-label="选择调参范围">
+              <button class="seg-btn ${st.expDim === "15" ? "active" : ""}" data-dim="15" type="button">只调配方+密炼 (15 参 · 42/48)</button>
+              <button class="seg-btn ${st.expDim === "19" ? "active" : ""}" data-dim="19" type="button">配方+密炼+断面厚 (19 参 · 36/42)</button>
             </div>
           </div>
         </div>
@@ -231,11 +231,11 @@
         <div class="ef-two-col">
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <h4 id="c1ChartTitle" class="ef-h4">累计通过候选数逐轮曲线</h4>
+              <h4 id="c1ChartTitle" class="ef-h4">每算一轮，一共找到几套全部达标的配方？</h4>
               <div class="chart-legend" style="margin:0;">
-                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-1)"></span>历史经验迁移</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-2)"></span>冷启动 (无迁移)</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-4)"></span>无模型对照</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-1)"></span>带老配方经验调参</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-2)"></span>从零开始摸索</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-4)"></span>无模型盲试</span>
               </div>
             </div>
             <div id="c1TrajectoryChart" class="svg-chart-wrap"></div>
@@ -244,8 +244,8 @@
 
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <h4 class="ef-h4">三款目标规格同预算汇总表</h4>
-              <span id="c1DimBadge" class="mono ef-badge-subtle">19 维 · 42 次预算</span>
+              <h4 class="ef-h4">三款新规格在相同试验次数下的成绩汇总</h4>
+              <span id="c1DimBadge" class="mono ef-badge-subtle">19 个参数 · 三款共 42 次</span>
             </div>
             <div id="c1SummaryTable" class="data-table-wrap"></div>
             <div id="c1CheckpointStrip" class="ef-checkpoint-strip"></div>
@@ -257,13 +257,13 @@
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.3 7,168 单元刚性路面接触三维有限元终检复核</span>
-            <h3 class="ef-h3">粗网格筛完不算完：送入 7,168 单元三维精细接触模型抓出重卡隐性超温并自动纠偏</h3>
-            <p class="ef-lead-sm">${esc(c1.hifi_7168.explanation)}</p>
+            <span class="ef-step-tag mono">1.3 高精度三维接地与热场终检（7,168 网格单元）</span>
+            <h3 class="ef-h3">粗算过线还不算完：上高精度接地有限元，抓出重卡胎肩隐性超温并自动调回来</h3>
+            <p class="ef-lead-sm">研发平时都知道，粗网格算得快但容易低估胎肩发热量。所以每套入选方案还要送进 7,168 单元三维接地+稳态热传导精细模型做终检复核，结果正好抓出了重卡旧方案的隐性超温。</p>
           </div>
           <div id="c1HifiTabs" class="seg-group" role="tablist" aria-label="精细模型规格切换">
-            <button class="seg-btn ${st.hifiSpec === "ev20" ? "active" : ""}" data-hifi="ev20" type="button">新能源 EV20 (255/45 R20)</button>
-            <button class="seg-btn ${st.hifiSpec === "truck225" ? "active" : ""}" data-hifi="truck225" type="button">长途重卡 22.5 (295/60 R22.5)</button>
+            <button class="seg-btn ${st.hifiSpec === "ev20" ? "active" : ""}" data-hifi="ev20" type="button">新能源 20 寸 (255/45 R20)</button>
+            <button class="seg-btn ${st.hifiSpec === "truck225" ? "active" : ""}" data-hifi="truck225" type="button">长途重卡 22.5 寸 (295/60 R22.5)</button>
           </div>
         </div>
 
@@ -273,7 +273,7 @@
         <!-- 原生 Gmsh / CalculiX 7,168 单元云图画廊 -->
         <div class="ef-gallery-block">
           <div class="ef-panel-head" style="flex-wrap:wrap;gap:12px;">
-            <h4 class="ef-h4">原生 Gmsh / CalculiX 7,168 单元实算云图证据</h4>
+            <h4 class="ef-h4">三维精细接地压力与胎肩稳态温度实算云图</h4>
             <div id="c1HifiImgTabs" class="ef-pill-bar" style="margin:0;">
               ${c1.hifi_7168.images.map((im, i) => `
                 <button class="ef-pill ${i === st.hifiImgIdx ? "active" : ""}" data-himg="${i}" type="button">${esc(im.label)}</button>
@@ -291,13 +291,13 @@
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.4 七款基础规格完整配方与工艺卡（含未见 SUV19 与红队厢式车）</span>
-            <h3 class="ef-h3">点击切换任意规格，查看 14 项胶料配比（phr / 200 kg 称量单）、密炼与断面参数及诚实耐久边界</h3>
-            <p class="ef-lead-sm">所有参数与 2026-11-30 Word 报告附录表 A1–A12 逐项一致；同时保留独立模型疲劳寿命披露，供试制单安排骨架台架复核。</p>
+            <span class="ef-step-tag mono">1.4 七款轮胎完整胶料配方与工艺设定卡（可直接核对车次称量）</span>
+            <h3 class="ef-h3">点选任意一款胎，直接看 14 种原材料配比（phr 或 200 kg 密炼称量单）、密炼转速水温与断面厚度</h3>
+            <p class="ef-lead-sm">所有配方和工艺数与 2026-11-30 实验报告完全一致；同时坦诚标出每款胎的模型折算疲劳里程，方便样胎试制时同步排骨架耐久台架。</p>
           </div>
           <div id="c1UnitTabs" class="seg-group" role="tablist" aria-label="配方单位切换">
-            <button class="seg-btn ${st.cardUnit === "phr" ? "active" : ""}" data-unit="phr" type="button">按百份胶 (phr)</button>
-            <button class="seg-btn ${st.cardUnit === "kg_200" ? "active" : ""}" data-unit="kg_200" type="button">按 200 kg 车间称量单 (kg)</button>
+            <button class="seg-btn ${st.cardUnit === "phr" ? "active" : ""}" data-unit="phr" type="button">研发百份胶口径 (phr)</button>
+            <button class="seg-btn ${st.cardUnit === "kg_200" ? "active" : ""}" data-unit="kg_200" type="button">密炼车间 200 kg 称量单 (kg)</button>
           </div>
         </div>
 
@@ -404,16 +404,16 @@
     if (insEl && curRow) {
       if (dim === "15") {
         insEl.innerHTML = `
-          <strong>${esc(curRow.spec)}（15 维结论）：</strong>
-          历史经验迁移第 <strong>${curRow.transfer_first} 轮</strong>即产出首个全达标方案（冷启动需第 <strong>${curRow.cold_first} 轮</strong>），16 次预算内共通过 <strong>${curRow.transfer_pass}/16</strong>（冷启动 ${curRow.cold_pass}/16）。
-          最终滚阻 <strong>${curRow.transfer_rrc} kg/t</strong>（门限 ≤${lim.rrc}）、胎肩温 <strong>${curRow.transfer_tsh}°C</strong>（门限 ≤${lim.t_sh}°C）。${esc(curRow.note)}。
+          <strong>${esc(curRow.spec)}（只调配方和密炼工艺）：</strong>
+          带着老轿车胎经验去调，第 <strong>${curRow.transfer_first} 轮</strong>就拿出第一套全部达标的配方（从零摸索要等到第 <strong>${curRow.cold_first} 轮</strong>），16 次试验里一共跑出 <strong>${curRow.transfer_pass} 套可用配方</strong>（从零摸索 ${curRow.cold_pass} 套）。
+          滚阻压到 <strong>${curRow.transfer_rrc} kg/t</strong>（红线 ≤${lim.rrc}）、胎肩最高温 <strong>${curRow.transfer_tsh}°C</strong>（红线 ≤${lim.t_sh}°C）。${esc(curRow.note)}。
         `;
       } else {
         const sel = c1.selected_19d[sp];
         insEl.innerHTML = `
-          <strong>${esc(curRow.spec)}（19 维配方+断面联算结论）：</strong>
-          迁移第 <strong>${curRow.transfer_first} 轮</strong>即达标（冷启动第 <strong>${curRow.cold_first} 轮</strong>），14 次预算内通过 <strong>${curRow.transfer_pass}/14</strong>（冷启动 ${curRow.cold_pass}/14）。
-          最优入选方案（第 ${curRow.selected_round} 轮）：胎冠厚 <strong>${curRow.crown_mm} mm</strong>、胎肩厚 <strong>${curRow.shoulder_mm} mm</strong>、胎肩温 <strong>${curRow.tsh}°C</strong>、带束层剪切 <strong>${curRow.shear}%</strong>（门限 ≤${curRow.shear_lim}%）${sel ? `，综合目标 <strong>${sel.best_feasible_objective.toFixed(4)}</strong>` : ""}。
+          <strong>${esc(curRow.spec)}（配方 + 密炼 + 胎冠胎肩厚度一起调）：</strong>
+          带着老经验去调，第 <strong>${curRow.transfer_first} 轮</strong>就全部过线（从零摸索第 <strong>${curRow.cold_first} 轮</strong>），14 次试验里跑出 <strong>${curRow.transfer_pass} 套可用方案</strong>（从零摸索 ${curRow.cold_pass} 套）。
+          入选方案（第 ${curRow.selected_round} 轮）：胎冠厚 <strong>${curRow.crown_mm} mm</strong>、胎肩厚 <strong>${curRow.shoulder_mm} mm</strong>、胎肩温 <strong>${curRow.tsh}°C</strong>、带束层剪切变形 <strong>${curRow.shear}%</strong>（红线 ≤${curRow.shear_lim}%）。
         `;
       }
     }
@@ -424,7 +424,7 @@
         tblEl.innerHTML = `
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>目标规格</th><th>迁移通过</th><th>冷启动通过</th><th>首次通过轮次 (迁/冷)</th><th>滚阻 kg/t (迁/冷)</th></tr>
+              <tr><th>目标规格</th><th>带经验通过</th><th>从零摸索通过</th><th>第几轮首次过线 (带经验/从零)</th><th>滚阻 kg/t (带经验/从零)</th></tr>
             </thead>
             <tbody>
               ${sumList.map((r) => `
@@ -443,7 +443,7 @@
         tblEl.innerHTML = `
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>目标规格</th><th>迁移通过</th><th>冷启动通过</th><th>首次通过 (迁/冷)</th><th>胎冠/胎肩 mm</th><th>带束层剪切</th></tr>
+              <tr><th>目标规格</th><th>带经验通过</th><th>从零摸索通过</th><th>首次过线 (带经验/从零)</th><th>胎冠/胎肩厚 mm</th><th>带束层剪切</th></tr>
             </thead>
             <tbody>
               ${sumList.map((r) => `
@@ -466,13 +466,13 @@
     const ckEl = $("#c1CheckpointStrip");
     if (ckEl) {
       ckEl.innerHTML = `
-        <div class="ef-ck-title">三款合并检查点累计通过数（迁移 vs 冷启动）</div>
+        <div class="ef-ck-title">三款新胎合起来看：算到第几轮时，一共拿到多少套达标方案？（带老经验 vs 从零摸索）</div>
         <div class="ef-ck-row">
           ${ck.map((p) => `
             <div class="ef-ck-cell">
-              <div class="ef-ck-r mono">第 ${p.round} 轮（${p.evals} 次）</div>
+              <div class="ef-ck-r mono">第 ${p.round} 轮（共 ${p.evals} 次）</div>
               <div class="ef-ck-v mono"><strong>${p.transfer}</strong> vs ${p.cold}</div>
-              <div class="ef-ck-d mono">+${p.pp.toFixed(1)} pp</div>
+              <div class="ef-ck-d mono">多出 +${p.pp.toFixed(1)}%</div>
             </div>
           `).join("")}
         </div>
@@ -870,26 +870,26 @@
     const ev = REPORT.evorl_benchmarks;
 
     root.innerHTML = `
-      <!-- 3.1 Stage 0 -> Stage 3 自进化演进主线 -->
+      <!-- 3.1 第 0 版 -> 第 3 版 自进化演进主线 -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">3.1 EvoRL / EvoForge 自进化算法演进路径（Stage 0 → Stage 3）</span>
-            <h3 class="ef-h3">算法如何从「固定规则」一步步自进化到「研发首轮 100% + 产线 100% 稳态认证」？</h3>
-            <p class="ef-lead-sm">不靠黑盒碰运气，每一步升级都有可独立复现的消融增益与数学稳定性保证：</p>
+            <span class="ef-step-tag mono">3.1 核心算法怎么一步步升级（第 0 版 → 第 3 版）</span>
+            <h3 class="ef-h3">为什么不是黑盒碰运气？看看系统是怎么从“死套公式”升级到“一次过线 + 产线稳态”的</h3>
+            <p class="ef-lead-sm">每一版只加一个明确解决实际痛点的能力，加完立刻对比研发过线率和产线合格率，绝不堆虚概念：</p>
           </div>
         </div>
 
         <div class="ef-stage-grid">
           ${ev.stage_evolution.map((s, i) => `
             <div class="ef-stage-col ${s.highlight ? "ef-stage-active" : ""}">
-              <div class="ef-kicker mono">STAGE ${i}</div>
+              <div class="ef-kicker mono">第 ${i} 版</div>
               <h4 class="ef-h4">${esc(s.stage)}</h4>
               <div class="ef-stage-nums mono">
-                <div><span>研发首轮 FA@1</span><strong>${s.rd_fa1.toFixed(2)}%</strong></div>
-                <div><span>未见 SUV19</span><strong>${s.suv19_fa1.toFixed(1)}%</strong></div>
-                <div><span>产线首通 FPY</span><strong>${s.plant_fpy.toFixed(2)}%</strong></div>
-                <div><span>稳定性证书</span><strong>${esc(s.iss_cert)}</strong></div>
+                <div><span>首套即过线</span><strong>${s.rd_fa1.toFixed(2)}%</strong></div>
+                <div><span>没见过的 SUV19</span><strong>${s.suv19_fa1.toFixed(1)}%</strong></div>
+                <div><span>产线一次合格率</span><strong>${s.plant_fpy.toFixed(2)}%</strong></div>
+                <div><span>返炼环稳态</span><strong>${esc(s.iss_cert)}</strong></div>
               </div>
               <p class="ef-stage-desc">${esc(s.desc)}</p>
             </div>
@@ -901,18 +901,18 @@
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">3.2 外部 SOTA 与商业工业软件全维度实测对标</span>
-            <h3 class="ef-h3">按需切换 6 组核心基准：研发 32 任务、LLM 物理进化、960 轮双头消融、产线闭环与状态观测</h3>
+            <span class="ef-step-tag mono">3.2 和常见商业仿真软件、AI 寻优算法、产线控制器的硬碰硬对比</span>
+            <h3 class="ef-h3">点下面 6 个标签，直接看研发找配方、老规格防退化、产线防返炼波动的实测成绩</h3>
           </div>
         </div>
 
-        <div id="c3BenchTabs" class="ef-pill-bar" role="tablist" aria-label="EvoRL 基准维度切换">
-          <button class="ef-pill ${st.evorlTab === "rd32" ? "active" : ""}" data-etab="rd32" type="button">① 研发 32 任务 · 12 法对标 (FA@1)</button>
-          <button class="ef-pill ${st.evorlTab === "llm" ? "active" : ""}" data-etab="llm" type="button">② LLM 物理自进化 vs Eureka/FunSearch/LLM-SR</button>
-          <button class="ef-pill ${st.evorlTab === "dual960" ? "active" : ""}" data-etab="dual960" type="button">③ 960 轮双头架构多种子消融</button>
-          <button class="ef-pill ${st.evorlTab === "plant120" ? "active" : ""}" data-etab="plant120" type="button">④ 产线 120 场闭环 vs Honeywell/Aspen/PCS7</button>
-          <button class="ef-pill ${st.evorlTab === "cap720" ? "active" : ""}" data-etab="cap720" type="button">⑤ 720 场全厂产能与夏季高温压力测试</button>
-          <button class="ef-pill ${st.evorlTab === "filter36" ? "active" : ""}" data-etab="filter36" type="button">⑥ 36 维 EnKF + Student-t BOCPD 观测器</button>
+        <div id="c3BenchTabs" class="ef-pill-bar" role="tablist" aria-label="自进化算法实测对比维度">
+          <button class="ef-pill ${st.evorlTab === "rd32" ? "active" : ""}" data-etab="rd32" type="button">① 新规格首套过线率（对比西门子/默克/达索等 12 法）</button>
+          <button class="ef-pill ${st.evorlTab === "llm" ? "active" : ""}" data-etab="llm" type="button">② 物理公式自进化（学新规格时老胎有没有变差）</button>
+          <button class="ef-pill ${st.evorlTab === "dual960" ? "active" : ""}" data-etab="dual960" type="button">③ 加新材料（生物基白炭黑等）960 轮寻优对比</button>
+          <button class="ef-pill ${st.evorlTab === "plant120" ? "active" : ""}" data-etab="plant120" type="button">④ 产线全线控温（对比霍尼韦尔/艾斯本/西门子）</button>
+          <button class="ef-pill ${st.evorlTab === "cap720" ? "active" : ""}" data-etab="cap720" type="button">⑤ 全厂 24 机台日产与夏季高温冷却水抗冲击</button>
+          <button class="ef-pill ${st.evorlTab === "filter36" ? "active" : ""}" data-etab="filter36" type="button">⑥ 来料门尼突变与传感器毛刺实时监测精度</button>
         </div>
 
         <div id="c3BenchStage"></div>
@@ -941,8 +941,8 @@
         <div class="ef-two-col">
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <h4 class="ef-h4">32 项跨规格研发任务 · 第 1 次推荐即通过率 FA@1 (%)</h4>
-              <span class="mono ef-badge-subtle">8 规格 × 4 种子</span>
+              <h4 class="ef-h4">32 次新规格测试：第 1 套推荐方案直接全达标的比例 (%)</h4>
+              <span class="mono ef-badge-subtle">8 类胎 × 每类重跑 4 遍</span>
             </div>
             <div id="c3Rd32Chart" class="svg-chart-wrap">
               ${buildHorizBarSvg(rows.map((r) => ({
@@ -956,12 +956,12 @@
 
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <h4 class="ef-h4">完整 12 法实测明细（含重卡、未见 SUV 与旧规格回访防遗忘）</h4>
+              <h4 class="ef-h4">12 种方法详细成绩（重点看重卡胎、没见过的 SUV 和老规格有没有变差）</h4>
             </div>
             <div class="data-table-wrap">
               <table class="audit-table ef-table-lg">
                 <thead>
-                  <tr><th>算法 / 软件</th><th>类别</th><th>FA@1</th><th>Top-3</th><th>重卡</th><th>未见 SUV</th><th>旧规格回访</th><th>6-KPI 误差</th></tr>
+                  <tr><th>算法 / 软件</th><th>类型</th><th>第 1 套过线</th><th>前 3 套过线</th><th>重卡过线</th><th>没见过的 SUV</th><th>老规格复考</th><th>综合预测偏差</th></tr>
                 </thead>
                 <tbody>
                   ${rows.map((r) => `
@@ -989,12 +989,12 @@
       const rows = ev.llm_physics_evolution;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>核心看点：</strong>无门控的大模型代码进化（Eureka、FunSearch、LLM-SR）虽然能拟合当前任务，但在已见老规格上最大退化率高达 <strong>2.56%–11.04%</strong>（学新忘旧）。EvoForge UnifiedEvoBrain 引入无量纲 Π 域物理约束与留一零回退证伪门控，把老规格最大退化压到 <strong>0.01%</strong>，同时保持 <strong>100% 首轮过线</strong>。
+          <strong>说人话看这张表：</strong>让 AI 自己总结新的物理修正公式时，最怕“为了迁就新规格，把原本准的老轿车胎算歪了”。对比里的几种主流大模型进化方法，老规格最大倒退高达 <strong>2.56%–11.04%</strong>；本系统每改一条公式都必须先在老规格上复考通过才准生效，所以老规格最大倒退只有 <strong>0.01%</strong>，新胎首套过线率保持 <strong>100%</strong>。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>物理进化方法</th><th>来源 / 机制</th><th>留出 OOD 均方根误差</th><th>重卡 OOD 误差</th><th>已见规格最大退化 MaxReg</th><th>首轮 FA@1</th><th>旧规格回访</th><th>模型疲劳 (km)</th></tr>
+              <tr><th>公式自进化方法</th><th>把关机制</th><th>新规格预测误差</th><th>重卡预测误差</th><th>老规格最大倒退（越低越好）</th><th>第 1 套过线率</th><th>老规格复考通过</th><th>模型折算疲劳 (km)</th></tr>
             </thead>
             <tbody>
               ${rows.map((r) => `
@@ -1020,12 +1020,12 @@
       const rows = ev.dual_head_960;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>核心看点（960 条逐轮记录）：</strong>跨 4 项常规材料与开放新材料任务、每项 3 个随机种子，单头 DKL 合计通过 <strong>25</strong> 个，单头 MLP <strong>30</strong> 个，退火机制 <strong>32</strong> 个，升级「指标与可行性分离双头架构」后合计升至 <strong>36 个（较单头 DKL +44%）</strong>，其中开放新材料新能源胎 3 个种子全部 4/4 通过。
+          <strong>说人话看这张表（960 次逐轮实测）：</strong>研发平时引入生物基白炭黑、新型低 VOC 偶联剂等新原材料时，既要看“滚阻和湿抓好不好”，更要看“会不会超红线”。把「性能预测」和「能不能过红线」拆成两个独立判断模块后，同样算力下找到的可行配方从 <strong>25 套涨到 36 套（多出 44%）</strong>，新能源新材料 3 遍测试全部拿满 4/4。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>验证任务</th><th>单法总评估数</th><th>湿制动门限 (m)</th><th>单头 DKL</th><th>单头 MLP</th><th>单头 + 退火</th><th>双头架构 (本系统)</th><th>各种子明细 (DKL → 双头)</th></tr>
+              <tr><th>研发试验任务</th><th>单法计算次数</th><th>湿制动红线 (m)</th><th>常规代理模型</th><th>普通神经网络</th><th>加温度退火</th><th>性能/红线双模块（本系统）</th><th>3 次重复明细（常规 → 本系统）</th></tr>
             </thead>
             <tbody>
               ${rows.map((r) => `
@@ -1051,12 +1051,12 @@
       const rows = ev.plant_control_120;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>核心看点（120 场有环产线控制实测）：</strong>胶厂存在返炼胶与硫化热回流正反馈环（开环谱半径 ρ = 1.267 &gt; 1）。外部 5 种商业 MPC（Honeywell QMPC、AspenTech DMC3、Siemens PCS 7）与顶会多智能体安全 RL（MAPPO-Lag、MACPO）在该有环网络下谱半径全部 &gt; 1（无法通过 ISS 稳态认证）；<strong>仅 EvoForge Stage 3 将闭环谱半径压至 0.5110，实现 100% ISS 认证与 99.79% 首通率</strong>。
+          <strong>说人话看这张表（120 场产线联动控制实测）：</strong>轮胎厂有返炼胶回掺和硫化热积累，如果前一道门尼偏高、后面不联动降速控温，偏差会一车传一车越滚越大（开环放大系数 1.267 &gt; 1）。测试里的 5 种商业控制器和通用多智能体控制，在返炼闭环下放大系数全都大于 1；<strong>只有本系统把波动放大系数压到 0.511（小于 1 才会自己平息），连续 30 批后偏差归零，首通合格率 99.79%</strong>。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>控制器 / 工业软件</th><th>首通合格率 FPY</th><th>安全红线遵守</th><th>吨胶能耗 (kWh/t)</th><th>24 机台日产 (条)</th><th>闭环谱半径 ρ</th><th>小增益 γ</th><th>ISS 认证</th><th>30 步偏差 x30</th></tr>
+              <tr><th>产线控制方案</th><th>一次合格率</th><th>安全红线遵守</th><th>吨胶电耗 (kWh/t)</th><th>24 机台日产 (条)</th><th>波动放大系数（&lt;1 才稳）</th><th>返炼环判定</th><th>30 批后残留偏差</th></tr>
             </thead>
             <tbody>
               ${rows.map((r) => `
@@ -1067,7 +1067,6 @@
                   <td class="num-col">${r.kwh_t.toFixed(2)}</td>
                   <td class="num-col">${r.tires_24.toFixed(1)}</td>
                   <td class="num-col"><strong style="color:${r.rho < 1 ? "var(--status-pass)" : "var(--status-fail)"}">${r.rho.toFixed(4)}</strong></td>
-                  <td class="num-col">${r.gamma.toFixed(4)}</td>
                   <td>${r.rho < 1 ? `<span class="badge-pass">${esc(r.iss)}</span>` : `<span class="badge-fail">${esc(r.iss)}</span>`}</td>
                   <td class="num-col">${r.x30.toFixed(3)}</td>
                 </tr>
@@ -1083,12 +1082,12 @@
       const rows = ev.capacity_720;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>核心看点（720 场全厂标定与夏季高温压力测试）：</strong>相比传统开环标称运行（44.38% 首通、每日返工废胶 10,485 kg），EvoForge 在线自适应联控在 24 台机台规模下实现 <strong>99.97% 首通率</strong>、<strong>100% 安全边界遵守</strong>、<strong>日均净产 2,782.8 条（+28.56%）</strong>，日均返工废胶压降至 <strong>14.6 kg</strong>；即使在夏季冷却水暴涨工况下仍维持 <strong>95.42%</strong> 首通率。
+          <strong>说人话看这张表（720 场全厂产线压力测试）：</strong>对比工厂常见的固定工艺参数运行（面对来料门尼波动和夏季冷却水升温时，合格率掉到 44.38%、每天返工胶超过 10 吨），本系统在线自适应联动控制在 24 台机台规模下把一次合格率稳在 <strong>99.97%</strong>、<strong>零超温焦烧违约</strong>、<strong>日产合格胎 2,782.8 条（+28.56%）</strong>，日均返工废胶压到 <strong>14.6 kg</strong>；夏季冷却水暴涨时依然保持 <strong>95.42%</strong> 合格率。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>运行模式</th><th>全厂首通率 FPY</th><th>安全边界遵守</th><th>日均合格胎 (条)</th><th>净产能增幅</th><th>日均返工废胶 (kg)</th><th>夏季高温压力 FPY</th></tr>
+              <tr><th>车间运行方式</th><th>全厂一次合格率</th><th>安全红线遵守</th><th>日产合格胎 (条)</th><th>相对标称增产</th><th>日均返工废胶 (kg)</th><th>夏季高温压力合格率</th></tr>
             </thead>
             <tbody>
               ${rows.map((r) => `
@@ -1113,12 +1112,12 @@
       const rows = ev.filter_36d;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>核心看点（36 维产线状态观测与换胶/温漂变点检测）：</strong>EvoForge 采用 36 维集合卡尔曼滤波 + 重尾 Student-t 贝叶斯在线变点检测（BOCPD），在原料门尼突变与传感器野值冲击下，1 步预测 MAE 仅 <strong>0.0143</strong>，协方差校准比 <strong>1.0472</strong>（接近理想值 1.0），远优于传统 EKF/UKF（协方差过度自信 2.85×）与 Aspen 增广 KF（MAE 0.4835）。
+          <strong>说人话看这张表（换批天然胶门尼突变 + 传感器毛刺监测）：</strong>车间里经常遇到换了一批天然胶门尼突然跳变、或者热电偶偶尔闪一下坏数。本系统能实时分清“真换料突变”和“传感器毛刺”，下一车预测误差只有 <strong>0.0143</strong>，风险估计校准度 <strong>1.0472</strong>（越接近 1.0 越靠谱）；普通卡尔曼滤波误差更大且容易盲目自信（2.85 倍低估风险）。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>状态观测与变点检测器</th><th>1 步预测 MAE（越低越好）</th><th>2 步预测 MAE</th><th>不确定度校准比（近 1.0 最佳）</th><th>状态跟踪 RMSE</th></tr>
+              <tr><th>状态监测与换料识别方案</th><th>下一车预测误差（越低越好）</th><th>下两车预测误差</th><th>风险估计校准度（近 1.0 最佳）</th><th>全段跟踪均方根误差</th></tr>
             </thead>
             <tbody>
               ${rows.map((r) => `

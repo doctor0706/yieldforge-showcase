@@ -238,14 +238,14 @@
   function renderHero() {
     const pack = DATA.domain_packs[state.domain];
     if (state.domain === "tire") {
-      $("#heroTitle").textContent = "把成熟配方安全扩到新规格，把首件排队从产线瓶颈里解出来";
-      $("#heroSubtitle").textContent = "围绕森麒麟研发「跨规格配方扩展」与车间「首件放行约束」两大真实难题，结合 EvoRL 物理自进化算法与三维有限元联算，所有指标附带白话解读、对照基线与诚实边界。";
+      $("#heroTitle").textContent = "成熟胎配方怎么快速扩到新规格？换型首检排队怎么不卡死硫化机？";
+      $("#heroSubtitle").textContent = "面向森麒麟橡胶研发与生产工艺工程师，用大白话和实测数据把“跨规格调配方+断面”和“首件放行排产控温”两件事讲透，每一项都给对照基线和诚实边界。";
     } else {
       $("#heroTitle").textContent = pack.hero_title;
       $("#heroSubtitle").textContent = pack.hero_subtitle;
     }
     const prov = $("#heroProvenance");
-    prov.textContent = state.domain === "tire" ? "2026-11-30 实测核对版 · 配方扩展 × 首件放行 × EvoRL" : pack.provenance_label;
+    prov.textContent = state.domain === "tire" ? "2026-11-30 研发实测版 · 配方扩规格 × 首件放行 × 自进化算法" : pack.provenance_label;
     prov.className = "provenance-chip " + (pack.provenance === "audited_real_cae" ? "real" : "demo");
 
     // Domain headline telemetry (rendered as a borderless horizontal editorial strip in Section 05)

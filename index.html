@@ -25,12 +25,12 @@
       </a>
 
       <nav class="topnav" role="tablist" aria-label="主频道切换">
-        <button class="channel-tab active" role="tab" aria-selected="true" data-channel="overview" type="button">总览与 3D 实算</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="col1" type="button">专栏一 · 配方规格扩展</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="col2" type="button">专栏二 · 首件放行约束</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="evorl" type="button">EvoRL 自进化与基准</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="workbench" type="button">在线求解与 3D 视口</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="collab" type="button">企微协同与安全分库</button>
+        <button class="channel-tab active" role="tab" aria-selected="true" data-channel="overview" type="button">总览与 3D 剖面</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="col1" type="button">专栏一 · 配方扩规格</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="col2" type="button">专栏二 · 首件放行排队</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="evorl" type="button">自进化算法实测对比</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="workbench" type="button">在线试配与 3D 有限元</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="collab" type="button">企微协同与配方保密</button>
       </nav>
 
       <div class="top-actions">
@@ -137,12 +137,12 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">01</span>
-              <h2 class="band-title">2026-11-30 最新实验核心指标总览（白话解读 + 诚实边界）</h2>
+              <h2 class="band-title">2026-11-30 四个最关键的实测数字（全用大白话讲清楚）</h2>
               <p class="band-lead">
-                四个关键数字覆盖跨规格迁移、配方断面联算、EvoRL 自进化与 900 次首件放行回放，全部附带对比基线与适用前提，不夸大、不含糊。
+                不堆论文黑话，每一项都直接告诉你“拿什么和什么比、实际省了多少试配轮次或机台等待时间、以及哪些地方还必须靠样胎台架复核”。
               </p>
             </div>
-            <span class="provenance-chip real">全部核对自 Word 报告与复核数据包</span>
+            <span class="provenance-chip real">全部核对自 2026-11-30 实验报告与复核包</span>
           </div>
           <div id="ovMetricsMount"></div>
         </div>
@@ -154,12 +154,12 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">02</span>
-              <h2 class="band-title">围绕两大核心工程问题展开的独立专栏</h2>
+              <h2 class="band-title">围绕橡胶研发与车间两大核心难题展开的专栏</h2>
               <p class="band-lead">
-                不再从头滚到尾堆砌长页面——通过顶栏即可在「两大核心专栏」「EvoRL 自进化基准」「在线求解与 3D 视口」「企微协同与安全分库」六个项目间即时切换。
+                点顶栏或下方按钮即可直接切换各个专题页面，不用在一个超长网页里翻来翻去。
               </p>
             </div>
-            <span class="provenance-chip real">6 频道独立项目视图</span>
+            <span class="provenance-chip real">顶栏 6 频道按需切换</span>
           </div>
           <div id="ovPortalMount"></div>
         </div>
@@ -171,9 +171,9 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">03</span>
-              <h2 class="band-title">关键专业指标大白话词典（确保业务、研发、生产都能看懂）</h2>
+              <h2 class="band-title">橡胶研发与工艺工程师一看就懂的指标口径表</h2>
               <p class="band-lead">
-                把 FA@1、同预算通过数、原订单按期率、MaxReg、闭环谱半径与模型疲劳寿命等术语讲明白，同时写清每一项的边界。
+                报告里出现的所有核心指标，这里逐条翻译成大白话，并把每项数字的适用前提和边界写透明。
               </p>
             </div>
           </div>
@@ -183,7 +183,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- CHANNEL 2/6: col1 — 专栏一 · 配方规格扩展                            -->
+    <!-- CHANNEL 2/6: col1 — 专栏一 · 配方扩规格                              -->
     <!-- =================================================================== -->
     <div id="channel-col1" class="channel-view" data-channel-panel="col1" role="tabpanel" hidden>
       <section class="band">
@@ -191,12 +191,12 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">专栏一</span>
-              <h2 class="band-title">配方与断面跨规格扩展（15D / 19D + 7,168 单元终检）</h2>
+              <h2 class="band-title">成熟配方怎么安全扩到新规格？（配方 + 密炼 + 断面一起调）</h2>
               <p class="band-lead">
-                用一套成熟 205/55 R16 轿车胎经验，跨载荷与断面迁移到新能源 20 寸、高载 21 寸、长途重卡 22.5 寸与未见 SUV19。包含 228 轮逐轮实测轨迹、7,168 单元精细接触重卡纠偏案例，以及 7 款基础方案完整配方单（支持 phr 与 200 kg 车间称量单切换）。
+                拿一套成熟的 205/55 R16 轿车胎经验，往新能源 20 寸、高载 21 寸、长途重卡 22.5 寸和没见过的 SUV19 上扩。这里放了 228 轮寻优对比、精细有限元把重卡胎肩超温揪出来并自动调回来的案例，以及 7 款胎可直接核对的 phr / 200 kg 密炼称量单。
               </p>
             </div>
-            <span class="provenance-chip real">15D 42/48 · 19D 36/42 · 全第 1 轮即过线</span>
+            <span class="provenance-chip real">15 参 42/48 · 19 参 36/42 · 全部第 1 轮过线</span>
           </div>
           <div id="col1Root"></div>
         </div>
@@ -204,7 +204,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- CHANNEL 3/6: col2 — 专栏二 · 首件放行约束                            -->
+    <!-- CHANNEL 3/6: col2 — 专栏二 · 首件放行排队                            -->
     <!-- =================================================================== -->
     <div id="channel-col2" class="channel-view" data-channel-panel="col2" role="tabpanel" hidden>
       <section class="band">
@@ -212,12 +212,12 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">专栏二</span>
-              <h2 class="band-title">首件放行约束与产线转产联控（900 次配对回放实测）</h2>
+              <h2 class="band-title">换型首件检验排队与转产控温（900 次同订单簿实测）</h2>
               <p class="band-lead">
-                车间换型后必须首件质检签字才能批量硫化，一旦首检排队或复检，整台硫化机与模具全部锁死。本专栏还原批次 6 被拖慢 38.4 h 的完整事件链，提供 30 份订单簿 × 30 组合共 900 次配对回放的交互筛选，以及研发传参 30 批转产联控与三部门签核标准。
+                车间换完模必须先做首件、等质检签字放行才能批量硫化，一排队或复检就把整台硫化机和模具锁死。下面还原“批次 6 两次首检不过拖慢 38.4 小时”的真实案例，并提供 900 次订单对比模拟、转产 30 批控温成绩和三部门签核单。
               </p>
             </div>
-            <span class="provenance-chip real">2→4 工位 30/30 全胜 · 排队直降 63.7%</span>
+            <span class="provenance-chip real">2→4 工位 30 份订单全赢 · 硫化机少等 63.7%</span>
           </div>
           <div id="col2Root"></div>
         </div>
@@ -225,7 +225,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- CHANNEL 4/6: evorl — EvoRL 自进化核心算法与基准                      -->
+    <!-- CHANNEL 4/6: evorl — 自进化算法实测对比                              -->
     <!-- =================================================================== -->
     <div id="channel-evorl" class="channel-view" data-channel-panel="evorl" role="tabpanel" hidden>
       <section class="band">
@@ -233,12 +233,12 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">自进化</span>
-              <h2 class="band-title">EvoRL 自进化核心算法与外部 SOTA / 商业软件全景对标</h2>
+              <h2 class="band-title">自进化核心算法（EvoRL）怎么工作、比商业软件强在哪？</h2>
               <p class="band-lead">
-                覆盖 Stage 0→Stage 3 消融演进、32 项跨规格任务 12 种方法对比、Popperian LLM 物理自进化（对比 Eureka / FunSearch / LLM-SR）、960 轮双头架构消融、120 场产线闭环控制（ISS 稳态认证）、720 场全厂产能压力测试与 36 维 EnKF-BOCPD 状态观测。
+                用橡胶研发和车间工程师听得懂的语言，拆解系统怎么一步步从固定经验规则进化到“新胎第 1 套方案就过线、老胎不退化、产线返炼环不发散”，并直接和西门子、默克、达索、霍尼韦尔、艾斯本等主流工业软件摆数据对比。
               </p>
             </div>
-            <span class="provenance-chip real">FA@1 32/32 (100%) · MaxReg 0.01% · 100% ISS</span>
+            <span class="provenance-chip real">首套过线 32/32 (100%) · 老胎退化仅 0.01%</span>
           </div>
           <div id="col3Root"></div>
         </div>
@@ -250,12 +250,12 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">稳态</span>
-              <h2 class="band-title">上线零有害放行（CHE）与换型防遗忘（V-CAL）实测</h2>
+              <h2 class="band-title">新策略上线前怎么把关（零误放行）& 换型怎么不遗忘老规格</h2>
               <p class="band-lead">
-                新策略上线前先经统计检验再放行，不靠经验盲调，跨厂换线快且老规格不退化。
+                新控温策略上线前必须先过统计检验，绝不让越调越差的策略放行到产线；跨厂换线快，且老规格预测精度不倒退。
               </p>
             </div>
-            <span class="provenance-chip real">在线零有害放行 · 跨厂热启动 +21.7 pp</span>
+            <span class="provenance-chip real">在线零误放行 · 跨厂热启动 +21.7%</span>
           </div>
 
           <div id="domainTelemetryStrip" class="telemetry-strip" aria-live="polite"></div>
@@ -627,9 +627,9 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">02</span>
-              <h2 class="band-title">四级物理分库与厂家零外泄实测台账</h2>
+              <h2 class="band-title">机密配方不出厂：四级物理分库与防外泄实测台账</h2>
               <p class="band-lead">
-                基于 <span class="mono">material_kb</span>（15 种橡胶牌号 / 7 类规格）、<span class="mono">vcs_synth</span> 三轨 4,553 条合成语料与 CalculiX 7 阶段实测配方驱动。厂家机密配方不出厂、不进入跨租户共享索引、不经大模型与 Agent 外泄。
+                很多胶料总工最担心“用 AI 会不会把配方泄给竞争对手”。系统把公开橡胶教材、行业脱敏经验、森麒麟厂内机密配方、航空胎受限配方从磁盘到检索彻底物理隔开——厂内机密配方不进共享库、不经过外网大模型，问完即擦除。
               </p>
             </div>
             <span id="secZeroLeakBadge" class="provenance-chip real">正在读取实时安全审计…</span>
