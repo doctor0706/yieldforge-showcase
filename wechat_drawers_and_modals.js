@@ -18,13 +18,13 @@ function wxRenderSimDrawerBody(m, sim) {
   return `
     <div style="font-size:12px;color:#555;margin-bottom:8px;">当前工位：<strong>${m.name}</strong> (${m.dept_name}) · <code>${sim.server_node}</code></div>
     <div style="display:flex;gap:6px;margin-bottom:8px;">
-      <button class="wx-tool-btn" style="${WX_SHOT_SLOT === "primary" ? "border-color:#07c160;background:#e8f8ee;font-weight:700;" : ""}" onclick="WX_SHOT_SLOT='primary';renderEnterpriseOsTab();">主仿真窗口</button>
-      <button class="wx-tool-btn" style="${WX_SHOT_SLOT === "secondary" ? "border-color:#07c160;background:#e8f8ee;font-weight:700;" : ""}" onclick="WX_SHOT_SLOT='secondary';renderEnterpriseOsTab();">副验证窗口</button>
+      <button class="wx-tool-btn" style="${WX_SHOT_SLOT === "primary" ? "border-color:#0f4c81;background:#e6f0fb;color:#0f4c81;font-weight:700;" : ""}" onclick="WX_SHOT_SLOT='primary';renderEnterpriseOsTab();">主仿真窗口</button>
+      <button class="wx-tool-btn" style="${WX_SHOT_SLOT === "secondary" ? "border-color:#0f4c81;background:#e6f0fb;color:#0f4c81;font-weight:700;" : ""}" onclick="WX_SHOT_SLOT='secondary';renderEnterpriseOsTab();">副验证窗口</button>
       <a class="wx-tool-btn" href="/catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/sentury_3d_cae_interactive_viewer.html" target="_blank" style="text-decoration:none;margin-left:auto;">🌐 3D检视器</a>
     </div>
-    <div style="background:#0d1117;border-radius:8px;padding:8px;cursor:zoom-in;" onclick="wxOpenImageViewer('${sim.primary_shot}','${sim.secondary_shot}','${cap}','${sim.software_name.replace(/'/g, "")}')">
-      <img src="${shotUrl}" style="width:100%;max-height:275px;object-fit:contain;display:block;border-radius:4px;" />
-      <div style="color:#9ca3af;font-size:11px;margin-top:6px;">🔍 ${cap}（点击打开微信看图器滚轮缩放）</div>
+    <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;padding:8px;cursor:zoom-in;" onclick="wxOpenImageViewer('${sim.primary_shot}','${sim.secondary_shot}','${cap}','${sim.software_name.replace(/'/g, "")}')">
+      <img src="${shotUrl}" style="width:100%;max-height:275px;object-fit:contain;display:block;border-radius:3px;" />
+      <div style="color:#475569;font-size:11px;margin-top:6px;">🔍 ${cap}（点击打开工业看图器滚轮缩放）</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">${(sim.key_readouts || []).map((k) => `<span class="tag-good">${k}</span>`).join("")}</div>
     <div style="background:#f3f4f6;padding:7px 10px;border-radius:6px;font-family:monospace;font-size:11px;color:#1f2937;margin-bottom:10px;">$ ${sim.exec_cmd}</div>
@@ -52,7 +52,7 @@ function wxRenderEngineeringDrawer() {
     <aside class="wx-eng-drawer">
       <div style="padding:10px 12px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;background:#fafafa;gap:6px;">
         <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          ${tabs.map((t) => `<button class="wx-tool-btn" style="${WX_DRAWER_MODE === t.key ? "background:#07c160;color:#fff;border-color:#07c160;font-weight:600;" : ""}" onclick="WX_DRAWER_MODE='${t.key}';renderEnterpriseOsTab();">${t.label}</button>`).join("")}
+          ${tabs.map((t) => `<button class="wx-tool-btn" style="${WX_DRAWER_MODE === t.key ? "background:#0f4c81;color:#fff;border-color:#0f4c81;font-weight:600;" : ""}" onclick="WX_DRAWER_MODE='${t.key}';renderEnterpriseOsTab();">${t.label}</button>`).join("")}
         </div>
         <button class="wx-tool-btn" onclick="WX_DRAWER_MODE=null;renderEnterpriseOsTab();">✕</button>
       </div>
@@ -87,8 +87,8 @@ function wxRenderPlcDrawerBody() {
       </label>
     </div>
     <div id="drw-plc-meta" style="margin-bottom:8px;"></div>
-    <pre id="drw-plc-code" style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;font-size:11px;max-height:225px;overflow:auto;line-height:1.45;margin-bottom:10px;">正在编译 IEC 61131-3 安全控制代码...</pre>
-    <button class="wx-send-btn" style="width:100%;" onclick="wxPushCardToCurrentChat('plc')">📤 将此 PLC 自动编程卡推送至当前会话</button>
+    <pre id="drw-plc-code" style="background:#f4f7fb;color:#0f172a;border:1px solid #cbd5e1;border-left:3px solid #0f4c81;padding:10px;border-radius:4px;font-size:11px;max-height:225px;overflow:auto;line-height:1.45;margin-bottom:10px;">正在编译 IEC 61131-3 安全控制代码...</pre>
+    <button class="wx-send-btn" style="width:100%;" onclick="wxPushCardToCurrentChat('plc')">📤 将此 PLC 安全代码草案卡推送至当前会话</button>
   `;
 }
 
@@ -301,7 +301,7 @@ async function wxPushCardToCurrentChat(kind) {
     }
     const d = WX_LAST_PLC_DATA;
     text = `已生成并通过静态 AST 安全验证的【${d.plc_vendor_label || "IEC 61131-3"}】控制功能块：`;
-    card = { card_type: "plc", title: d.plc_vendor_label || "PLC 自动编程块", signature: d.code_signature, quality: d.efficiency_impact.quality_after, snippet: (d.dialect_code || d.scl_code).split("\n").slice(0, 6).join("\n") };
+    card = { card_type: "plc", title: d.plc_vendor_label || "PLC 安全代码草案块", signature: d.code_signature, quality: d.efficiency_impact.quality_after, snippet: (d.dialect_code || d.scl_code).split("\n").slice(0, 6).join("\n") };
   } else if (kind === "rl") {
     if (!WX_LAST_RL_DATA) {
       const r = await fetch("/api/enterprise/run_rl?task=banbury_mpc_rl&safety_lambda=3.2&iterations=20");
@@ -350,9 +350,9 @@ function wxOpenImageViewer(primaryUrl, secondaryUrl, caption, software) {
     const url = slot === "primary" ? primaryUrl : (secondaryUrl || primaryUrl);
     portal.innerHTML = `
       <div class="wx-modal-mask" onclick="document.getElementById('wx-modal-portal').innerHTML=''">
-        <div onclick="event.stopPropagation()" style="background:#14161a;color:#fff;border-radius:10px;width:min(1080px,94vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #333;">
-          <div style="padding:10px 16px;background:#1f2229;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div style="font-size:13px;font-weight:700;">🖥 微信工业看图器 · ${software || "A6000 原生仿真窗口"}</div>
+        <div onclick="event.stopPropagation()" style="background:#ffffff;color:#0f172a;border-radius:6px;width:min(1080px,94vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #cbd5e1;box-shadow:0 18px 48px rgba(15,23,42,0.18);">
+          <div style="padding:10px 16px;background:#f4f7fb;border-bottom:1px solid #d4dde8;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="font-size:13px;font-weight:700;color:#0f172a;">🖥 工业仿真看图器 · ${software || "A6000 原生仿真窗口"}</div>
             <div style="display:flex;gap:6px;align-items:center;">
               <button class="wx-tool-btn" onclick="window._wxImgSlot('primary')">主仿真图</button>
               ${secondaryUrl ? `<button class="wx-tool-btn" onclick="window._wxImgSlot('secondary')">副对比图</button>` : ""}
@@ -361,13 +361,13 @@ function wxOpenImageViewer(primaryUrl, secondaryUrl, caption, software) {
               <button class="wx-tool-btn" onclick="window._wxImgZoom(0.25)">➕ 放大</button>
               <a class="wx-tool-btn" href="${url}" download style="text-decoration:none;">⬇ 下载原图</a>
               <a class="wx-tool-btn" href="/catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/sentury_3d_cae_interactive_viewer.html" target="_blank" style="text-decoration:none;">🌐 3D检视</a>
-              <button class="wx-tool-btn" style="background:#ef4444;color:#fff;border:none;" onclick="document.getElementById('wx-modal-portal').innerHTML=''">✕</button>
+              <button class="wx-tool-btn" style="background:#c62828;color:#fff;border:none;" onclick="document.getElementById('wx-modal-portal').innerHTML=''">✕</button>
             </div>
           </div>
-          <div onwheel="event.preventDefault();window._wxImgZoom(event.deltaY<0?0.15:-0.15);" style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px;min-height:460px;background:#0b0d10;">
+          <div onwheel="event.preventDefault();window._wxImgZoom(event.deltaY<0?0.15:-0.15);" style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px;min-height:460px;background:#eef2f6;">
             <img src="${url}" style="max-width:100%;max-height:72vh;transform:scale(${zoom});transform-origin:center center;transition:transform 0.1s;" />
           </div>
-          <div style="padding:8px 16px;background:#1f2229;font-size:12px;color:#9ca3af;">${caption || ""}（支持鼠标滚轮无级缩放）</div>
+          <div style="padding:8px 16px;background:#f4f7fb;border-top:1px solid #d4dde8;font-size:12px;color:#475569;">${caption || ""}（支持鼠标滚轮无级缩放）</div>
         </div>
       </div>`;
   };
@@ -393,7 +393,7 @@ function wxShowMemberCardModal(memberId) {
         </div>
         <div style="padding:14px 18px;font-size:12px;color:#444;">
           <div style="margin-bottom:8px;"><strong>当前任务：</strong>${m.current_work}</div>
-          <div style="background:#0d1117;border-radius:6px;padding:6px;margin-bottom:8px;">
+          <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;padding:6px;margin-bottom:8px;">
             <img src="${s.primary_shot}" style="width:100%;max-height:135px;object-fit:contain;display:block;" />
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;">
@@ -419,7 +419,7 @@ function wxOpenCreateGroupModal() {
         <label style="font-size:12px;display:block;margin-bottom:10px;">工作群名称
           <input id="wx-new-grp-name" value="【专项攻坚】跨工序良率提升与PLC自动闭环群" style="width:100%;padding:7px 10px;margin-top:4px;border:1px solid #d1d5db;border-radius:5px;font-size:13px;" />
         </label>
-        <div style="font-size:12px;font-weight:600;margin-bottom:6px;">勾选拉入群聊的真人专家与 AI 数字员工：</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:6px;">勾选拉入群聊的真人专家与工程智能副驾驶：</div>
         <div style="max-height:200px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:6px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
           ${members.map((m, idx) => `
             <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
@@ -471,7 +471,7 @@ function wxOpenNewTenantModal() {
               <option value="轮胎与高性能橡胶智造包 v4.2">橡胶轮胎 · 密炼硅烷化与硫化PINN包</option>
             </select>
           </label>
-          <label>产线底层 PLC 协议与自动编程方言
+          <label>产线底层 PLC 协议与安全代码辅助方言
             <select id="nt-plc" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d1d5db;border-radius:5px;">
               <option value="siemens_s7_1500">西门子 Siemens S7-1500 (SCL + OPC-UA)</option>
               <option value="inovance_am600">汇川 Inovance AM600/AC800 (IEC ST)</option>

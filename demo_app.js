@@ -15,14 +15,10 @@ const SERIES_COLORS = [
 
 function toggleTheme() {
   const root = document.documentElement;
-  const cur = root.getAttribute("data-theme") || "dark";
-  const next = cur === "dark" ? "light" : "dark";
-  root.setAttribute("data-theme", next);
+  root.setAttribute("data-theme", "light");
   document.body.setAttribute(
     "data-palette",
-    next === "dark"
-      ? "#3987e5,#d95926,#199e70,#c98500,#d55181,#008300,#9085e9,#e66767"
-      : "#2a78d6,#eb6834,#1baf7a,#eda100,#e87ba4,#008300,#6250d6,#e34948"
+    "#0f4c81,#c6361c,#13734e,#a66300,#4f46a5,#008300,#6250d6,#c62828"
   );
   renderCurrentTab();
 }

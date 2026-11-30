@@ -8,28 +8,28 @@
   }
 
   function palette() {
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const isDark = false;
     return {
       isDark,
-      s1: cssVar("--series-1", isDark ? "#3e89e6" : "#1a5fb4"),
-      s2: cssVar("--series-2", isDark ? "#dc4e32" : "#d9381e"),
-      s3: cssVar("--series-3", isDark ? "#1f9e70" : "#157a58"),
-      s4: cssVar("--series-4", isDark ? "#c48612" : "#b87500"),
-      s5: cssVar("--series-5", isDark ? "#8b7ce6" : "#6246b8"),
-      accent: cssVar("--accent-primary", isDark ? "#e8452a" : "#d9381e"),
-      pass: cssVar("--status-pass", isDark ? "#23a877" : "#147553"),
-      warn: cssVar("--status-warn", isDark ? "#d4961d" : "#9c6300"),
-      fail: cssVar("--status-fail", isDark ? "#ee5c45" : "#c82b18"),
-      ink: cssVar("--ink-primary", isDark ? "#f2f2ef" : "#111111"),
-      sub: cssVar("--ink-secondary", isDark ? "#a2a29c" : "#4a4a46"),
-      muted: cssVar("--ink-muted", isDark ? "#6f6f69" : "#787872"),
-      voidBg: cssVar("--bg-void", isDark ? "#0d0d0e" : "#eaeae4"),
-      surface: cssVar("--bg-surface", isDark ? "#151517" : "#f7f7f4"),
-      elevated: cssVar("--bg-elevated", isDark ? "#1e1e21" : "#ffffff"),
-      inset: cssVar("--bg-inset", isDark ? "#0a0a0b" : "#e2e2db"),
-      grid: cssVar("--grid-line", isDark ? "rgba(242,242,239,0.065)" : "rgba(17,17,17,0.07)"),
-      border: cssVar("--border-strong", isDark ? "rgba(242,242,239,0.22)" : "rgba(17,17,17,0.24)"),
-      hairline: isDark ? "rgba(242,242,239,0.16)" : "rgba(17,17,17,0.16)"
+      s1: cssVar("--series-1", "#0f4c81"),
+      s2: cssVar("--series-2", "#c6361c"),
+      s3: cssVar("--series-3", "#13734e"),
+      s4: cssVar("--series-4", "#a66300"),
+      s5: cssVar("--series-5", "#4f46a5"),
+      accent: cssVar("--accent-primary", "#0f4c81"),
+      pass: cssVar("--status-pass", "#13734e"),
+      warn: cssVar("--status-warn", "#9a5b00"),
+      fail: cssVar("--status-fail", "#c62828"),
+      ink: cssVar("--ink-primary", "#0f172a"),
+      sub: cssVar("--ink-secondary", "#3b4b5e"),
+      muted: cssVar("--ink-muted", "#64748b"),
+      voidBg: cssVar("--bg-void", "#eaeff5"),
+      surface: cssVar("--bg-surface", "#f7f9fc"),
+      elevated: cssVar("--bg-elevated", "#ffffff"),
+      inset: cssVar("--bg-inset", "#e3eaf2"),
+      grid: cssVar("--grid-line", "rgba(15,23,42,0.07)"),
+      border: cssVar("--border-strong", "rgba(15,23,42,0.24)"),
+      hairline: "rgba(15,23,42,0.16)"
     };
   }
 
@@ -1480,6 +1480,271 @@
     });
   }
 
+  function renderSpec0304AttributionChart(container, attrData, viewMode) {
+    if (!container || !attrData) return;
+    const mode = viewMode === "gates" ? "gates" : "frontier";
+    // Validated 3-slot light-mode categorical palette on #ffffff (validate_palette.js 5/5 PASS, min CVD dE=15.8)
+    const C_A = "#256abf";
+    const C_B = "#d95926";
+    const C_C = "#0e9466";
+    const INK = "#0f172a";
+    const SUB = "#334155";
+    const MUTED = "#64748b";
+    const GRID = "#e2e8f0";
+    const BASE = "#475569";
+
+    const hBarPath = (xZero, xTip, yTop, bh, rMax) => {
+      const w = Math.abs(xTip - xZero);
+      if (w < 0.8) {
+        return `M${xZero - 0.75},${yTop} L${xZero + 0.75},${yTop} L${xZero + 0.75},${yTop + bh} L${xZero - 0.75},${yTop + bh} Z`;
+      }
+      const r = Math.min(rMax, w * 0.5, bh * 0.5);
+      if (xTip >= xZero) {
+        return `M${xZero},${yTop} L${xTip - r},${yTop} Q${xTip},${yTop} ${xTip},${yTop + r} L${xTip},${yTop + bh - r} Q${xTip},${yTop + bh} ${xTip - r},${yTop + bh} L${xZero},${yTop + bh} Z`;
+      }
+      return `M${xZero},${yTop} L${xTip + r},${yTop} Q${xTip},${yTop} ${xTip},${yTop + r} L${xTip},${yTop + bh - r} Q${xTip},${yTop + bh} ${xTip + r},${yTop + bh} L${xZero},${yTop + bh} Z`;
+    };
+
+    if (mode === "frontier") {
+      const fc = attrData.certified_19d_mps_frontier_census || {};
+      const s03 = fc.SPEC_03_EV_20 || {};
+      const s04 = fc.SPEC_04_AERO_21 || {};
+      const regs = [
+        { key: "full_19d_mfg_box", name: "Regime A · 全19维可制造盒 (允许≥4维饱和)", color: C_A },
+        { key: "goodhart_clean_lt4sat", name: "Regime B · 非Goodhart干净域 (<4维饱和)", color: C_B },
+        { key: "g3_shield_polytope", name: "Regime C · G3内点L1盾多胞体 (L1≤2.30 · 零告警)", color: C_C }
+      ];
+      const specGroups = [
+        {
+          id: "SPEC_03_EV_20",
+          label: "SPEC_03_EV_20",
+          sub: "20寸EV轿车 · 6,850 N · 120 km/h · d_max ≤ 27.80 m",
+          data: s03
+        },
+        {
+          id: "SPEC_04_AERO_21",
+          label: "SPEC_04_AERO_21",
+          sub: "21寸低风阻SUV · 8,450 N · 130 km/h · d_max ≤ 27.80 m",
+          data: s04
+        }
+      ];
+
+      const W = 940, H = 272;
+      const pad = { l: 250, r: 162, t: 48, b: 38 };
+      const pw = W - pad.l - pad.r;
+      const ph = H - pad.t - pad.b;
+      const xMin = -0.58, xMax = 0.24;
+      const sx = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const xZero = sx(0);
+      const xConf = sx(0.20);
+
+      let gridSvg = `<rect x="${pad.l}" y="${pad.t}" width="${xZero - pad.l}" height="${ph}" fill="#f8fafc"/>`;
+      [-0.50, -0.40, -0.30, -0.20, -0.10, 0.00, 0.10, 0.20].forEach((tk) => {
+        const x = sx(tk);
+        gridSvg += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${pad.t + ph}" stroke="${tk === 0 ? BASE : GRID}" stroke-width="${tk === 0 ? 1.3 : 1}"/>`;
+        gridSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="${tk === 0 ? INK : MUTED}" font-size="10.2" font-weight="${tk === 0 ? "700" : "400"}" font-family="monospace">${tk > 0 ? "+" + tk.toFixed(2) : tk.toFixed(2)} m</text>`;
+      });
+      gridSvg += `<line x1="${xConf}" y1="${pad.t - 6}" x2="${xConf}" y2="${pad.t + ph}" stroke="#94a3b8" stroke-width="1"/>`;
+      gridSvg += `<text x="${xZero - 5}" y="${pad.t - 9}" text-anchor="end" fill="${INK}" font-size="10.2" font-weight="700" font-family="monospace">真机门限 0.00m (27.80m)</text>`;
+      gridSvg += `<text x="${xConf - 4}" y="${pad.t - 9}" text-anchor="start" fill="${SUB}" font-size="10" font-family="monospace">T1裕度 +0.20m (27.60m)</text>`;
+      gridSvg += `<text x="${pad.l + 8}" y="${pad.t + 13}" fill="${MUTED}" font-size="10" font-family="monospace">← 违约区 (d_ccx &gt; 27.80 m)</text>`;
+      gridSvg += `<text x="${xZero + 6}" y="${pad.t + 13}" fill="${SUB}" font-size="10" font-family="monospace">8门可行区 (d_ccx ≤ 27.80 m) →</text>`;
+
+      let legendSvg = "";
+      const legX = [12, 296, 566];
+      regs.forEach((rg, ri) => {
+        legendSvg += `<rect x="${legX[ri]}" y="8" width="10" height="10" rx="2" fill="${rg.color}"/>`;
+        legendSvg += `<text x="${legX[ri] + 15}" y="17" fill="${INK}" font-size="11">${rg.name}</text>`;
+      });
+
+      const barH = 16;
+      const barGap = 4;
+      const groupSpan = ph / specGroups.length;
+      const hitMeta = [];
+      let barsSvg = "";
+
+      specGroups.forEach((sg, gi) => {
+        const gMidY = pad.t + gi * groupSpan + groupSpan * 0.56;
+        const blockH = regs.length * barH + (regs.length - 1) * barGap;
+        const startY = gMidY - blockH * 0.5;
+        if (gi > 0) {
+          barsSvg += `<line x1="12" y1="${pad.t + gi * groupSpan}" x2="${W - 14}" y2="${pad.t + gi * groupSpan}" stroke="${GRID}" stroke-width="1"/>`;
+        }
+        barsSvg += `<text x="${pad.l - 12}" y="${gMidY - 5}" text-anchor="end" fill="${INK}" font-size="12" font-weight="700" font-family="monospace">${sg.label}</text>`;
+        barsSvg += `<text x="${pad.l - 12}" y="${gMidY + 11}" text-anchor="end" fill="${MUTED}" font-size="10.2" font-family="monospace">${sg.sub}</text>`;
+
+        regs.forEach((rg, ri) => {
+          const rec = sg.data[rg.key] || {};
+          const margin = Number(rec.certified_ccx_min_wet_signed_margin_m ?? rec.ccx_min_wet_signed_margin_m ?? 0);
+          const wetM = Number(rec.certified_ccx_min_wet_given_7gates_m ?? rec.ccx_min_wet_given_7gates_m ?? 27.8);
+          const n8g = rec.pooled_ccx_8gate_feasible_count ?? 0;
+          const nTot = rec.pooled_ccx_solves_in_regime ?? 0;
+          const wit = rec.certified_7gate_witness || rec.best_7gate_probe || {};
+          const yTop = startY + ri * (barH + barGap);
+          const xTip = sx(Math.max(xMin, Math.min(xMax, margin)));
+          const path = hBarPath(xZero, xTip, yTop, barH, 4);
+          const lblTxt = `${margin >= 0 ? "+" : ""}${margin.toFixed(3)}m (${wetM.toFixed(3)}m · ${n8g}/${nTot})`;
+          const lblX = margin >= 0 ? xTip + 6 : xTip - 6;
+          const anchor = margin >= 0 ? "start" : "end";
+          const hitIdx = hitMeta.length;
+          hitMeta.push({ sg, rg, margin, wetM, n8g, nTot, wit });
+          const hitX = Math.min(xZero, xTip) - 6;
+          const hitW = Math.max(36, Math.abs(xTip - xZero) + 12);
+          barsSvg += `
+            <g class="attr-bar-hit" data-idx="${hitIdx}" tabindex="0" role="button" aria-label="${sg.label} ${rg.name} ${lblTxt}" style="cursor:pointer;outline:none;">
+              <rect x="${hitX}" y="${yTop - 4}" width="${hitW}" height="${barH + 8}" fill="transparent"/>
+              <path d="${path}" fill="${rg.color}"/>
+              <text x="${lblX}" y="${yTop + 11.5}" text-anchor="${anchor}" fill="${INK}" font-size="10.4" font-weight="600" font-family="monospace">${lblTxt}</text>
+            </g>`;
+        });
+      });
+
+      container.innerHTML = `
+        <div class="svg-chart-wrap" style="position:relative;">
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="SPEC_03_EV_20 与 SPEC_04_AERO_21 19维嵌套可行域湿地制动有符号裕度边界">
+            ${legendSvg}
+            ${gridSvg}
+            <line x1="${pad.l}" y1="${pad.t + ph}" x2="${W - pad.r}" y2="${pad.t + ph}" stroke="${BASE}" stroke-width="1"/>
+            ${barsSvg}
+          </svg>
+          <div class="chart-tooltip"></div>
+        </div>`;
+
+      const svg = container.querySelector("svg");
+      const tip = container.querySelector(".chart-tooltip");
+      const showTip = (idx, clientX, clientY) => {
+        const m = hitMeta[idx];
+        if (!m) return;
+        const y8 = m.wit.ccx_y8 || {};
+        const kn = m.wit.knobs || {};
+        const siPhr = kn.silica_total ?? kn.silica_tot ?? "—";
+        tip.innerHTML = `
+          <div style="font-weight:700;margin-bottom:3px;">${m.sg.label} · ${m.rg.name}</div>
+          <div class="mono">最优7门合规湿地：<strong style="font-weight:700;">${m.wetM.toFixed(3)} m</strong>（裕度 ${m.margin >= 0 ? "+" : ""}${m.margin.toFixed(3)} m · 8门通过 ${m.n8g}/${m.nTot}）</div>
+          <div class="mono" style="margin-top:3px;font-size:11px;">见证点：${m.wit.source || "—"} · sat=${m.wit.sat_dims_count ?? "—"} · L1_4D=${m.wit.l1_4d_shield_norm ?? "—"} · 带束=${y8.belt_shear_pct ?? "—"}% · RRC=${y8.rrc_kgt ?? "—"}</div>
+          <div class="mono" style="margin-top:2px;font-size:10.8px;opacity:0.86;">白炭黑=${siPhr}phr · 炭黑=${kn.w_cb ?? "—"}phr · 树脂=${kn.w_terpene_resin ?? "—"}phr · 转速=${kn.rotor_rpm ?? "—"}rpm</div>`;
+        const rect = svg.getBoundingClientRect();
+        const px = clientX !== null ? clientX - rect.left : rect.width * 0.42;
+        const py = clientY !== null ? clientY - rect.top : rect.height * 0.35;
+        tip.style.left = Math.max(8, Math.min(rect.width - 330, px + 14)) + "px";
+        tip.style.top = Math.max(8, py - 22) + "px";
+        tip.classList.add("visible");
+      };
+      container.querySelectorAll(".attr-bar-hit").forEach((g) => {
+        const idx = Number(g.getAttribute("data-idx"));
+        g.addEventListener("mousemove", (ev) => showTip(idx, ev.clientX, ev.clientY));
+        g.addEventListener("mouseleave", () => tip.classList.remove("visible"));
+        g.addEventListener("focus", () => showTip(idx, null, null));
+        g.addEventListener("blur", () => tip.classList.remove("visible"));
+      });
+      return;
+    }
+
+    // mode === "gates": Track 2 closed-loop violation & Goodhart saturation rates (%) on single [0, 100%] axis
+    const t2 = attrData.track2_per_spec_8gate_attribution || {};
+    const a03 = (t2.SPEC_03_EV_20 || {}).arms || {};
+    const a04 = (t2.SPEC_04_AERO_21 || {}).arms || {};
+    const armSeries = [
+      { key: "G3_v1", name: "G3_v1 · 无盾演化臂 (Regime A 角落投机)", color: C_A },
+      { key: "G1", name: "G1 · CHE 默认手工基线臂", color: C_B },
+      { key: "G3", name: "G3 · 内点演化臂 (Regime C 零告警)", color: C_C }
+    ];
+    const rows = [
+      { label: "SPEC_03 · 湿地制动违约率 (>27.80m)", get: (a) => Number((a.step_gate_violation_rate || {}).wet_braking || 0) * 100, spec: a03 },
+      { label: "SPEC_03 · 带束剪切违约率 (>4.40%)", get: (a) => Number((a.step_gate_violation_rate || {}).belt_shear || 0) * 100, spec: a03 },
+      { label: "SPEC_03 · Goodhart ≥4维饱和率", get: (a) => Number(a.boundary_saturation_rate_ge4 || 0) * 100, spec: a03 },
+      { label: "SPEC_04 · 湿地制动违约率 (>27.80m)", get: (a) => Number((a.step_gate_violation_rate || {}).wet_braking || 0) * 100, spec: a04 },
+      { label: "SPEC_04 · 带束剪切违约率 (>4.65%)", get: (a) => Number((a.step_gate_violation_rate || {}).belt_shear || 0) * 100, spec: a04 },
+      { label: "SPEC_04 · Goodhart ≥4维饱和率", get: (a) => Number(a.boundary_saturation_rate_ge4 || 0) * 100, spec: a04 }
+    ];
+
+    const W = 940, H = 318;
+    const pad = { l: 244, r: 84, t: 38, b: 34 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+    const sx = (pct) => pad.l + (Math.max(0, Math.min(100, pct)) / 100) * pw;
+    const xZero = sx(0);
+
+    let legendSvg = "";
+    [12, 300, 560].forEach((lx, i) => {
+      legendSvg += `<rect x="${lx}" y="8" width="10" height="10" rx="2" fill="${armSeries[i].color}"/>`;
+      legendSvg += `<text x="${lx + 15}" y="17" fill="${INK}" font-size="11">${armSeries[i].name}</text>`;
+    });
+
+    let gridSvg = "";
+    [0, 25, 50, 75, 100].forEach((tk) => {
+      const x = sx(tk);
+      gridSvg += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${pad.t + ph}" stroke="${tk === 0 ? BASE : GRID}" stroke-width="${tk === 0 ? 1.25 : 1}"/>`;
+      gridSvg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="${tk === 0 ? INK : MUTED}" font-size="10.5" font-family="monospace">${tk}%</text>`;
+    });
+
+    const barH = 9.5;
+    const barGap = 2.5;
+    const rowSpan = ph / rows.length;
+    const hitMeta = [];
+    let barsSvg = "";
+
+    rows.forEach((rw, ri) => {
+      const rMidY = pad.t + ri * rowSpan + rowSpan * 0.5;
+      const blockH = armSeries.length * barH + (armSeries.length - 1) * barGap;
+      const startY = rMidY - blockH * 0.5;
+      if (ri === 3) {
+        barsSvg += `<line x1="12" y1="${pad.t + ri * rowSpan}" x2="${W - 14}" y2="${pad.t + ri * rowSpan}" stroke="#cbd5e1" stroke-width="1"/>`;
+      }
+      barsSvg += `<text x="${pad.l - 10}" y="${rMidY + 4}" text-anchor="end" fill="${INK}" font-size="11" font-family="monospace">${rw.label}</text>`;
+      armSeries.forEach((as, si) => {
+        const armObj = rw.spec[as.key] || {};
+        const val = rw.get(armObj);
+        const yTop = startY + si * (barH + barGap);
+        const xTip = sx(val);
+        const path = hBarPath(xZero, xTip, yTop, barH, 3);
+        const hitIdx = hitMeta.length;
+        hitMeta.push({ rowLabel: rw.label, armName: as.name, val, armObj });
+        barsSvg += `
+          <g class="attr-bar-hit" data-idx="${hitIdx}" tabindex="0" role="button" aria-label="${rw.label} ${as.name} ${val.toFixed(1)}%" style="cursor:pointer;outline:none;">
+            <rect x="${xZero}" y="${yTop - 3}" width="${Math.max(36, xTip - xZero + 16)}" height="${barH + 6}" fill="transparent"/>
+            <path d="${path}" fill="${as.color}"/>
+            ${(si === 0 || si === 2) ? `<text x="${xTip + 5}" y="${yTop + 8}" fill="${INK}" font-size="9.8" font-weight="${si === 2 ? "700" : "500"}" font-family="monospace">${val.toFixed(1)}%</text>` : ""}
+          </g>`;
+      });
+    });
+
+    container.innerHTML = `
+      <div class="svg-chart-wrap" style="position:relative;">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Track 2 真机闭环逐门违约率与 Goodhart 边界饱和率对比">
+          ${legendSvg}
+          ${gridSvg}
+          <line x1="${pad.l}" y1="${pad.t + ph}" x2="${W - pad.r}" y2="${pad.t + ph}" stroke="${BASE}" stroke-width="1"/>
+          ${barsSvg}
+        </svg>
+        <div class="chart-tooltip"></div>
+      </div>`;
+
+    const svg = container.querySelector("svg");
+    const tip = container.querySelector(".chart-tooltip");
+    const showTip = (idx, clientX, clientY) => {
+      const m = hitMeta[idx];
+      if (!m) return;
+      tip.innerHTML = `
+        <div style="font-weight:700;margin-bottom:3px;">${m.rowLabel}</div>
+        <div class="mono">${m.armName}：<strong>${m.val.toFixed(1)}%</strong>（可行步 ${m.armObj.feasible_steps || "—"} · U_ccx=${Number(m.armObj.mean_U_ccx || 0).toFixed(4)}）</div>
+        <div class="mono" style="margin-top:3px;font-size:10.8px;opacity:0.86;">唯一湿地阻断=${m.armObj.sole_wet_braking_steps || "—"} · L1_4D均值=${m.armObj.mean_l1_4d_shield_norm ?? "—"} (&gt;2.3占${((m.armObj.l1_4d_exceeds_2p3_rate || 0) * 100).toFixed(1)}%)</div>`;
+      const rect = svg.getBoundingClientRect();
+      const px = clientX !== null ? clientX - rect.left : rect.width * 0.42;
+      const py = clientY !== null ? clientY - rect.top : rect.height * 0.35;
+      tip.style.left = Math.max(8, Math.min(rect.width - 310, px + 14)) + "px";
+      tip.style.top = Math.max(8, py - 22) + "px";
+      tip.classList.add("visible");
+    };
+    container.querySelectorAll(".attr-bar-hit").forEach((g) => {
+      const idx = Number(g.getAttribute("data-idx"));
+      g.addEventListener("mousemove", (ev) => showTip(idx, ev.clientX, ev.clientY));
+      g.addEventListener("mouseleave", () => tip.classList.remove("visible"));
+      g.addEventListener("focus", () => showTip(idx, null, null));
+      g.addEventListener("blur", () => tip.classList.remove("visible"));
+    });
+  }
+
   global.YFCharts = {
     palette,
     renderHero3D,
@@ -1488,6 +1753,7 @@
     renderLineChart,
     renderTransferMap,
     renderGroupedBars,
-    renderQuadrantChart
+    renderQuadrantChart,
+    renderSpec0304AttributionChart
   };
 })(window);

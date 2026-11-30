@@ -1,6 +1,6 @@
 /* =========================================================================
-   YieldForge™ Industrial Agent OS v4.2 — Authentic WeChat PC Desktop UI
-   Commercial Outward-Facing Universal Industrial Multi-Agent Client Styles
+   YieldForge™ Industrial Agent OS v4.2 — Formal Industrial Enterprise Client
+   Daylight-First Precision Industrial UI (Siemens / Dassault / SAP Style)
    ========================================================================= */
 
 .wx-shell-wrap {
@@ -9,12 +9,12 @@
   width: 100%;
   height: calc(100vh - 118px);
   min-height: 700px;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
-  border: 1px solid #2b2d30;
-  background: #f5f5f5;
-  color: #191919;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+  border: 1px solid #cbd5e1;
+  background: #f4f7fb;
+  color: #0f172a;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
   user-select: none;
 }
@@ -22,7 +22,7 @@
 body.wx-standalone-body {
   margin: 0;
   padding: 0;
-  background: #181a1f;
+  background: #edf2f7;
   overflow: hidden;
 }
 body.wx-standalone-body .wx-shell-wrap {
@@ -32,16 +32,17 @@ body.wx-standalone-body .wx-shell-wrap {
   border: none;
 }
 
-/* Top Commercial OS Chrome & Multi-Tenant Switcher Bar */
+/* Top Commercial Industrial OS Header & Multi-Tenant Switcher Bar */
 .wx-os-chrome {
-  height: 42px;
-  background: linear-gradient(90deg, #1e2228 0%, #252a32 100%);
-  color: #e6e8eb;
+  height: 46px;
+  background: #ffffff;
+  color: #0f172a;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 14px;
-  border-bottom: 1px solid #353b45;
+  border-top: 2px solid #0f4c81;
+  border-bottom: 1px solid #d4dde8;
   gap: 10px;
   flex-shrink: 0;
 }
@@ -51,24 +52,13 @@ body.wx-standalone-body .wx-shell-wrap {
   gap: 10px;
   min-width: 0;
 }
-.wx-mac-dots {
-  display: flex;
-  gap: 6px;
-  margin-right: 4px;
-}
-.wx-mac-dots span {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  display: inline-block;
-}
 .wx-os-badge {
-  background: #07c160;
-  color: #fff;
+  background: #0f4c81;
+  color: #ffffff;
   font-weight: 700;
   font-size: 11px;
-  padding: 2px 7px;
-  border-radius: 4px;
+  padding: 3px 8px;
+  border-radius: 3px;
   letter-spacing: 0.3px;
   white-space: nowrap;
 }
@@ -79,10 +69,10 @@ body.wx-standalone-body .wx-shell-wrap {
   overflow-x: auto;
 }
 .wx-tenant-pill {
-  background: rgba(255, 255, 255, 0.08);
-  color: #c9cdd4;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 5px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #d4dde8;
+  border-radius: 3px;
   padding: 3px 9px;
   font-size: 11.5px;
   cursor: pointer;
@@ -90,51 +80,52 @@ body.wx-standalone-body .wx-shell-wrap {
   transition: all 0.15s;
 }
 .wx-tenant-pill:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: #e6eef8;
+  color: #0f172a;
+  border-color: #9bb8d8;
 }
 .wx-tenant-pill.active {
-  background: rgba(7, 193, 96, 0.22);
-  color: #5ef09c;
-  border-color: #07c160;
-  font-weight: 600;
+  background: #e6f0fb;
+  color: #0f4c81;
+  border-color: #0f4c81;
+  font-weight: 700;
 }
 .wx-tenant-pill.add-btn {
-  background: rgba(57, 135, 229, 0.22);
-  color: #8cc2ff;
-  border-color: rgba(57, 135, 229, 0.5);
+  background: #ffffff;
+  color: #0f4c81;
+  border: 1px dashed #6a94c2;
 }
 .wx-chrome-right {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 11.5px;
-  color: #aeb4be;
+  color: #475569;
   white-space: nowrap;
 }
 .wx-live-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #07c160;
+  background: #13734e;
   display: inline-block;
-  box-shadow: 0 0 6px #07c160;
-  margin-right: 4px;
+  margin-right: 5px;
 }
 
-/* Main 3-Column WeChat Body */
+/* Main 3-Column Enterprise Workspace Body */
 .wx-main-body {
   display: flex;
   flex: 1;
   min-height: 0;
   position: relative;
-  background: #f5f5f5;
+  background: #f4f7fb;
 }
 
-/* 1. Left Dark Icon Dock (#2E2E2E) */
+/* 1. Left Brushed-Steel Industrial Navigation Rail */
 .wx-dock {
-  width: 64px;
-  background: #2e2e2e;
+  width: 66px;
+  background: #eef3f8;
+  border-right: 1px solid #d4dde8;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -154,7 +145,7 @@ body.wx-standalone-body .wx-shell-wrap {
   position: relative;
   width: 40px;
   height: 40px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -163,11 +154,11 @@ body.wx-standalone-body .wx-shell-wrap {
   font-size: 14px;
   color: #fff;
   margin-bottom: 10px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-  border: 2px solid rgba(255,255,255,0.22);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  border: 2px solid #ffffff;
 }
 .wx-my-avatar-btn:hover {
-  border-color: #07c160;
+  border-color: #0f4c81;
 }
 .wx-online-badge {
   position: absolute;
@@ -176,17 +167,17 @@ body.wx-standalone-body .wx-shell-wrap {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #07c160;
-  border: 2px solid #2e2e2e;
+  background: #13734e;
+  border: 2px solid #eef3f8;
 }
 .wx-dock-btn {
   position: relative;
-  width: 48px;
+  width: 52px;
   height: 46px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: none;
   background: transparent;
-  color: #9d9d9d;
+  color: #475569;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -196,15 +187,17 @@ body.wx-standalone-body .wx-shell-wrap {
   transition: all 0.14s;
 }
 .wx-dock-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e2e2;
+  background: #e1eaf4;
+  color: #0f172a;
 }
 .wx-dock-btn.active {
-  color: #07c160;
-  background: rgba(7, 193, 96, 0.13);
+  color: #0f4c81;
+  background: #dbe8f8;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 #0f4c81;
 }
 .wx-dock-icon {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1;
 }
 .wx-dock-lbl {
@@ -215,7 +208,7 @@ body.wx-standalone-body .wx-shell-wrap {
   position: absolute;
   top: 3px;
   right: 4px;
-  background: #fa5151;
+  background: #c62828;
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -229,11 +222,11 @@ body.wx-standalone-body .wx-shell-wrap {
 }
 
 
-/* 2. Middle Session List (#EBE9E7 / Active #C6C5C4) */
+/* 2. Middle Session List (Clean Light Industrial Panel) */
 .wx-mid-col {
   width: 274px;
-  background: #ebe9e7;
-  border-right: 1px solid #d6d6d6;
+  background: #f8fafd;
+  border-right: 1px solid #d4dde8;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -244,45 +237,46 @@ body.wx-standalone-body .wx-shell-wrap {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #f7f7f7;
-  border-bottom: 1px solid #e5e5e5;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
 }
 .wx-search-input {
   flex: 1;
   height: 28px;
-  background: #e2e2e2;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  background: #f1f5f9;
+  border: 1px solid #d4dde8;
+  border-radius: 3px;
   padding: 0 8px;
   font-size: 12px;
-  color: #191919;
+  color: #0f172a;
   outline: none;
 }
 .wx-search-input:focus {
   background: #fff;
-  border-color: #07c160;
+  border-color: #0f4c81;
 }
 .wx-plus-btn {
   width: 28px;
   height: 28px;
-  border-radius: 4px;
-  border: none;
-  background: #e2e2e2;
-  color: #444;
+  border-radius: 3px;
+  border: 1px solid #d4dde8;
+  background: #f1f5f9;
+  color: #334155;
   font-size: 17px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.wx-plus-btn:hover { background: #d1d1d1; color: #000; }
+.wx-plus-btn:hover { background: #e2ecf8; color: #0f4c81; }
 .wx-session-list { flex: 1; overflow-y: auto; }
 .wx-sec-header {
-  padding: 6px 12px 3px;
+  padding: 6px 12px 4px;
   font-size: 11px;
-  color: #7b7b7b;
-  font-weight: 600;
-  background: #e4e2e0;
+  color: #64748b;
+  font-weight: 700;
+  background: #eef3f8;
+  border-bottom: 1px solid #e2e8f0;
 }
 .wx-session-item {
   display: flex;
@@ -290,12 +284,12 @@ body.wx-standalone-body .wx-shell-wrap {
   gap: 10px;
   padding: 10px 12px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(0,0,0,0.03);
+  border-bottom: 1px solid #edf2f7;
   transition: background 0.1s;
 }
-.wx-session-item.pinned { background: #e2e0de; }
-.wx-session-item:hover { background: #dcdada; }
-.wx-session-item.active { background: #c6c5c4 !important; }
+.wx-session-item.pinned { background: #f3f7fc; }
+.wx-session-item:hover { background: #eaf1fa; }
+.wx-session-item.active { background: #dce9f8 !important; box-shadow: inset 3px 0 0 #0f4c81; }
 
 /* Avatars: 9-Grid Group & Individual with AI Badge */
 .wx-avatar-grid {
@@ -520,16 +514,16 @@ body.wx-standalone-body .wx-shell-wrap {
   justify-content: space-between;
 }
 .wx-send-btn {
-  background: #07c160;
+  background: #0f4c81;
   color: #fff;
   border: none;
-  border-radius: 4px;
+  border-radius: 3px;
   padding: 6px 20px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
-.wx-send-btn:hover { background: #06ad56; }
+.wx-send-btn:hover { background: #0a3860; }
 
 /* Right Slide-over Engineering Workbench Drawer */
 .wx-eng-drawer {
@@ -552,4 +546,217 @@ body.wx-standalone-body .wx-shell-wrap {
   justify-content: center;
   padding: 20px;
 }
+
+/* V-C-S 2.0 Zero-Leakage Security Chrome Pill, Chat Alert & Formal Industrial Audit Console */
+.wx-sec-chrome-pill {
+  background: #e6f7ef;
+  color: #0f6b46;
+  border: 1px solid #9ad7bc;
+  border-radius: 3px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.wx-sec-chrome-pill:hover {
+  background: #d2f0e2;
+  color: #0b5135;
+}
+.wx-sec-chrome-pill.warn {
+  background: #fef6e6;
+  color: #9a5b00;
+  border-color: #efc47a;
+}
+.wx-sec-alert-bar {
+  background: #fef2f2;
+  border-bottom: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 8px 18px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.wx-sec-alert-btn {
+  background: #fff;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+  border-radius: 3px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wx-sec-alert-btn:hover { background: #fee2e2; }
+
+.wx-sec-view {
+  padding: 18px 24px 28px;
+  overflow-y: auto;
+  user-select: text;
+  gap: 0;
+  background: #ffffff;
+}
+.wx-sec-topband {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #0f4c81;
+}
+.wx-sec-pill-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
+  letter-spacing: 0.2px;
+}
+.wx-sec-pill-badge.pass { background: #e6f7ef; color: #0f6b46; border: 1px solid #9ad7bc; }
+.wx-sec-pill-badge.warn { background: #fef6e6; color: #9a5b00; border: 1px solid #efc47a; }
+.wx-sec-pill-badge.l3 { background: #e6f0fb; color: #0f4c81; border: 1px solid #a6c4e6; }
+.wx-sec-pill-badge.ext { background: #fdecec; color: #b91c1c; border: 1px solid #f5b5b5; }
+
+.wx-sec-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid #d4dde8;
+}
+.wx-sec-metric {
+  padding: 12px 14px;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wx-sec-metric:first-child { padding-left: 0; }
+.wx-sec-metric:last-child { border-right: 0; padding-right: 0; }
+.wx-sec-metric span { font-size: 11px; color: #64748b; font-weight: 600; }
+.wx-sec-metric strong { font-size: 18px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
+
+.wx-sec-section {
+  padding: 16px 0;
+  border-bottom: 1px solid #d4dde8;
+}
+.wx-sec-sec-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+.wx-sec-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(320px, 1.08fr);
+  border-bottom: 1px solid #d4dde8;
+}
+.wx-sec-split-col {
+  min-width: 0;
+  padding: 16px 18px 16px 0;
+  border-right: 1px solid #e2e8f0;
+}
+.wx-sec-split-col:last-child {
+  padding: 16px 0 16px 18px;
+  border-right: 0;
+}
+.wx-btn-active {
+  background: #0f4c81 !important;
+  color: #ffffff !important;
+  border-color: #0f4c81 !important;
+  font-weight: 600;
+}
+
+.wx-sec-reach {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.wx-sec-reach.ok { background: #e6f7ef; color: #0f6b46; }
+.wx-sec-reach.warn { background: #fef6e6; color: #9a5b00; }
+.wx-sec-reach.blocked { background: #fdecec; color: #b91c1c; }
+
+.wx-sec-probe-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.wx-sec-probe-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fafd;
+  color: #1e293b;
+  border-radius: 2px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wx-sec-probe-btn:hover { background: #e6eef8; }
+.wx-sec-probe-btn.safe { border-color: #9ad7bc; background: #edf9f3; color: #0f6b46; }
+.wx-sec-probe-btn.l3 { border-color: #efc47a; background: #fef9ee; color: #9a5b00; }
+.wx-sec-probe-btn.attack { border-color: #f5b5b5; background: #fef2f2; color: #b91c1c; }
+
+.wx-sec-form-grid {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wx-sec-select-sm, .wx-sec-input {
+  border: 1px solid #cbd5e1;
+  border-radius: 2px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  color: #0f172a;
+  background: #fff;
+}
+.wx-sec-input { flex: 1; min-width: 0; font-size: 12px; }
+
+.wx-sec-verdict {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-family: monospace;
+}
+.wx-sec-verdict.allowed { background: #e6f7ef; color: #0f6b46; border: 1px solid #9ad7bc; }
+.wx-sec-verdict.blocked { background: #fdecec; color: #b91c1c; border: 1px solid #f5b5b5; }
+.wx-sec-reasons {
+  font-size: 11px;
+  color: #b91c1c;
+  margin-bottom: 6px;
+}
+.wx-sec-reasons code {
+  background: #fdecec;
+  color: #991b1b;
+  border: 1px solid #f5b5b5;
+  padding: 1px 5px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+.wx-sec-resp {
+  margin: 0;
+  padding: 10px 12px;
+  background: #f4f7fb;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #e2e8f0;
+  border-left: 3px solid #0f4c81;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #0f172a;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+@media (max-width: 960px) {
+  .wx-sec-strip, .wx-sec-split { grid-template-columns: 1fr; }
+  .wx-sec-metric, .wx-sec-split-col { border-right: 0; padding-left: 0; padding-right: 0; border-bottom: 1px solid #e2e8f0; }
+}
+
 

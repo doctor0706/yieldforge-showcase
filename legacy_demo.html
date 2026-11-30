@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,71 +8,25 @@
   <style>
     .viz-root {
       color-scheme: light;
-      --bg-page: #f5f5f2;
-      --surface-1: #fcfcfb;
-      --surface-2: #f1f0ec;
-      --surface-3: #e5e4de;
-      --border: #d8d6ce;
-      --text-primary: #0b0b0b;
-      --text-secondary: #52514e;
-      --text-muted: #787670;
-      --series-1: #2a78d6;
-      --series-2: #eb6834;
-      --series-3: #1baf7a;
-      --series-4: #eda100;
-      --series-5: #e87ba4;
+      --bg-page: #f4f7fb;
+      --surface-1: #ffffff;
+      --surface-2: #eef3f8;
+      --surface-3: #e3ebf3;
+      --border: #d4dde8;
+      --text-primary: #0f172a;
+      --text-secondary: #3b4b5e;
+      --text-muted: #64748b;
+      --series-1: #0f4c81;
+      --series-2: #c6361c;
+      --series-3: #13734e;
+      --series-4: #a66300;
+      --series-5: #4f46a5;
       --series-6: #008300;
       --series-7: #6250d6;
-      --series-8: #e34948;
-      --status-good: #15803d;
-      --status-warn: #b45309;
-      --status-crit: #b91c1c;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:where(:not([data-theme="light"])) .viz-root {
-        color-scheme: dark;
-        --bg-page: #111110;
-        --surface-1: #1a1a19;
-        --surface-2: #232321;
-        --surface-3: #2d2d2a;
-        --border: #33332f;
-        --text-primary: #f0efec;
-        --text-secondary: #c3c2b7;
-        --text-muted: #8c8b81;
-        --series-1: #3987e5;
-        --series-2: #d95926;
-        --series-3: #199e70;
-        --series-4: #c98500;
-        --series-5: #d55181;
-        --series-6: #008300;
-        --series-7: #9085e9;
-        --series-8: #e66767;
-        --status-good: #22c55e;
-        --status-warn: #f59e0b;
-        --status-crit: #ef4444;
-      }
-    }
-    :root[data-theme="dark"] .viz-root {
-      color-scheme: dark;
-      --bg-page: #111110;
-      --surface-1: #1a1a19;
-      --surface-2: #232321;
-      --surface-3: #2d2d2a;
-      --border: #33332f;
-      --text-primary: #f0efec;
-      --text-secondary: #c3c2b7;
-      --text-muted: #8c8b81;
-      --series-1: #3987e5;
-      --series-2: #d95926;
-      --series-3: #199e70;
-      --series-4: #c98500;
-      --series-5: #d55181;
-      --series-6: #008300;
-      --series-7: #9085e9;
-      --series-8: #e66767;
-      --status-good: #22c55e;
-      --status-warn: #f59e0b;
-      --status-crit: #ef4444;
+      --series-8: #c62828;
+      --status-good: #13734e;
+      --status-warn: #9a5b00;
+      --status-crit: #c62828;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -380,8 +334,7 @@
         <span class="dot-live"></span>
         <span id="gpu-status-text">shortdrama-a6000 · 8× NVIDIA RTX A6000 (CUDA 12.4) 实测在线</span>
       </div>
-      <a class="btn btn-primary" href="/product.html" target="_blank" style="text-decoration:none;background:#07c160;border-color:#07c160;color:#fff;font-weight:700;">💬 全屏打开工业微信客户端 (标准外放产品)</a>
-      <button class="btn" id="theme-toggle-btn" onclick="toggleTheme()">切换明/暗主题</button>
+      <a class="btn btn-primary" href="/product.html" target="_blank" style="text-decoration:none;background:#0f4c81;border-color:#0f4c81;color:#fff;font-weight:700;">全屏打开工业企微协同客户端</a>
     </div>
   </header>
 

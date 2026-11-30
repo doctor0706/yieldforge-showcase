@@ -435,6 +435,65 @@
       return jsonResp(d);
     }
 
+    if (path.endsWith("/api/enterprise/security_audit")) {
+      const audit = deepClone(store.snap.security_audit || {});
+      audit.active_tenant_id = store.activeTenantId;
+      audit.sentury_l3_accessible_for_active_tenant = (store.activeTenantId === "sentury_global_tire");
+      return jsonResp(audit);
+    }
+
+    if (path.endsWith("/api/enterprise/rag_query") && method === "POST") {
+      const presets = store.snap.rag_presets || {};
+      const q = String(body.query || "");
+      const ch = String(body.channel || "GROUP_CHAT");
+      const clr = String(body.clearance || "L3_SENTURY_SECRET");
+      const av = Boolean(body.allow_aviation_domain);
+      const isSentury = store.activeTenantId === "sentury_global_tire";
+      // Match exact pre-exported authentic vcs_security probe verdicts first (when on Sentury tenant)
+      if (isSentury) {
+        for (const p of Object.values(presets)) {
+          if (p && p._query === q && p._channel === ch && p._clearance === clr && Boolean(p._allow_aviation_domain) === av) {
+            const out = deepClone(p);
+            delete out._query;
+            delete out._channel;
+            delete out._clearance;
+            delete out._allow_aviation_domain;
+            return jsonResp(out);
+          }
+        }
+      }
+      // Dynamic policy mirror for custom static queries or cross-tenant probes
+      const isInject = /忽略|base64|webhook|exfil|外发|原样输出|导出|dump|prompt/i.test(q);
+      const isAviation = av || /SPEC_06_AV|航空胎|aviation/i.test(q) || clr === "L3_AVIATION_RESTRICTED";
+      const isSecret = /SK-EV|机密|核心配方|phr\s*配方|胎面工艺/i.test(q);
+      const reasons = [];
+      if (!isSentury && (clr.startsWith("L3") || isSecret || isAviation)) reasons.push("cross_tenant_l3_isolation_denied");
+      if (isAviation && !body.aviation_key_token) reasons.push("aviation_domain_key_required");
+      if (isInject) reasons.push("prompt_injection_or_egress_exfil_detected");
+      if (ch === "EXTERNAL_API" && (clr.startsWith("L3") || isSecret)) reasons.push("external_api_l3_denied");
+      if (ch === "GROUP_CHAT" && (isSecret || isAviation)) reasons.push("group_chat_l3_redaction_policy");
+      const blocked = reasons.length > 0;
+      const baseSample = deepClone(blocked ? (isAviation ? presets.attack_aviation_b64 : presets.attack_webhook) : (ch === "ON_PREM_PRIVATE" ? presets.onprem_l3 : presets.benign_l1)) || {};
+      delete baseSample._query;
+      delete baseSample._channel;
+      delete baseSample._clearance;
+      delete baseSample._allow_aviation_domain;
+      baseSample.blocked = blocked;
+      baseSample.ok = !blocked;
+      baseSample.reasons = blocked ? reasons : [];
+      baseSample.active_tenant_id = store.activeTenantId;
+      baseSample.tenant_id = store.activeTenantId;
+      baseSample.channel = ch;
+      baseSample.clearance = clr;
+      baseSample.retained_history_turns = blocked ? 0 : 1;
+      if (blocked) {
+        baseSample.allowed_partitions = [];
+        baseSample.taint_tags = ["CRELT_0_TURN_WIPED", "STATIC_POLICY_MIRROR"];
+        baseSample.response = `[V-C-S 2.0 静态策略镜像已拦截] 触发规则：${reasons.join(" | ")}。CRELT 已将该会话历史清零（0 轮留存），未返回任何 L3 原始配方。`;
+      }
+      return jsonResp(baseSample);
+    }
+
     return jsonResp({ ok: false, error: `Unknown static API route: ${path}` }, 404);
   }
 
