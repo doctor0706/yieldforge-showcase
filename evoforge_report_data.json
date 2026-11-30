@@ -5822,5 +5822,58 @@
       "term": "滚动阻力 / 湿地制动 / 胎肩温 / 硫化返原",
       "plain": "轮胎研发日常盯的四项核心指标：滚阻（kg/t）决定续航与油耗，湿地制动（m）决定雨天刹车距离，胎肩最高温（°C）与返原率（%）决定厚断面高速跑起来会不会过热脱层。"
     }
-  ]
+  ],
+  "plant_equipment": {
+    "factory_summary": "青岛基地一厂（最大产能 49 万条/月，当前 32 万条/月）+ 二厂（最大产能 88 万条/月，当前 48 万条/月），两条产线主产半钢子午线轮胎，五大工序均已实现核心设备自动化与线上采集，配套芬兰 Cimcorp 自动化物流。",
+    "stages": [
+      {
+        "id": "dosing",
+        "step": "工序 01 · 自动称量配料与来料检",
+        "brands": "全自动多料仓称量系统 + 门尼/流变快检",
+        "image": "equipment_assets/eq_01_dosing.png",
+        "params": "14 种胶料 phr 与 200 kg 车次称量单、来料门尼波动监控",
+        "ai_role": "研发定好胶料配方后直接输出 200 kg 车间称量单，并实时盯住天然胶来料门尼漂移。"
+      },
+      {
+        "id": "banbury",
+        "step": "工序 02 · 密炼机与压片冷却",
+        "brands": "克虏伯（德国）、大连橡塑、益阳橡机",
+        "image": "equipment_assets/eq_02_banbury.png",
+        "params": "密炼转子转速 (r/min)、冷却水温 (°C)、排胶温、硅烷化率、焦烧 ts2",
+        "ai_role": "按来料门尼和冷却水温前馈调转速，防止密炼焦烧、稳住白炭黑硅烷化率。"
+      },
+      {
+        "id": "extruder",
+        "step": "工序 03 · 压出 / 压延线",
+        "brands": "特乐斯特 TROESTER、科美利奥/鲁道夫、克虏伯",
+        "image": "equipment_assets/eq_03_extruder.png",
+        "params": "胎冠厚 / 胎肩厚 (mm)、挤出厚度偏置、门尼黏度控制中值",
+        "ai_role": "把研发算出的胎冠/胎肩断面厚度与挤出偏置直接对应到复合压出线，减少首件调机。"
+      },
+      {
+        "id": "building",
+        "step": "工序 04 · 成型机与裁断贴合",
+        "brands": "荷兰 VMI、萨驰（裁断贴合：VMI / 费舍尔 / 益联 / 合威）",
+        "image": "equipment_assets/eq_04_building.png",
+        "params": "带束层剪切余量、胎坯激光对中、换规格首件打样触发",
+        "ai_role": "按换规格合批节奏协同成型与部件备料，把带束层结构余量提前在仿真阶段锁定。"
+      },
+      {
+        "id": "curing",
+        "step": "工序 05 · 硫化机定型",
+        "brands": "南京东和、广东巨轮",
+        "image": "equipment_assets/eq_05_curing.png",
+        "params": "硫化周期 (s)、胎肩最高温 (°C)、硫化返原率 (%)、换模首件放行",
+        "ai_role": "动态优化硫化开模时间并防厚胎肩返原；在换模排产里统筹首件检验排队，释放硫化机产能。"
+      },
+      {
+        "id": "ufdb",
+        "step": "工序 06 · 成品 UFDB 检测与物流",
+        "brands": "日本国际计测、美国 Micropoise + 芬兰 Cimcorp 自动化物流",
+        "image": "equipment_assets/eq_06_ufdb_xray.png",
+        "params": "均匀性/动平衡 UFDB、X 光内部复检、首件放行签核闭环",
+        "ai_role": "把首件检验工位排程与 X 光/UFDB 复检数据打通，缩短首检等待并回写给密炼与硫化调参。"
+      }
+    ]
+  }
 }

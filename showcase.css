@@ -2257,6 +2257,7 @@ table.audit-table td {
 .ef-mini-kv {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-subtle);
+  min-width: 0;
 }
 
 .ef-mini-kv span {
@@ -2267,14 +2268,119 @@ table.audit-table td {
 }
 
 .ef-mini-kv strong {
-  font-size: 16.5px;
+  font-size: 15.8px;
   color: var(--ink-primary);
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 
 .ef-mini-kv strong small {
   font-size: 13px;
   font-weight: 500;
   color: var(--ink-muted);
+}
+
+/* Equipment Grid & Inline Card Equipment Strip (Cardless Hairline Industrial Style) */
+.ef-equip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 30px;
+  padding-top: 8px;
+}
+
+.ef-equip-item {
+  padding-top: 16px;
+  border-top: 2px solid var(--border-heavy);
+  min-width: 0;
+}
+
+.ef-equip-img-wrap {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  padding: 12px;
+  height: 176px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.ef-equip-img-wrap.ef-equip-sm {
+  height: 142px;
+  margin-bottom: 12px;
+}
+
+.ef-equip-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.ef-equip-brands {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 2px 0 8px;
+  line-height: 1.38;
+}
+
+.ef-equip-params {
+  font-size: 14.2px;
+  color: var(--ink-primary);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+.ef-equip-role {
+  margin: 0;
+  font-size: 14.2px;
+  color: var(--ink-secondary);
+  line-height: 1.64;
+}
+
+.ef-card-equip-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin-top: 8px;
+}
+
+.ef-ce-item {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.ef-ce-item img {
+  width: 88px;
+  height: 60px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  padding: 4px;
+  display: block;
+}
+
+.ef-ce-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.ef-ce-meta {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  margin-top: 3px;
 }
 
 /* Column 2: Batch 6 Timeline */
@@ -2463,7 +2569,9 @@ table.audit-table td {
   .ef-two-col,
   .ef-timeline,
   .ef-handoff-grid,
-  .ef-stage-grid {
+  .ef-stage-grid,
+  .ef-equip-grid,
+  .ef-card-equip-strip {
     grid-template-columns: 1fr;
     gap: 24px;
   }

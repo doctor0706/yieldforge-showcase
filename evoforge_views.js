@@ -116,6 +116,29 @@
       `;
     }
 
+    const eqMount = $("#ovEquipmentMount");
+    if (eqMount && REPORT.plant_equipment) {
+      const pe = REPORT.plant_equipment;
+      eqMount.innerHTML = `
+        <div class="ef-insight-note" style="margin-top:0;margin-bottom:24px;">
+          <strong>产线基本盘：</strong>${esc(pe.factory_summary)}
+        </div>
+        <div class="ef-equip-grid">
+          ${pe.stages.map((s) => `
+            <article class="ef-equip-item">
+              <div class="ef-equip-img-wrap">
+                <img src="${esc(s.image)}" alt="${esc(s.step)}" loading="lazy" />
+              </div>
+              <div class="ef-kicker mono">${esc(s.step)}</div>
+              <div class="ef-equip-brands">${esc(s.brands)}</div>
+              <div class="ef-equip-params"><strong>对应参数：</strong>${esc(s.params)}</div>
+              <p class="ef-equip-role">${esc(s.ai_role)}</p>
+            </article>
+          `).join("")}
+        </div>
+      `;
+    }
+
     const gMount = $("#ovGlossaryMount");
     if (gMount) {
       gMount.innerHTML = `
@@ -562,10 +585,42 @@
 
             <h5 class="ef-h5" style="margin-top:20px;">密炼与断面工艺设定（含下发产线建议）</h5>
             <div class="ef-kpi-mini-grid">
-              <div class="ef-mini-kv"><span>密炼转速 / 冷却水</span><strong class="mono">${p.rpm} r/min · ${p.coolant_c} °C</strong></div>
-              <div class="ef-mini-kv"><span>胎冠厚 / 胎肩厚</span><strong class="mono">${p.crown_mm} mm / ${p.shoulder_mm} mm</strong></div>
-              <div class="ef-mini-kv"><span>主沟深比 / 宽比</span><strong class="mono">${p.groove_depth_ratio} / ${p.groove_width_sigma}</strong></div>
-              <div class="ef-mini-kv"><span>产线门尼中值 / 挤出偏置</span><strong class="mono">${p.mfg_target_mooney} MU · ${p.mfg_gauge_offset_mm >= 0 ? "+" : ""}${p.mfg_gauge_offset_mm} mm</strong></div>
+              <div class="ef-mini-kv"><span>密炼转速 / 冷却水</span><strong class="mono">${p.rpm.toFixed(1)} r/min · ${p.coolant_c.toFixed(1)} °C</strong></div>
+              <div class="ef-mini-kv"><span>胎冠厚 / 胎肩厚</span><strong class="mono">${p.crown_mm.toFixed(2)} / ${p.shoulder_mm.toFixed(2)} mm</strong></div>
+              <div class="ef-mini-kv"><span>主沟深比 / 宽比</span><strong class="mono">${p.groove_depth_ratio.toFixed(3)} / ${p.groove_width_sigma.toFixed(3)}</strong></div>
+              <div class="ef-mini-kv"><span>产线门尼中值 / 挤出偏置</span><strong class="mono">${p.mfg_target_mooney.toFixed(1)} MU · ${p.mfg_gauge_offset_mm >= 0 ? "+" : ""}${p.mfg_gauge_offset_mm.toFixed(3)} mm</strong></div>
+            </div>
+
+            <h5 class="ef-h5" style="margin-top:22px;">这套配方和参数对应落到青岛工厂哪些设备上？</h5>
+            <div class="ef-card-equip-strip">
+              <div class="ef-ce-item">
+                <img src="equipment_assets/eq_lab_mooney.png" alt="门尼流变快检" loading="lazy" />
+                <div>
+                  <div class="ef-ce-title">胶料配比与流变检测</div>
+                  <div class="ef-ce-meta">对应左侧 14 项胶料（${card.total_phr} phr / 200 kg 称量），检测门尼 ${k.mooney} MU 与焦烧 ${k.scorch_min} min</div>
+                </div>
+              </div>
+              <div class="ef-ce-item">
+                <img src="equipment_assets/eq_02_banbury.png" alt="密炼机" loading="lazy" />
+                <div>
+                  <div class="ef-ce-title">密炼机（克虏伯 / 大连橡塑 / 益阳橡机）</div>
+                  <div class="ef-ce-meta">转子转速 ${p.rpm.toFixed(1)} r/min · 冷却水 ${p.coolant_c.toFixed(1)} °C · 排胶温 ${k.mix_peak_c} °C · 硅烷化率 ${k.silanization_pct}%</div>
+                </div>
+              </div>
+              <div class="ef-ce-item">
+                <img src="equipment_assets/eq_03_extruder.png" alt="压出压延线" loading="lazy" />
+                <div>
+                  <div class="ef-ce-title">压出 / 压延线（特乐斯特 TROESTER / 科美利奥 / 克虏伯）</div>
+                  <div class="ef-ce-meta">胎冠厚 ${p.crown_mm.toFixed(2)} mm · 胎肩厚 ${p.shoulder_mm.toFixed(2)} mm · 挤出偏置 ${p.mfg_gauge_offset_mm >= 0 ? "+" : ""}${p.mfg_gauge_offset_mm.toFixed(3)} mm</div>
+                </div>
+              </div>
+              <div class="ef-ce-item">
+                <img src="equipment_assets/eq_05_curing.png" alt="硫化机" loading="lazy" />
+                <div>
+                  <div class="ef-ce-title">硫化机（南京东和 / 广东巨轮）</div>
+                  <div class="ef-ce-meta">参考硫化周期 ${k.cure_time_s} s · 胎肩最高温 ${k.t_sh} °C（≤${k.t_sh_lim} °C）· 返原率 ${k.rev}%</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -717,22 +772,33 @@
         </div>
       </div>
 
-      <!-- 2.5 三部门试制与放行交接清单 -->
+      <!-- 2.5 三部门试制与放行交接清单（配车间对应设备） -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">2.5 工厂试制与质量放行单交接标准</span>
-            <h3 class="ef-h3">把研发配方单与首件放行单合二为一：三部门必须签字核对的字段</h3>
+            <span class="ef-step-tag mono">2.5 工厂试制与质量放行单交接标准（对应青岛基地实机）</span>
+            <h3 class="ef-h3">把研发配方单与首件放行单合二为一：三环节对应机台与签核字段</h3>
           </div>
         </div>
         <div class="ef-handoff-grid">
-          ${c2.trial_sheet_handoff.map((h, i) => `
+          ${c2.trial_sheet_handoff.map((h, i) => {
+            const imgs = [
+              { src: "equipment_assets/eq_02_banbury.png", label: "克虏伯 / 大连橡塑 / 益阳橡机 密炼线" },
+              { src: "equipment_assets/eq_05_curing.png", label: "荷兰 VMI 成型 + 南京东和 / 广东巨轮 硫化机" },
+              { src: "equipment_assets/eq_06_ufdb_xray.png", label: "日本国际计测 / 美国 Micropoise UFDB + X 光检" },
+            ];
+            const im = imgs[i] || imgs[0];
+            return `
             <div class="ef-handoff-col">
-              <div class="ef-kicker mono">签核环节 0${i + 1}</div>
+              <div class="ef-equip-img-wrap ef-equip-sm">
+                <img src="${im.src}" alt="${esc(im.label)}" loading="lazy" />
+              </div>
+              <div class="ef-kicker mono">签核环节 0${i + 1} · ${esc(im.label)}</div>
               <h4 class="ef-h4">${esc(h.team)}</h4>
               <p>${esc(h.fields)}</p>
             </div>
-          `).join("")}
+          `;
+          }).join("")}
         </div>
       </div>
     `;
