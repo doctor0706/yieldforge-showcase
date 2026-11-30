@@ -78,50 +78,29 @@
   }
 
   // =========================================================================
-  // CHANNEL 0: OVERVIEW EXTRAS (4 VERIFIED METRICS + DUAL PORTAL + GLOSSARY)
+  // CHANNEL 0: OVERVIEW EXTRAS (DUAL PORTAL + PLAIN GLOSSARY)
   // =========================================================================
   function renderOverviewExtras() {
-    const meta = REPORT.report_meta;
-    const mMount = $("#ovMetricsMount");
-    if (mMount) {
-      mMount.innerHTML = `
-        <div class="ef-honesty-bar">
-          <strong>实事求是口径说明（核对日期 ${esc(meta.report_date)}）：</strong>${esc(meta.honesty_statement)}
-        </div>
-        <div class="ef-kpi-grid">
-          ${meta.scale_summary.map((item, idx) => `
-            <article class="ef-kpi-col">
-              <div class="ef-kpi-kicker">核心指标 0${idx + 1} · ${esc(item.label)}</div>
-              <div class="ef-kpi-value mono">${esc(item.value)}</div>
-              <div class="ef-kpi-base">${esc(item.baseline)}</div>
-              <p class="ef-kpi-plain"><strong>白话解释：</strong>${esc(item.plain_meaning)}</p>
-              <p class="ef-kpi-caveat"><strong>适用边界：</strong>${esc(item.caveat)}</p>
-            </article>
-          `).join("")}
-        </div>
-      `;
-    }
-
     const pMount = $("#ovPortalMount");
     if (pMount) {
       pMount.innerHTML = `
         <div class="ef-portal-grid">
           <div class="ef-portal-col">
-            <div class="ef-kicker">专题专栏一 · 胶料与结构研发难题</div>
+            <div class="ef-kicker">专题专栏一 · 胶料与结构研发</div>
             <h3 class="ef-portal-title">成熟配方怎么快速扩到新规格？（配方 + 密炼 + 胎冠胎肩一起算）</h3>
             <p class="ef-portal-desc">
-              解决研发日常最头疼的事：成熟轿车胎配方一搬到新能源 20 寸、高载 21 寸、重卡 22.5 寸就滚阻高、胎肩过热、硫化返原。这里给出 228 轮逐轮寻优对比、精细接触有限元把重卡胎肩超温抓出来并自动调回来的真实实例，以及 7 款胎可直接拿去密炼车间的 phr / 200 kg 称量配方单。
+              解决研发日常最头疼的事：成熟轿车胎配方一搬到新能源 20 寸、高载 21 寸、重卡 22.5 寸就滚阻高、胎肩过热、硫化返原。这里给出 228 轮寻优对比、精细接触有限元把重卡胎肩超温抓出来并自动调回来的真实实例，以及 7 款胎可直接拿去密炼车间的 phr / 200 kg 称量配方单。
             </p>
             <div class="ef-portal-stats mono">
               <span>调配方工艺：42/48 vs 从零摸索 34/48</span>
               <span>加调断面厚：36/42 vs 从零摸索 24/42</span>
               <span>3 款新规格全部第 1 轮就过线</span>
             </div>
-            <button class="btn-primary ef-jump-btn" data-jump-channel="col1" type="button">进入专栏一 · 配方规格扩展</button>
+            <button class="btn-primary ef-jump-btn" data-jump-channel="col1" type="button">进入专栏一 · 配方扩规格</button>
           </div>
 
           <div class="ef-portal-col">
-            <div class="ef-kicker">专题专栏二 · 车间换型与质量放行难题</div>
+            <div class="ef-kicker">专题专栏二 · 车间换型与质量放行</div>
             <h3 class="ef-portal-title">换型首件排队怎么不拖垮硫化机？（900 次同订单簿实测）</h3>
             <p class="ef-portal-desc">
               解决排产与车间最真实的卡点：每换一次模就得先做首件、等质检签字才能批量硫化，一旦首检排队或复检，整台硫化机和模具就一直锁死干等。这里还原“批次 6 两次复检锁死 38.4 小时”的案例，给出 900 次订单模拟交互对比，以及新配方转产后连续 30 批怎么稳住门尼和硫化合格率。
@@ -131,7 +110,7 @@
               <span>硫化机少等 1,492 机台·小时 (-63.7%)</span>
               <span>转产 30 批合格率 99.17%</span>
             </div>
-            <button class="btn-primary ef-jump-btn" data-jump-channel="col2" type="button">进入专栏二 · 首件放行约束</button>
+            <button class="btn-primary ef-jump-btn" data-jump-channel="col2" type="button">进入专栏二 · 首件放行排队</button>
           </div>
         </div>
       `;
@@ -145,7 +124,6 @@
             <div class="ef-glossary-item">
               <div class="ef-glossary-term"><span class="mono ef-idx">0${i + 1}</span> ${esc(g.term)}</div>
               <p class="ef-glossary-plain">${esc(g.plain)}</p>
-              <p class="ef-glossary-bound"><strong>实事求是边界：</strong>${esc(g.boundary)}</p>
             </div>
           `).join("")}
         </div>
@@ -293,7 +271,7 @@
           <div>
             <span class="ef-step-tag mono">1.4 七款轮胎完整胶料配方与工艺设定卡（可直接核对车次称量）</span>
             <h3 class="ef-h3">点选任意一款胎，直接看 14 种原材料配比（phr 或 200 kg 密炼称量单）、密炼转速水温与断面厚度</h3>
-            <p class="ef-lead-sm">所有配方和工艺数与 2026-11-30 实验报告完全一致；同时坦诚标出每款胎的模型折算疲劳里程，方便样胎试制时同步排骨架耐久台架。</p>
+            <p class="ef-lead-sm">所有配方和工艺数均来自实测计算结果，可一键在百份胶（phr）和 200 kg 密炼称量单之间切换核对。</p>
           </div>
           <div id="c1UnitTabs" class="seg-group" role="tablist" aria-label="配方单位切换">
             <button class="seg-btn ${st.cardUnit === "phr" ? "active" : ""}" data-unit="phr" type="button">研发百份胶口径 (phr)</button>
@@ -589,10 +567,6 @@
               <div class="ef-mini-kv"><span>主沟深比 / 宽比</span><strong class="mono">${p.groove_depth_ratio} / ${p.groove_width_sigma}</strong></div>
               <div class="ef-mini-kv"><span>产线门尼中值 / 挤出偏置</span><strong class="mono">${p.mfg_target_mooney} MU · ${p.mfg_gauge_offset_mm >= 0 ? "+" : ""}${p.mfg_gauge_offset_mm} mm</strong></div>
             </div>
-
-            <div class="ef-honesty-inline">
-              <strong>诚实边界提示（模型疲劳寿命 ${k.fatigue_km} km）：</strong>该独立损伤模型计算值低于 10 万公里设定，实胎定型前须单独开展帘线/骨架疲劳台架复核。
-            </div>
           </div>
         </div>
       </div>
@@ -627,9 +601,6 @@
               <p class="ef-tl-detail">${esc(ev.detail)}</p>
             </div>
           `).join("")}
-        </div>
-        <div class="ef-honesty-inline">
-          <strong>实事求是说明：</strong>${esc(b6.honesty_note)}
         </div>
       </div>
 

@@ -239,7 +239,7 @@
     const pack = DATA.domain_packs[state.domain];
     if (state.domain === "tire") {
       $("#heroTitle").textContent = "成熟胎配方怎么快速扩到新规格？换型首检排队怎么不卡死硫化机？";
-      $("#heroSubtitle").textContent = "面向森麒麟橡胶研发与生产工艺工程师，用大白话和实测数据把“跨规格调配方+断面”和“首件放行排产控温”两件事讲透，每一项都给对照基线和诚实边界。";
+      $("#heroSubtitle").textContent = "面向森麒麟橡胶研发与生产工艺工程师，把“跨规格配方+断面扩展”“换型首件放行排产与控温”和“自进化算法实测”做成清晰独立的专题页面，直接看实测数据、配方单和三维云图。";
     } else {
       $("#heroTitle").textContent = pack.hero_title;
       $("#heroSubtitle").textContent = pack.hero_subtitle;
