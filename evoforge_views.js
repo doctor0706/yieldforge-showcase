@@ -43,16 +43,30 @@
   // BOOTSTRAP
   // =========================================================================
   async function initEvoForgeViews() {
-    try {
-      const resp = await fetch("evoforge_report_data.json?v=20261130");
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      REPORT = await resp.json();
-    } catch (err) {
-      console.error("Failed to load evoforge_report_data.json", err);
+    let loadErr = null;
+    // 1) Prefer preloaded inline JS bundle if present (works under file://, flaky CDN, or old backend)
+    if (window.__EVOFORGE_REPORT_DATA__ && typeof window.__EVOFORGE_REPORT_DATA__ === "object") {
+      REPORT = window.__EVOFORGE_REPORT_DATA__;
+    }
+    // 2) When served over HTTP(S), try fetching fresh JSON (with clean fallback to preloaded bundle)
+    if (window.location.protocol !== "file:") {
+      try {
+        const resp = await fetch("./evoforge_report_data.json?v=20261130");
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        REPORT = await resp.json();
+      } catch (err) {
+        loadErr = err;
+        console.warn("Fetch evoforge_report_data.json failed, using embedded fallback if available:", err);
+      }
+    }
+
+    if (!REPORT) {
       const mounts = ["#ovMetricsMount", "#col1Root", "#col2Root", "#col3Root"];
       mounts.forEach((m) => {
         const el = $(m);
-        if (el) el.innerHTML = `<div class="ef-honesty-bar">无法加载 <code>evoforge_report_data.json</code>，请确认服务或静态站点资源完整。</div>`;
+        if (el) {
+          el.innerHTML = `<div class="ef-honesty-bar">无法加载 <code>evoforge_report_data.json</code>（${esc(loadErr ? loadErr.message : "离线受限")}），请按 Ctrl+Shift+R 强制刷新或确认网络与资源完整。</div>`;
+        }
       });
       return;
     }
