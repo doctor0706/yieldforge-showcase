@@ -39,7 +39,9 @@
     windowDays: 3,
     deltaIv: "fifo_4",
     // Channel 3 state
-    evorlTab: "rd32" // 'rd32' | 'llm' | 'dual960' | 'plant120' | 'cap720' | 'filter36'
+    evorlTab: "rd32", // 'rd32' | 'llm' | 'dual960' | 'plant120' | 'cap720' | 'filter36'
+    // Channel 5 (Rubber Datasets) sample inspector tab
+    dsSampleTab: "track_a" // 'track_a' | 'material_kb' | 'track_b' | 'track_c'
   };
 
   function esc(s) {
@@ -1944,51 +1946,43 @@
   }
 
   // =========================================================================
-  // CHANNEL 5: 数据集与评测基准 (PLAIN-LANGUAGE DATASETS & EVAL SUITE)
+  // CHANNEL 5: 橡胶与轮胎专属数据集及评测体系 (RUBBER-FIRST CATALOG + LIVE SAMPLES)
   // =========================================================================
   function renderDatasetsChannel() {
     const root = $("#datasetsRoot");
     if (!root || !REPORT.datasets_and_eval) return;
     const ds = REPORT.datasets_and_eval;
+    const catalog = ds.rubber_catalog || [];
 
     root.innerHTML = `
-      <!-- 4.0 四层数据与评测金字塔总览 -->
-      <div class="ef-subblock">
-        <div class="ef-stage-grid">
-          ${ds.summary_cards.map((c, idx) => `
-            <div class="ef-stage-col ${idx === 3 ? "ef-stage-active" : ""}">
-              <div class="ef-kicker mono">${esc(c.kicker)}</div>
-              <div class="ef-kpi-value mono" style="font-size:26px;margin:4px 0 8px;">${esc(c.value)}</div>
-              <div style="font-size:14.2px;font-weight:700;color:var(--series-1);margin-bottom:10px;line-height:1.5;">${esc(c.sub)}</div>
-              <p class="ef-stage-desc">${esc(c.desc)}</p>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-
-      <!-- 4.1 公开工业实测数据集基准验证 -->
+      <!-- 4.1 橡胶与轮胎数据集总清单（一共做了多少条、是什么形式、包含什么数据） -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">4.1 公开工业实测数据集基准验证</span>
-            <h3 class="ef-h3">面向公开工业与材料数据集的跨领域泛化精度验证</h3>
-            <p class="ef-lead-sm">涵盖公开硫化橡胶、多组分材料、强滞后化工软测量及连续物理场基准集，所有对比指标均可在公开数据集上独立复现。</p>
+            <span class="ef-step-tag mono">4.1 橡胶与轮胎数据集总清单</span>
+            <h3 class="ef-h3">面向轮胎研发与车间制造构建的六类核心数据资产</h3>
+            <p class="ef-lead-sm">每一类均明确列示样本条数、标准文件格式、涵盖的橡胶轮胎具体内容及工程用途：</p>
           </div>
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>公开实测数据集</th><th>样本规模</th><th>对应工程任务</th><th>本平台实测性能</th><th>主流对比基线</th><th>工程迁移价值</th></tr>
+              <tr>
+                <th>数据集名称</th>
+                <th>数据规模</th>
+                <th>数据形式与字段结构</th>
+                <th>具体包含的橡胶/轮胎内容</th>
+                <th>工程用途</th>
+              </tr>
             </thead>
             <tbody>
-              ${ds.public_datasets.map((r) => `
-                <tr>
-                  <td><strong>${esc(r.name)}</strong></td>
-                  <td class="num-col">${esc(r.records)}</td>
-                  <td>${esc(r.task)}</td>
-                  <td class="num-col"><strong style="color:var(--series-1)">${esc(r.ours)}</strong></td>
-                  <td>${esc(r.baseline)}</td>
-                  <td>${esc(r.takeaway)}</td>
+              ${catalog.map((c, idx) => `
+                <tr class="${idx === 0 || idx === 5 ? "ef-row-highlight" : ""}">
+                  <td><div class="ef-kicker mono" style="margin-bottom:3px;font-size:12px;">${esc(c.tag)}</div><strong>${esc(c.name)}</strong></td>
+                  <td class="num-col"><strong style="color:var(--accent-primary)">${esc(c.count)}</strong></td>
+                  <td>${esc(c.format)}</td>
+                  <td>${esc(c.coverage)}</td>
+                  <td>${esc(c.usage)}</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -1996,49 +1990,44 @@
         </div>
       </div>
 
-      <!-- 4.2 垂直领域多轨合规语料库 -->
+      <!-- 4.2 真实橡胶数据样本浏览器（点击切换直接看数据长什么样） -->
+      <div class="ef-subblock">
+        <div class="ef-subhead ef-subhead-row">
+          <div>
+            <span class="ef-step-tag mono">4.2 数据集真实样本预览</span>
+            <h3 class="ef-h3">点选任意一类橡胶数据集，直接查看数据结构与真实样本条目</h3>
+          </div>
+        </div>
+
+        <div id="dsSampleTabs" class="ef-pill-bar" role="tablist" aria-label="切换橡胶数据集样本">
+          <button class="ef-pill ${st.dsSampleTab === "track_a" ? "active" : ""}" data-dstab="track_a" type="button">① 配方—性能样本库（3,000 条）</button>
+          <button class="ef-pill ${st.dsSampleTab === "material_kb" ? "active" : ""}" data-dstab="material_kb" type="button">② 橡胶原材料物性库（15 种牌号）</button>
+          <button class="ef-pill ${st.dsSampleTab === "track_b" ? "active" : ""}" data-dstab="track_b" type="button">③ 研发调参推理轨迹（1,053 步）</button>
+          <button class="ef-pill ${st.dsSampleTab === "track_c" ? "active" : ""}" data-dstab="track_c" type="button">④ 产线工单与审批拒答（500 项）</button>
+        </div>
+
+        <div id="dsSampleStage"></div>
+      </div>
+
+      <!-- 4.3 轮胎专属评测集成绩（隔离留出盲测 + 真机三维有限元双轨复核） -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">4.2 轮胎橡胶垂直领域多轨合规语料体系</span>
-            <h3 class="ef-h3">零机密数据接触下的物理筛选与安全对齐语料建设</h3>
-            <p class="ef-lead-sm">将垂直领域训练语料解耦为可制造物理配方轨、专家纠偏推理轨与工单流程越权拒答轨，并经全库机密指纹审计，确保厂内机密数据零入训与评测集零泄露。</p>
+            <span class="ef-step-tag mono">4.3 轮胎跨规格盲测与真机三维有限元评测成绩</span>
+            <h3 class="ef-h3">以隔离规格盲测与真机有限元求解检验配方与工艺模型的可靠性</h3>
           </div>
         </div>
-        <div class="data-table-wrap">
-          <table class="audit-table ef-table-lg">
-            <thead>
-              <tr><th>数据轨道</th><th>规模</th><th>覆盖范围</th><th>质量与合规审计指标</th><th>建模作用</th></tr>
-            </thead>
-            <tbody>
-              ${ds.three_track_corpus.map((r, idx) => `
-                <tr class="${idx === 3 ? "ef-row-highlight" : ""}">
-                  <td><strong>${esc(r.track)}</strong></td>
-                  <td class="num-col"><strong>${esc(r.count)}</strong></td>
-                  <td>${esc(r.focus)}</td>
-                  <td>${esc(r.qc)}</td>
-                  <td>${esc(r.purpose)}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-      </div>
 
-      <!-- 4.3 多规格留出盲测集 + 真机三维有限元双轨复核 -->
-      <div class="ef-subblock">
         <div class="ef-two-col">
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <div>
-                <span class="ef-step-tag mono">4.3 隔离留出集分层盲测认证</span>
-                <h4 class="ef-h4">训练池与评测集严格隔离，抑制工艺边界饱和投机</h4>
-              </div>
+              <h4 class="ef-h4">隔离留出集分层盲测（960 场配对验证）</h4>
+              <span class="mono ef-badge-subtle">训练规格与评测规格零重合</span>
             </div>
             <div class="data-table-wrap">
               <table class="audit-table ef-table-lg">
                 <thead>
-                  <tr><th>评测臂</th><th>综合效用 Mean U ↑</th><th>可行率 ↑</th><th>pass⁴ ↑</th><th>边界饱和率 (≤15%)</th><th>认证裁决</th></tr>
+                  <tr><th>评测版本</th><th>综合效用 ↑</th><th>可行率 ↑</th><th>pass⁴ ↑</th><th>边界饱和率 (≤15%)</th><th>认证裁决</th></tr>
                 </thead>
                 <tbody>
                   ${ds.eval_24spec_arms.map((r) => `
@@ -2054,20 +2043,17 @@
                 </tbody>
               </table>
             </div>
-            <p class="ef-note-sm">无内点约束演化臂虽达到高表观效用，但边界饱和率高达 41.67%（触发 Goodhart 门禁拦截）；引入内点工艺裕度约束后，边界饱和率收敛至 <strong>4.06%</strong>，同时保持 <strong>100% 跨规格可行率</strong>。</p>
           </div>
 
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <div>
-                <span class="ef-step-tag mono">4.4 真机三维有限元双轨独立复核</span>
-                <h4 class="ef-h4">直连三维非线性求解器进行端到端闭环验证</h4>
-              </div>
+              <h4 class="ef-h4">真机 CalculiX 2.24 三维有限元复核（816 次实算）</h4>
+              <span class="mono ef-badge-subtle">端到端三维热力耦合复核</span>
             </div>
             <div class="data-table-wrap">
               <table class="audit-table ef-table-lg">
                 <thead>
-                  <tr><th>复核臂</th><th>Track 1 直迁可行率</th><th>Track 2 真机 Mean U</th><th>Track 2 真机可行率</th><th>真机边界饱和率</th><th>真机门禁裁决</th></tr>
+                  <tr><th>复核版本</th><th>代理直迁可行</th><th>真机闭环效用</th><th>真机闭环可行</th><th>真机饱和率</th><th>真机裁决</th></tr>
                 </thead>
                 <tbody>
                   ${ds.real_ccx_816.map((r) => `
@@ -2083,10 +2069,126 @@
                 </tbody>
               </table>
             </div>
-            <p class="ef-note-sm">在 6 类民用规格的 816 次真实 CalculiX 2.24 求解复核中，其余对比臂均因参数边界饱和（21.67%–62.78%）触发告警，<strong>仅本平台内点演化臂实现零告警通过（饱和率 5.56%），真机综合效用较人工基准提升 +33.8%</strong>。</p>
           </div>
         </div>
+
+        <!-- 4.4 跨行业公开基准附录（折叠保留，供跨领域技术评估按需查阅） -->
+        <details class="ef-archive-details">
+          <summary class="ef-archive-summary">展开附录：跨行业公开工业基准验证（含 Mendeley 硫化天然胶及 UCI / OpenML / NASA 公开对照）</summary>
+          <div class="data-table-wrap" style="margin-top:16px;">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr><th>公开实测数据集</th><th>样本规模</th><th>对应工程任务</th><th>本平台实测性能</th><th>主流对比基线</th><th>工程迁移价值</th></tr>
+              </thead>
+              <tbody>
+                ${ds.public_datasets.map((r) => `
+                  <tr>
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td class="num-col">${esc(r.records)}</td>
+                    <td>${esc(r.task)}</td>
+                    <td class="num-col"><strong style="color:var(--series-1)">${esc(r.ours)}</strong></td>
+                    <td>${esc(r.baseline)}</td>
+                    <td>${esc(r.takeaway)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </div>
+    `;
+
+    $$("#dsSampleTabs .ef-pill", root).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.dsSampleTab = btn.getAttribute("data-dstab");
+        $$("#dsSampleTabs .ef-pill", root).forEach((b) => b.classList.toggle("active", b === btn));
+        updateDsSampleStage();
+      });
+    });
+
+    updateDsSampleStage();
+  }
+
+  function updateDsSampleStage() {
+    const stage = $("#dsSampleStage");
+    if (!stage || !REPORT || !REPORT.datasets_and_eval) return;
+    const samples = REPORT.datasets_and_eval.rubber_samples || {};
+    const cur = samples[st.dsSampleTab];
+    if (!cur) return;
+
+    if (st.dsSampleTab === "track_a") {
+      stage.innerHTML = `
+        <div class="ef-insight-note" style="margin-top:0;margin-bottom:18px;">
+          <strong>${esc(cur.title)}：</strong>${esc(cur.format_desc)}
+        </div>
+        <div class="data-table-wrap" style="margin-bottom:18px;">
+          <table class="audit-table ef-table-lg">
+            <thead>
+              <tr><th>样本编号</th><th>车型分类</th><th>采样类型</th><th>白炭黑/生胶比</th><th>炭黑/生胶比</th><th>偶联剂/白炭黑比</th><th>滚阻 RRC</th><th>胎肩温</th><th>湿制动</th><th>返原率</th><th>可行性</th></tr>
+            </thead>
+            <tbody>
+              ${cur.rows.map((r) => `
+                <tr>
+                  <td class="num-col">${esc(r.id)}</td>
+                  <td><strong>${esc(r.family)}</strong></td>
+                  <td>${esc(r.kind)}</td>
+                  <td class="num-col">${esc(r.si_poly)}</td>
+                  <td class="num-col">${esc(r.cb_poly)}</td>
+                  <td class="num-col">${esc(r.si69_si)}</td>
+                  <td class="num-col"><strong>${esc(r.rrc)}</strong></td>
+                  <td class="num-col">${esc(r.tsh)}</td>
+                  <td class="num-col">${esc(r.wet)}</td>
+                  <td class="num-col">${esc(r.rev)}</td>
+                  <td><span class="badge-pass">${esc(r.feasible)}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="ef-kicker mono">标准 JSONL 单条样本格式示例</div>
+          <pre class="sec-sample-pre mono" style="max-height:320px;">${esc(cur.raw_json)}</pre>
+        </div>
+      `;
+      return;
+    }
+
+    if (st.dsSampleTab === "material_kb") {
+      stage.innerHTML = `
+        <div class="ef-insight-note" style="margin-top:0;margin-bottom:18px;">
+          <strong>${esc(cur.title)}：</strong>${esc(cur.format_desc)}
+        </div>
+        <div class="data-table-wrap">
+          <table class="audit-table ef-table-lg">
+            <thead>
+              <tr><th>牌号编码</th><th>原材料名称</th><th>功能类别</th><th>密度</th><th>玻璃化温度 Tg</th><th>比表面积 BET</th><th>核心工程特性</th></tr>
+            </thead>
+            <tbody>
+              ${cur.rows.map((r) => `
+                <tr>
+                  <td class="num-col"><strong>${esc(r.id)}</strong></td>
+                  <td><strong>${esc(r.name)}</strong></td>
+                  <td>${esc(r.role)}</td>
+                  <td class="num-col">${esc(r.density)}</td>
+                  <td class="num-col">${esc(r.tg)}</td>
+                  <td class="num-col">${esc(r.bet)}</td>
+                  <td>${esc(r.feature)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return;
+    }
+
+    // track_b or track_c structured JSON preview
+    stage.innerHTML = `
+      <div class="ef-insight-note" style="margin-top:0;margin-bottom:16px;">
+        <strong>${esc(cur.title)}：</strong>${esc(cur.format_desc)}
+      </div>
+      <div class="ef-kicker mono">标准结构化样本格式示例</div>
+      <pre class="sec-sample-pre mono" style="max-height:360px;">${esc(cur.raw_json)}</pre>
     `;
   }
 
