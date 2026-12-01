@@ -198,8 +198,10 @@
           if (state.lastBanbury) renderBanburyOutputs(state.lastBanbury);
         } else if (target === "evorl") {
           renderBenchStage();
-        } else if (target === "collab") {
+        } else if (target === "datasets") {
           if (state.secAudit) renderSecurityAudit();
+        } else if (target === "collab") {
+          // WeChat Enterprise Collaboration channel
         }
       });
     }

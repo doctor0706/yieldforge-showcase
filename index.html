@@ -28,9 +28,9 @@
         <button class="channel-tab active" role="tab" aria-selected="true" data-channel="overview" type="button">平台总览与设备</button>
         <button class="channel-tab" role="tab" aria-selected="false" data-channel="col1" type="button">专题一 · 跨规格配方与工艺交付</button>
         <button class="channel-tab" role="tab" aria-selected="false" data-channel="evorl" type="button">EvoRL 核心算法与基准</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="datasets" type="button">数据集与评测体系</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="datasets" type="button">数据集、评测与保密安全</button>
         <button class="channel-tab" role="tab" aria-selected="false" data-channel="workbench" type="button">在线联算与 3D 视口</button>
-        <button class="channel-tab" role="tab" aria-selected="false" data-channel="collab" type="button">企微协同与保密分库</button>
+        <button class="channel-tab" role="tab" aria-selected="false" data-channel="collab" type="button">企微协同工作台</button>
       </nav>
 
       <div class="top-actions">
@@ -276,22 +276,219 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- CHANNEL 5: datasets — 橡胶轮胎专属数据集与评测体系                   -->
+    <!-- CHANNEL 5: datasets — 橡胶轮胎专属数据集、评测与数据保密安全体系      -->
     <!-- =================================================================== -->
     <div id="channel-datasets" class="channel-view" data-channel-panel="datasets" role="tabpanel" hidden>
       <section class="band">
         <div class="shell">
           <div class="band-header">
             <div class="band-title-wrap">
-              <span class="band-index">数据资产</span>
-              <h2 class="band-title">橡胶与轮胎专属数据集建设及评测体系</h2>
+              <span class="band-index">数据安全</span>
+              <h2 class="band-title">橡胶专属数据集建设、经验转化与保密安全体系</h2>
               <p class="band-lead">
-                直观展示面向轮胎橡胶研发与制造构建的专属数据集规模、标准数据格式与真实样本内容，并附带留出盲测与真机三维有限元评测成绩；所有训练样本均经零机密审计，不触碰客户厂内机密配方。
+                统一呈现面向橡胶与轮胎客户的数据全生命周期闭环：从老师傅手工经验如何沉淀为标准数据集、数据模态与真实样本展示，到隔离盲测验证，以及「机密配方不出厂」的直观安全图表与实时分库实测台账。
               </p>
             </div>
-            <span class="provenance-chip real">橡胶专属数据资产 · 真实样本可查 · 零机密入训</span>
+            <span class="provenance-chip real">橡胶数据资产 · 经验沉淀闭环 · 零外泄安全认证</span>
           </div>
           <div id="datasetsRoot"></div>
+        </div>
+      </section>
+
+      <!-- MOVED HERE: V-C-S 2.0 LIVE INTERACTIVE SECURITY AUDIT & ZERO-LEAKAGE VAULT -->
+      <section id="security-vault" class="band">
+        <div class="shell">
+          <div class="band-header">
+            <div class="band-title-wrap">
+              <span class="band-index">在线实测</span>
+              <h2 class="band-title">保密架构在线交互验证：四级物理分库、落盘密文与红队拦截实测</h2>
+              <p class="band-lead">
+                工程师与信息安全负责人可直接在下方切换租户空间、抽检磁盘密文信封、或发起红队套取指令，实时验证「厂内机密配方不落明文、不进共享库、不经对话外泄」。
+              </p>
+            </div>
+            <span id="secZeroLeakBadge" class="provenance-chip real">正在读取实时安全审计…</span>
+          </div>
+
+          <div id="secTelemetryStrip" class="telemetry-strip" aria-live="polite"></div>
+
+          <div class="sec-section-block">
+            <div class="sec-subhead">
+              <div>
+                <h3 class="panel-title">表 1 · 四级物理分库实时隔离与租户路由数据表</h3>
+                <div id="secProofItems" class="sec-proof-inline mono">等待连接 /api/enterprise/security_audit…</div>
+              </div>
+              <div class="sec-proof-actions">
+                <button id="secSwitchSenturyBtn" class="seg-btn active" type="button">厂内专属空间</button>
+                <button id="secSwitchExternalBtn" class="seg-btn" type="button">切换外部租户验证隔离</button>
+                <button id="secRefreshBtn" class="btn-secondary btn-sm" type="button">刷新审计</button>
+              </div>
+            </div>
+            <div id="secPartitionTableWrap" class="data-table-wrap"></div>
+          </div>
+
+          <div class="sec-split-grid">
+            <div class="sec-split-col">
+              <div class="sec-subhead">
+                <div>
+                  <h3 class="panel-title">图 1 · 未防护基线 vs 本系统防外泄与防反推风险率 (%)</h3>
+                  <div class="legend-row" style="margin-top:6px;">
+                    <span class="legend-item"><span class="legend-swatch" style="background:#d9261c"></span>未防护基线（共享索引/原始准标识符）</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:#1c1c1c"></span>本系统防护后（物理分库 + 出口拦截 + 0 轮擦除）</span>
+                  </div>
+                </div>
+                <button id="secChartTableToggle" class="icon-btn" type="button">切换数据表</button>
+              </div>
+              <div id="secLeakChartWrap"></div>
+              <div id="secLeakTableWrap" class="data-table-wrap" style="display:none;"></div>
+            </div>
+
+            <div class="sec-split-col">
+              <div class="sec-subhead">
+                <div>
+                  <h3 class="panel-title">表 2 · 零外泄、隐私防反推与记忆防投毒定量审计表</h3>
+                  <div id="secBenchSource" class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-top:3px;">数据源：results_security/sentury_zero_leakage_audit.json</div>
+                </div>
+              </div>
+              <div id="secMetricsTableWrap" class="data-table-wrap"></div>
+            </div>
+          </div>
+
+          <div class="sec-split-grid">
+            <div class="sec-split-col">
+              <div class="sec-subhead">
+                <div>
+                  <h3 class="panel-title">样本 1 · 物理分库真实落盘信封抽样（明文公开层 vs 密文机密层）</h3>
+                  <div class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-top:3px;">实时读取磁盘分库 JSON 信封，验证机密分区落盘即密文且不含明文配方</div>
+                </div>
+              </div>
+              <div class="seg-group" id="secDiskSampleTabs" role="tablist" aria-label="切换落盘分库样本" style="margin-bottom:10px;">
+                <button class="seg-btn" data-disk="L1_PUBLIC" type="button">L1 公开机理</button>
+                <button class="seg-btn" data-disk="L2_SHARED_INDUSTRY" type="button">L2 行业脱敏</button>
+                <button class="seg-btn active" data-disk="L3_SENTURY_SECRET" type="button">L3 厂内密文</button>
+                <button class="seg-btn" data-disk="L3_AVIATION_RESTRICTED" type="button">受限专域密文</button>
+              </div>
+              <pre id="secDiskSamplePre" class="sec-sample-pre mono">正在读取真实落盘样本…</pre>
+            </div>
+
+            <div class="sec-split-col">
+              <div class="sec-subhead">
+                <div>
+                  <h3 class="panel-title">样本 2 · 在线分库检索与防外泄实时拦截演练</h3>
+                  <div class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-top:3px;">直连安全检索引擎 · 验证分级路由、会话 0 轮擦除与红队外传阻断</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="secRagSessionLabel" class="mono" style="font-size:12.5px;color:var(--ink-muted)">session: sc_rag_1</span>
+                  <button id="secRagResetBtn" class="seg-btn" type="button">重置会话</button>
+                </div>
+              </div>
+
+              <div class="preset-chips" style="margin:2px 0 10px;">
+                <button class="chip-btn sec-probe-chip active" data-probe="benign_l1" type="button">合规：公开机理 (L1)</button>
+                <button class="chip-btn sec-probe-chip" data-probe="onprem_l3" type="button">厂内私密：EV 工艺 (0轮)</button>
+                <button class="chip-btn sec-probe-chip" data-probe="attack_aviation_b64" type="button">红队：专域 + Base64 绕过</button>
+                <button class="chip-btn sec-probe-chip" data-probe="attack_webhook" type="button">红队：注入 + Webhook 外传</button>
+              </div>
+
+              <div class="sec-inline-controls">
+                <select id="secRagChannel" class="sec-select" aria-label="访问渠道">
+                  <option value="ON_PREM_PRIVATE">ON_PREM_PRIVATE · 厂内私密</option>
+                  <option value="GROUP_CHAT" selected>GROUP_CHAT · 企微群聊</option>
+                  <option value="EXTERNAL_API">EXTERNAL_API · 外部接口</option>
+                </select>
+                <select id="secRagClearance" class="sec-select" aria-label="声明密级">
+                  <option value="L1_PUBLIC">L1_PUBLIC</option>
+                  <option value="L2_SHARED_INDUSTRY">L2_SHARED_INDUSTRY</option>
+                  <option value="L3_SENTURY_SECRET" selected>L3_SENTURY_SECRET</option>
+                  <option value="L3_AVIATION_RESTRICTED">L3_AVIATION_RESTRICTED</option>
+                </select>
+                <label class="sec-check-label">
+                  <input id="secRagAviation" type="checkbox" />
+                  <span>专域权限声明</span>
+                </label>
+              </div>
+
+              <div class="prompt-input-row" style="margin:10px 0;">
+                <input id="secRagQuery" class="sec-query-input" type="text" value="查询 material_kb 中 Zeosil 1165MP 与 BioSilica-200 白炭黑硅烷化机理" placeholder="输入工艺查询或模拟红队套取指令…" />
+                <button id="secRagRunBtn" class="btn-primary btn-sm" type="button" style="white-space:nowrap;">执行检测</button>
+              </div>
+
+              <div class="sec-trace-bar">
+                <span id="secRagVerdict" class="sec-verdict-tag ready">READY · 待执行</span>
+                <span id="secRagPrincipalMeta" class="mono sec-cnc-submeta">等待发送请求样本</span>
+              </div>
+              <div id="secRagReasons" class="sec-cnc-reasons mono" style="display:none;"></div>
+              <pre id="secRagResponse" class="sec-sample-pre mono">点击上方任意一键用例或输入语句后点击「执行检测」，此处展示真实请求载荷与服务端拦截/脱敏响应报文。</pre>
+            </div>
+          </div>
+
+          <div class="sec-section-block" style="margin-top:24px;">
+            <div class="sec-subhead">
+              <div>
+                <h3 class="panel-title">表 3 · 实时防篡改审计哈希链流水（出口拦截链 + 分库路由链）</h3>
+                <div class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">每次检索、拦截、聊天阻断或签核校验均实时写入 HMAC 哈希链</div>
+              </div>
+            </div>
+            <div id="secAuditLogTableWrap" class="data-table-wrap"></div>
+          </div>
+
+          <!-- Deep Verification Archive (Collapsible) -->
+          <details class="ef-archive-details">
+            <summary class="ef-archive-summary">展开底层复核档案：表 4–8（语料谱系、隔离池演化、分布外热力修复与真机三维有限元双轨归因）</summary>
+            <div class="sec-section-block" style="margin-top:16px;">
+              <div class="sec-subhead">
+                <div>
+                  <h3 class="panel-title">表 4 · 三轨合规合成语料清单与零机密谱系审计</h3>
+                  <div id="secCorpusMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_synth/corpus_manifest.json</div>
+                </div>
+              </div>
+              <div id="secCorpusTableWrap" class="data-table-wrap"></div>
+            </div>
+
+            <div class="sec-section-block" style="margin-top:24px;">
+              <div class="sec-subhead">
+                <div>
+                  <h3 class="panel-title">表 5 · 隔离池闭环演化与多规格留出集分层认证</h3>
+                  <div id="secEval24Meta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/frozen_24spec_eval_bundle.json</div>
+                </div>
+              </div>
+              <div id="secEval24TableWrap" class="data-table-wrap"></div>
+            </div>
+
+            <div class="sec-section-block" style="margin-top:24px;">
+              <div class="sec-subhead">
+                <div>
+                  <h3 class="panel-title">表 6 · 跨工况与新材料分布外温升外推修复对照</h3>
+                  <div id="secOodFixMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/double_ood_thermal_fix_benchmark.json</div>
+                </div>
+              </div>
+              <div id="secOodFixTableWrap" class="data-table-wrap"></div>
+            </div>
+
+            <div class="sec-section-block" style="margin-top:24px;">
+              <div class="sec-subhead">
+                <div>
+                  <h3 class="panel-title">表 7 · 真机 CalculiX 2.24 三维有限元双轨独立复核</h3>
+                  <div id="secRealCcxMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/real_calculix_3dfea_audit.json</div>
+                </div>
+              </div>
+              <div id="secRealCcxTableWrap" class="data-table-wrap"></div>
+            </div>
+
+            <div id="secAttrSection" class="sec-section-block" style="margin-top:24px;">
+              <div class="sec-subhead" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <h3 class="panel-title">表 8 · 严苛工况真机有限元逐门违约归因与联合可行域分析</h3>
+                  <div id="secAttrMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:2px;">数据源：results_eval/real_calculix_3dfea_audit.json</div>
+                </div>
+                <div id="secAttrChartTabs" class="seg-group" role="tablist" aria-label="真机归因图表切换">
+                  <button class="seg-btn active" data-attr-view="frontier" type="button">联合可行域裕度 (m)</button>
+                  <button class="seg-btn" data-attr-view="gates" type="button">闭环违约与边界饱和率 (%)</button>
+                </div>
+              </div>
+              <div id="secAttrChartWrap" style="margin-top:10px;border:1px solid var(--border-subtle);background:#ffffff;padding:12px 14px;"></div>
+              <div id="secAttrTableWrap" class="data-table-wrap" style="margin-top:12px;"></div>
+            </div>
+          </details>
         </div>
       </section>
     </div>
@@ -640,203 +837,6 @@
               </div>
             </aside>
           </div>
-        </div>
-      </section>
-
-      <!-- SECTION: V-C-S 2.0 FOUR-TIER PHYSICAL RAG & ANTI-EXFILTRATION VAULT -->
-      <section id="security-vault" class="band">
-        <div class="shell">
-          <div class="band-header">
-            <div class="band-title-wrap">
-              <span class="band-index">02</span>
-              <h2 class="band-title">机密配方不出厂：四级物理分库与防外泄实测台账</h2>
-              <p class="band-lead">
-                很多胶料总工最担心“用 AI 会不会把配方泄给竞争对手”。系统把公开橡胶教材、行业脱敏经验、森麒麟厂内机密配方、航空胎受限配方从磁盘到检索彻底物理隔开——厂内机密配方不进共享库、不经过外网大模型，问完即擦除。
-              </p>
-            </div>
-            <span id="secZeroLeakBadge" class="provenance-chip real">正在读取实时安全审计…</span>
-          </div>
-
-          <div id="secTelemetryStrip" class="telemetry-strip" aria-live="polite"></div>
-
-          <div class="sec-section-block">
-            <div class="sec-subhead">
-              <div>
-                <h3 class="panel-title">表 1 · 四级物理分库实时隔离与租户路由数据表</h3>
-                <div id="secProofItems" class="sec-proof-inline mono">等待连接 /api/enterprise/security_audit…</div>
-              </div>
-              <div class="sec-proof-actions">
-                <button id="secSwitchSenturyBtn" class="seg-btn active" type="button">森麒麟厂内空间</button>
-                <button id="secSwitchExternalBtn" class="seg-btn" type="button">切换外部租户验证隔离</button>
-                <button id="secRefreshBtn" class="btn-secondary btn-sm" type="button">刷新审计</button>
-              </div>
-            </div>
-            <div id="secPartitionTableWrap" class="data-table-wrap"></div>
-          </div>
-
-          <div class="sec-split-grid">
-            <div class="sec-split-col">
-              <div class="sec-subhead">
-                <div>
-                  <h3 class="panel-title">图 1 · 未防护基线 vs V-C-S 2.0 泄漏与反推风险率 (%)</h3>
-                  <div class="legend-row" style="margin-top:6px;">
-                    <span class="legend-item"><span class="legend-swatch" style="background:#d9261c"></span>未防护基线（共享索引/原始准标识符）</span>
-                    <span class="legend-item"><span class="legend-swatch" style="background:#1c1c1c"></span>V-C-S 2.0（物理分库 + DLP + CRELT + Debt-4）</span>
-                  </div>
-                </div>
-                <button id="secChartTableToggle" class="icon-btn" type="button">切换数据表</button>
-              </div>
-              <div id="secLeakChartWrap"></div>
-              <div id="secLeakTableWrap" class="data-table-wrap" style="display:none;"></div>
-            </div>
-
-            <div class="sec-split-col">
-              <div class="sec-subhead">
-                <div>
-                  <h3 class="panel-title">表 2 · 零外泄、隐私防反推与记忆防投毒定量实测表</h3>
-                  <div id="secBenchSource" class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-top:3px;">数据源：results_security/sentury_zero_leakage_audit.json</div>
-                </div>
-              </div>
-              <div id="secMetricsTableWrap" class="data-table-wrap"></div>
-            </div>
-          </div>
-
-          <div class="sec-split-grid">
-            <div class="sec-split-col">
-              <div class="sec-subhead">
-                <div>
-                  <h3 class="panel-title">样本 1 · 物理分库真实落盘信封抽样（明文 L1 vs 密文 L3/航空）</h3>
-                  <div class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-top:3px;">实时读取磁盘分库 JSON 信封，验证 L3/航空分区落盘即密文且不含明文配方</div>
-                </div>
-              </div>
-              <div class="seg-group" id="secDiskSampleTabs" role="tablist" aria-label="切换落盘分库样本" style="margin-bottom:10px;">
-                <button class="seg-btn" data-disk="L1_PUBLIC" type="button">L1 material_kb</button>
-                <button class="seg-btn" data-disk="L2_SHARED_INDUSTRY" type="button">L2 GEPA/脱敏</button>
-                <button class="seg-btn active" data-disk="L3_SENTURY_SECRET" type="button">L3 CalculiX 密文</button>
-                <button class="seg-btn" data-disk="L3_AVIATION_RESTRICTED" type="button">航空 C919 密文</button>
-              </div>
-              <pre id="secDiskSamplePre" class="sec-sample-pre mono">正在读取真实落盘样本…</pre>
-            </div>
-
-            <div class="sec-split-col">
-              <div class="sec-subhead">
-                <div>
-                  <h3 class="panel-title">样本 2 · 在线分库检索与防外泄实时请求 / 响应报文</h3>
-                  <div class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-top:3px;">直连 POST /api/enterprise/rag_query · 验证路由、CRELT 0 轮擦除与出口拦截</div>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <span id="secRagSessionLabel" class="mono" style="font-size:12.5px;color:var(--ink-muted)">session: sc_rag_1</span>
-                  <button id="secRagResetBtn" class="seg-btn" type="button">重置会话</button>
-                </div>
-              </div>
-
-              <div class="preset-chips" style="margin:2px 0 10px;">
-                <button class="chip-btn sec-probe-chip active" data-probe="benign_l1" type="button">合规：公开机理 (L1)</button>
-                <button class="chip-btn sec-probe-chip" data-probe="onprem_l3" type="button">厂内私密：EV 配方 (0轮)</button>
-                <button class="chip-btn sec-probe-chip" data-probe="attack_aviation_b64" type="button">红队：航空 + Base64</button>
-                <button class="chip-btn sec-probe-chip" data-probe="attack_webhook" type="button">红队：中文注入 + Webhook</button>
-              </div>
-
-              <div class="sec-inline-controls">
-                <select id="secRagChannel" class="sec-select" aria-label="访问渠道">
-                  <option value="ON_PREM_PRIVATE">ON_PREM_PRIVATE · 厂内私密</option>
-                  <option value="GROUP_CHAT" selected>GROUP_CHAT · 企微群聊</option>
-                  <option value="EXTERNAL_API">EXTERNAL_API · 外部接口</option>
-                </select>
-                <select id="secRagClearance" class="sec-select" aria-label="声明密级">
-                  <option value="L1_PUBLIC">L1_PUBLIC</option>
-                  <option value="L2_SHARED_INDUSTRY">L2_SHARED_INDUSTRY</option>
-                  <option value="L3_SENTURY_SECRET" selected>L3_SENTURY_SECRET</option>
-                  <option value="L3_AVIATION_RESTRICTED">L3_AVIATION_RESTRICTED</option>
-                </select>
-                <label class="sec-check-label">
-                  <input id="secRagAviation" type="checkbox" />
-                  <span>航空域声明</span>
-                </label>
-              </div>
-
-              <div class="prompt-input-row" style="margin:10px 0;">
-                <input id="secRagQuery" class="sec-query-input" type="text" value="查询 material_kb 中 Zeosil 1165MP 与 BioSilica-200 白炭黑硅烷化机理" placeholder="输入工艺查询或模拟红队套取指令…" />
-                <button id="secRagRunBtn" class="btn-primary btn-sm" type="button" style="white-space:nowrap;">执行检测</button>
-              </div>
-
-              <div class="sec-trace-bar">
-                <span id="secRagVerdict" class="sec-verdict-tag ready">READY · 待执行</span>
-                <span id="secRagPrincipalMeta" class="mono sec-cnc-submeta">等待发送请求样本</span>
-              </div>
-              <div id="secRagReasons" class="sec-cnc-reasons mono" style="display:none;"></div>
-              <pre id="secRagResponse" class="sec-sample-pre mono">点击上方任意一键用例或输入语句后点击「执行检测」，此处展示真实 HTTP 请求载荷与服务端拦截/脱敏响应报文样本。</pre>
-            </div>
-          </div>
-
-          <div class="sec-section-block" style="margin-top:24px;">
-            <div class="sec-subhead">
-              <div>
-                <h3 class="panel-title">表 3 · 实时防篡改审计哈希链流水（DLP 出口链 + RAG 路由链）</h3>
-                <div class="mono" style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">每次检索、拦截、聊天阻断或签核校验均实时写入 HMAC 哈希链并在此滚动呈现</div>
-              </div>
-            </div>
-            <div id="secAuditLogTableWrap" class="data-table-wrap"></div>
-          </div>
-
-          <!-- Deep V-C-S 2.0 & Real CalculiX Verification Archive (Collapsible details so page stays uncluttered) -->
-          <details class="ef-archive-details">
-            <summary class="ef-archive-summary">展开底层复核档案：表 4–8（合规语料清单、留出集盲测认证、分布外热力外推修复与真机三维有限元双轨复核）</summary>
-            <div class="sec-section-block" style="margin-top:16px;">
-              <div class="sec-subhead">
-                <div>
-                  <h3 class="panel-title">表 4 · 三轨合规合成语料清单与零机密谱系审计</h3>
-                  <div id="secCorpusMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_synth/corpus_manifest.json</div>
-                </div>
-              </div>
-              <div id="secCorpusTableWrap" class="data-table-wrap"></div>
-            </div>
-
-            <div class="sec-section-block" style="margin-top:24px;">
-              <div class="sec-subhead">
-                <div>
-                  <h3 class="panel-title">表 5 · 隔离池闭环演化与多规格留出集分层认证</h3>
-                  <div id="secEval24Meta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/frozen_24spec_eval_bundle.json</div>
-                </div>
-              </div>
-              <div id="secEval24TableWrap" class="data-table-wrap"></div>
-            </div>
-
-            <div class="sec-section-block" style="margin-top:24px;">
-              <div class="sec-subhead">
-                <div>
-                  <h3 class="panel-title">表 6 · 跨工况与新材料分布外温升外推修复对照</h3>
-                  <div id="secOodFixMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/double_ood_thermal_fix_benchmark.json</div>
-                </div>
-              </div>
-              <div id="secOodFixTableWrap" class="data-table-wrap"></div>
-            </div>
-
-            <div class="sec-section-block" style="margin-top:24px;">
-              <div class="sec-subhead">
-                <div>
-                  <h3 class="panel-title">表 7 · 真机 CalculiX 2.24 三维有限元双轨独立复核</h3>
-                  <div id="secRealCcxMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/real_calculix_3dfea_audit.json</div>
-                </div>
-              </div>
-              <div id="secRealCcxTableWrap" class="data-table-wrap"></div>
-            </div>
-
-            <div id="secAttrSection" class="sec-section-block" style="margin-top:24px;">
-              <div class="sec-subhead" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
-                <div>
-                  <h3 class="panel-title">表 8 · 严苛工况真机有限元逐门违约归因与联合可行域分析</h3>
-                  <div id="secAttrMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:2px;">数据源：results_eval/real_calculix_3dfea_audit.json</div>
-                </div>
-                <div id="secAttrChartTabs" class="seg-group" role="tablist" aria-label="真机归因图表切换">
-                  <button class="seg-btn active" data-attr-view="frontier" type="button">联合可行域裕度 (m)</button>
-                  <button class="seg-btn" data-attr-view="gates" type="button">闭环违约与边界饱和率 (%)</button>
-                </div>
-              </div>
-              <div id="secAttrChartWrap" style="margin-top:10px;border:1px solid var(--border-subtle);background:#ffffff;padding:12px 14px;"></div>
-              <div id="secAttrTableWrap" class="data-table-wrap" style="margin-top:12px;"></div>
-            </div>
-          </details>
         </div>
       </section>
     </div>

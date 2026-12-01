@@ -1946,20 +1946,50 @@
   }
 
   // =========================================================================
-  // CHANNEL 5: 橡胶与轮胎专属数据集及评测体系 (RUBBER-FIRST CATALOG + LIVE SAMPLES)
+  // CHANNEL 5: 橡胶与轮胎专属数据集、老师傅经验沉淀及保密安全体系
   // =========================================================================
   function renderDatasetsChannel() {
     const root = $("#datasetsRoot");
     if (!root || !REPORT.datasets_and_eval) return;
     const ds = REPORT.datasets_and_eval;
     const catalog = ds.rubber_catalog || [];
+    const craft = ds.craftsman_pipeline || [];
+    const mod = ds.modality_statement || {};
+    const secMetrics = ds.security_visual_metrics || [];
+    const secPillars = ds.security_four_pillars || [];
 
     root.innerHTML = `
-      <!-- 4.1 橡胶与轮胎数据集总清单（一共做了多少条、是什么形式、包含什么数据） -->
+      <!-- 4.1 老师傅手工经验如何沉淀为标准数据集（四步转化机制） -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">4.1 橡胶与轮胎数据集总清单</span>
+            <span class="ef-step-tag mono">4.1 隐性经验资产化 · 老师傅手工经验如何转化为标准数据集</span>
+            <h3 class="ef-h3">把资深工程师的调方直觉与现场记录，沉淀为“去敏、可验证、可复用”的企业数据资产</h3>
+          </div>
+        </div>
+
+        <div class="ef-workflow-grid">
+          ${craft.map((c) => `
+            <div class="ef-wf-step">
+              <div class="ef-wf-num mono">${esc(c.step)}</div>
+              <h4 class="ef-h4">${esc(c.title)}</h4>
+              <div style="font-size:13.5px;font-weight:700;color:var(--accent-primary);line-height:1.5;">${esc(c.source)}</div>
+              <p class="ef-wf-desc">${esc(c.how)}</p>
+              <div class="ef-wf-io mono">产出：${esc(c.output)}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="ef-insight-note" style="margin-top:20px;">
+          <strong>${esc(mod.title || "数据模态边界说明")}：</strong>${esc(mod.summary || "")}
+        </div>
+      </div>
+
+      <!-- 4.2 橡胶与轮胎数据集总清单（一共做了多少条、是什么形式、包含什么数据） -->
+      <div class="ef-subblock">
+        <div class="ef-subhead">
+          <div>
+            <span class="ef-step-tag mono">4.2 橡胶与轮胎数据集总清单</span>
             <h3 class="ef-h3">面向轮胎研发与车间制造构建的六类核心数据资产</h3>
             <p class="ef-lead-sm">每一类均明确列示样本条数、标准文件格式、涵盖的橡胶轮胎具体内容及工程用途：</p>
           </div>
@@ -1990,11 +2020,11 @@
         </div>
       </div>
 
-      <!-- 4.2 真实橡胶数据样本浏览器（点击切换直接看数据长什么样） -->
+      <!-- 4.3 真实橡胶数据样本浏览器（点击切换直接看数据长什么样） -->
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">4.2 数据集真实样本预览</span>
+            <span class="ef-step-tag mono">4.3 数据集真实样本预览</span>
             <h3 class="ef-h3">点选任意一类橡胶数据集，直接查看数据结构与真实样本条目</h3>
           </div>
         </div>
@@ -2009,11 +2039,11 @@
         <div id="dsSampleStage"></div>
       </div>
 
-      <!-- 4.3 轮胎专属评测集成绩（隔离留出盲测 + 真机三维有限元双轨复核） -->
+      <!-- 4.4 轮胎专属评测集成绩（隔离留出盲测 + 真机三维有限元双轨复核） -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">4.3 轮胎跨规格盲测与真机三维有限元评测成绩</span>
+            <span class="ef-step-tag mono">4.4 轮胎跨规格盲测与真机三维有限元评测成绩</span>
             <h3 class="ef-h3">以隔离规格盲测与真机有限元求解检验配方与工艺模型的可靠性</h3>
           </div>
         </div>
@@ -2072,7 +2102,7 @@
           </div>
         </div>
 
-        <!-- 4.4 跨行业公开基准附录（折叠保留，供跨领域技术评估按需查阅） -->
+        <!-- 跨行业公开基准附录（默认折叠） -->
         <details class="ef-archive-details">
           <summary class="ef-archive-summary">展开附录：跨行业公开工业基准验证（含 Mendeley 硫化天然胶及 UCI / OpenML / NASA 公开对照）</summary>
           <div class="data-table-wrap" style="margin-top:16px;">
@@ -2096,6 +2126,67 @@
           </div>
         </details>
       </div>
+
+      <!-- 4.5 数据保密与配方防外泄体系（一图看懂：未防护 vs 本系统 6 项核心安全风险对比） -->
+      <div class="ef-subblock">
+        <div class="ef-subhead">
+          <div>
+            <span class="ef-step-tag mono">4.5 配方数据保密与零外泄安全体系 · 一图读懂</span>
+            <h3 class="ef-h3">四道物理与算法防线：确保厂内核心配方“不出厂、不入共享训练、不可反推、不越权下发”</h3>
+            <p class="ef-lead-sm">管理层看左侧六项攻防对比图即可一目了然，信息安全与研发专家可结合右侧四道防线与下方在线实时分库台账逐项核验：</p>
+          </div>
+        </div>
+
+        <div class="ef-stage-grid" style="margin-bottom:28px;">
+          ${secPillars.map((p, idx) => `
+            <div class="ef-stage-col ${idx === 0 ? "ef-stage-active" : ""}">
+              <div class="ef-kicker mono">${esc(p.code)}</div>
+              <h4 class="ef-h4">${esc(p.title)}</h4>
+              <div class="mono" style="font-size:16px;font-weight:700;color:var(--accent-primary);margin:10px 0 8px;">${esc(p.metric)}</div>
+              <p class="ef-stage-desc">${esc(p.desc)}</p>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="ef-two-col">
+          <div class="ef-col-panel">
+            <div class="ef-panel-head">
+              <h4 class="ef-h4">六大核心安全风险实测对比（越低越安全，%）</h4>
+              <div class="chart-legend" style="margin:0;">
+                <span class="legend-item"><span class="legend-swatch" style="background:#d9261c"></span>未防护常规大模型方案</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#1c1c1c"></span>本平台防护后实测</span>
+              </div>
+            </div>
+            <div id="dsSecCompareChart" class="svg-chart-wrap">
+              ${buildSecurityCompareSvg(secMetrics)}
+            </div>
+          </div>
+
+          <div class="ef-col-panel">
+            <div class="ef-panel-head">
+              <h4 class="ef-h4">六项安全指标白话解读与实测证据</h4>
+              <span class="mono ef-badge-subtle">全部通过红队攻防审计</span>
+            </div>
+            <div class="data-table-wrap">
+              <table class="audit-table ef-table-lg">
+                <thead>
+                  <tr><th>安全防护场景</th><th>未防护</th><th>本平台</th><th>工程实测说明</th></tr>
+                </thead>
+                <tbody>
+                  ${secMetrics.map((m) => `
+                    <tr>
+                      <td><strong>${esc(m.name)}</strong></td>
+                      <td class="num-col" style="color:var(--status-fail);font-weight:700;">${m.baseline_pct.toFixed(1)}%</td>
+                      <td class="num-col" style="color:var(--status-pass);font-weight:700;">${m.defended_pct.toFixed(1)}%</td>
+                      <td>${esc(m.plain_note)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     `;
 
     $$("#dsSampleTabs .ef-pill", root).forEach((btn) => {
@@ -2107,6 +2198,34 @@
     });
 
     updateDsSampleStage();
+  }
+
+  function buildSecurityCompareSvg(items) {
+    if (!items || !items.length) return "";
+    const rowH = 54;
+    const pad = { l: 220, r: 74, t: 18, b: 18 };
+    const w = 640;
+    const h = pad.t + pad.b + items.length * rowH;
+    const pw = w - pad.l - pad.r;
+
+    const rows = items.map((it, i) => {
+      const y = pad.t + i * rowH;
+      const bwBase = (Math.max(0, Math.min(100, it.baseline_pct)) / 100) * pw;
+      const bwDef = Math.max(3, (Math.max(0, Math.min(100, it.defended_pct)) / 100) * pw);
+      const label = it.name.length > 16 ? it.name.slice(0, 15) + "…" : it.name;
+      return `
+        <text x="${pad.l - 12}" y="${y + 24}" text-anchor="end" font-size="13.5" font-weight="700" fill="#141414" font-family="var(--font-sans)">${esc(label)}</text>
+        <rect x="${pad.l}" y="${y + 6}" width="${pw}" height="12" fill="#eceae3" rx="1"/>
+        <rect x="${pad.l}" y="${y + 6}" width="${bwBase.toFixed(1)}" height="12" fill="#d9261c" rx="1"/>
+        <text x="${(pad.l + bwBase + 8).toFixed(1)}" y="${y + 16}" font-size="12" font-weight="700" fill="#d9261c" font-family="var(--font-mono)">${it.baseline_pct.toFixed(0)}%</text>
+
+        <rect x="${pad.l}" y="${y + 24}" width="${pw}" height="12" fill="#eceae3" rx="1"/>
+        <rect x="${pad.l}" y="${y + 24}" width="${bwDef.toFixed(1)}" height="12" fill="${it.defended_pct <= 15 ? "#1b6e4a" : "#1c1c1c"}" rx="1"/>
+        <text x="${(pad.l + bwDef + 8).toFixed(1)}" y="${y + 34}" font-size="12.5" font-weight="700" fill="#1b6e4a" font-family="var(--font-mono)">${it.defended_pct.toFixed(1)}%</text>
+      `;
+    }).join("");
+
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="六大安全风险防护前后对比柱状图">${rows}</svg>`;
   }
 
   function updateDsSampleStage() {
