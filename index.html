@@ -236,10 +236,10 @@
               <span class="band-index">核心算法</span>
               <h2 class="band-title">EvoRL 物理自进化架构与多维度商业软件对标基准</h2>
               <p class="band-lead">
-                系统阐述 EvoRL 从固定先验规则到物理自进化与产线闭环联控的演进机制，并在 32 项跨规格研发任务、LLM 物理公式进化、960 轮新材料双头消融、120 场产线闭环控制及 720 场全厂产能压力测试中，与西门子、默克、达索、霍尼韦尔、艾斯本等主流工业软件进行定量对标。
+                系统阐述 EvoRL 从固定先验规则到物理自进化与产线闭环联控的演进机制，并面向多规格研发寻优、物理先验进化、开放新材料优化、产线闭环控制及在线状态观测等场景，与主流商业工业软件和前沿算法开展系统定量对标。
               </p>
             </div>
-            <span class="provenance-chip real">FA@1 32/32 (100%) · MaxReg 0.01% · 100% ISS</span>
+            <span class="provenance-chip real">多规格首轮收敛 · 历史零退化 · 闭环稳态认证</span>
           </div>
           <div id="col3Root"></div>
         </div>
@@ -286,10 +286,10 @@
               <span class="band-index">数据评测</span>
               <h2 class="band-title">多源数据集建设与分级评测验证体系</h2>
               <p class="band-lead">
-                构建涵盖公开工业实测数据集、三轨合规合成语料库、24 规格留出盲测集与真实 CalculiX 2.24 三维有限元双轨复核的四层验证框架，在确保厂内机密数据零入训的前提下，客观检验模型的预测泛化与工程可行性。
+                构建涵盖公开工业实测数据集、零机密多轨合规语料库、隔离留出盲测集与真机三维有限元双轨复核的分级验证框架，在保障厂内机密数据零入训的前提下，客观检验模型的预测泛化与工程可行性。
               </p>
             </div>
-            <span class="provenance-chip real">65,619 公开实测 · 4,553 三轨语料 · 960 盲测 · 816 真机有限元</span>
+            <span class="provenance-chip real">多源公开实测 · 零机密三轨语料 · 留出集盲测 · 真机有限元复核</span>
           </div>
           <div id="datasetsRoot"></div>
         </div>
@@ -308,7 +308,7 @@
               <span class="band-index">01</span>
               <h2 class="band-title">一句话配方与工艺联算工作台</h2>
               <p class="band-lead">
-                输入性能指标或调节工艺参数，秒级同步算出 19 维配方、2D 断面温度应力与 8 项安全边界，替代反复人工试配。
+                输入目标性能指标或调节关键工艺参数，秒级同步输出胶料配方方案、2D 断面温度应力分布及多项安全约束校验，替代反复人工试配。
               </p>
             </div>
             <span id="promptApiBadge" class="provenance-chip real">秒级联算引擎就绪</span>
@@ -326,8 +326,8 @@
             <!-- Left: Interactive Sliders + Trace -->
             <div class="panel">
               <div class="panel-head">
-                <h3 class="panel-title">19 维核心可控参数</h3>
-                <span id="simLatencyLabel" class="mono" style="font-size:13px;color:var(--ink-secondary)">0.91 s</span>
+                <h3 class="panel-title">核心可控配方与工艺参数（可按需扩展）</h3>
+                <span id="simLatencyLabel" class="mono" style="font-size:13px;color:var(--ink-secondary)">秒级响应</span>
               </div>
               <div class="panel-body">
                 <div class="slider-item">
@@ -382,11 +382,11 @@
               </div>
             </div>
 
-            <!-- Right: 8 Frozen Redlines -->
+            <!-- Right: Multi-Constraint Safety Redlines -->
             <div class="panel">
               <div class="panel-head">
-                <h3 class="panel-title">8 道冻结物理红线校验</h3>
-                <span id="redlineSummaryBadge" class="badge-pass">8/8 全部达标</span>
+                <h3 class="panel-title">多约束物理安全红线校验</h3>
+                <span id="redlineSummaryBadge" class="badge-pass">全部达标</span>
               </div>
               <div class="panel-body">
                 <div id="redlineList" class="redline-list"></div>
@@ -412,7 +412,7 @@
                 一眼定位密炼到硫化的温升根因，自动输出西门子、汇川、罗克韦尔可直接导入的带联锁代码，4 类注入异常全拦截。
               </p>
             </div>
-            <span class="provenance-chip real">4/4 故障拦截 · 2 ms 硬件回退</span>
+            <span class="provenance-chip real">异常注入全拦截 · 毫秒级硬件回退保护</span>
           </div>
 
           <div id="causalStrip" class="causal-strip"></div>
@@ -434,7 +434,7 @@
 
               <div class="panel-body" style="border-top:1px solid var(--border-subtle);margin-top:16px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong style="font-size:14.5px;">故障注入校验（4/4 自动拦截）</strong>
+                  <strong style="font-size:14.5px;">故障注入安全校验（自动拦截）</strong>
                   <span class="badge-pass">语法树 + 区间包络 + 硬联锁</span>
                 </div>
                 <div id="advFaultButtons" class="adv-grid"></div>
@@ -481,12 +481,12 @@
           <div class="band-header">
             <div class="band-title-wrap">
               <span class="band-index">03</span>
-              <h2 class="band-title">3D 有限元交互视口与 7 类规格方案</h2>
+              <h2 class="band-title">3D 有限元交互视口与多规格方案总览</h2>
               <p class="band-lead">
-                单次 0.91 秒完成 7 段热力耦合计算，覆盖轿车到电动重卡 7 类规格，可在浏览器直接旋转检查温度与应力场。
+                秒级完成全链路多物理场热力耦合求解，支持乘用、新能源、高载及重载商用车等多类轮胎规格，可在浏览器直接旋转检查温度、应力与剪切场分布。
               </p>
             </div>
-            <span class="provenance-chip real">单次 0.91 s · 8 规格全周 3D</span>
+            <span class="provenance-chip real">秒级热力耦合 · 全周 3D 有限元</span>
           </div>
 
           <div class="cae-mode-bar">
@@ -502,8 +502,8 @@
             <div class="cae-viewport-box">
               <div id="cae3dPane" style="display:flex;flex-direction:column;flex:1;">
                 <div class="panel-head">
-                  <span class="panel-title">全周 360° 3D 有限元节点场（8,352 节点 · 7,168 C3D8 单元 · 支持 8 规格切换）</span>
-                  <span class="mono" style="font-size:13px;color:var(--ink-secondary)">SRI-C3D8 · 6 物理场</span>
+                  <span class="panel-title">全周 360° 高保真 3D 有限元节点场（自适应网格 · 多规格即时切换）</span>
+                  <span class="mono" style="font-size:13px;color:var(--ink-secondary)">3D FEA · 多物理场</span>
                 </div>
                 <iframe id="caeIframe" class="cae-iframe" title="Sentury Full-360° 3D C3D8 Finite Element Workbench" src="catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/sentury_3d_cae_interactive_viewer.html?v=full3d" loading="lazy"></iframe>
               </div>
@@ -512,8 +512,8 @@
                 <div class="panel-head" style="flex-wrap:wrap;">
                   <div id="caeShotTabs" class="seg-group">
                     <button class="seg-btn active" data-shot="ev20" type="button">EV 20 寸四场联立</button>
-                    <button class="seg-btn" data-shot="all7" type="button">7 大规格 3D 剖面群</button>
-                    <button class="seg-btn" data-shot="aero21" type="button">21 寸优化前后对比</button>
+                    <button class="seg-btn" data-shot="all7" type="button">多规格 3D 剖面群</button>
+                    <button class="seg-btn" data-shot="aero21" type="button">高载规格优化前后对比</button>
                     <button class="seg-btn" data-shot="bo" type="button">优化迭代演进</button>
                   </div>
                   <div style="display:flex;gap:6px;align-items:center;">
@@ -530,11 +530,11 @@
               </div>
             </div>
 
-            <!-- Right: Clickable 7-Spec Inspector -->
+            <!-- Right: Clickable Multi-Spec Inspector -->
             <div class="panel">
               <div class="panel-head">
-                <h3 class="panel-title">7 类规格方案与 11 组分胶料</h3>
-                <span id="specElapsedBadge" class="mono" style="font-size:13px;color:var(--status-pass)">0.91 s · 0 违约</span>
+                <h3 class="panel-title">典型规格方案与核心胶料体系</h3>
+                <span id="specElapsedBadge" class="mono" style="font-size:13px;color:var(--status-pass)">秒级求解 · 全约束通过</span>
               </div>
               <div class="panel-body">
                 <div id="specPills" class="spec-pills"></div>
@@ -781,11 +781,11 @@
 
           <!-- Deep V-C-S 2.0 & Real CalculiX Verification Archive (Collapsible details so page stays uncluttered) -->
           <details class="ef-archive-details">
-            <summary class="ef-archive-summary">展开底层复核档案：表 4–8（三轨语料、双 24 规格留出集、双 OOD 修复与 816 次真实 CalculiX 2.24 双轨实算）</summary>
+            <summary class="ef-archive-summary">展开底层复核档案：表 4–8（合规语料清单、留出集盲测认证、分布外热力外推修复与真机三维有限元双轨复核）</summary>
             <div class="sec-section-block" style="margin-top:16px;">
               <div class="sec-subhead">
                 <div>
-                  <h3 class="panel-title">表 4 · V-C-S 2.0 三轨合成语料清单与 DS-01 零梯度谱系</h3>
+                  <h3 class="panel-title">表 4 · 三轨合规合成语料清单与零机密谱系审计</h3>
                   <div id="secCorpusMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_synth/corpus_manifest.json</div>
                 </div>
               </div>
@@ -795,7 +795,7 @@
             <div class="sec-section-block" style="margin-top:24px;">
               <div class="sec-subhead">
                 <div>
-                  <h3 class="panel-title">表 5 · 隔离池 CHE-RD 闭环演化与双 24 规格留出集 L0–L3 认证（960 场配对仿真）</h3>
+                  <h3 class="panel-title">表 5 · 隔离池闭环演化与多规格留出集分层认证</h3>
                   <div id="secEval24Meta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/frozen_24spec_eval_bundle.json</div>
                 </div>
               </div>
@@ -805,7 +805,7 @@
             <div class="sec-section-block" style="margin-top:24px;">
               <div class="sec-subhead">
                 <div>
-                  <h3 class="panel-title">表 6 · 双 OOD 温升外推发散修复对照（597 条真实 CalculiX 7 阶段 3D FEA 求解）</h3>
+                  <h3 class="panel-title">表 6 · 跨工况与新材料分布外温升外推修复对照</h3>
                   <div id="secOodFixMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/double_ood_thermal_fix_benchmark.json</div>
                 </div>
               </div>
@@ -815,7 +815,7 @@
             <div class="sec-section-block" style="margin-top:24px;">
               <div class="sec-subhead">
                 <div>
-                  <h3 class="panel-title">表 7 · 真实 CalculiX 2.24 7 阶段 3D FEA 双轨独立复核（816 次实算）</h3>
+                  <h3 class="panel-title">表 7 · 真机 CalculiX 2.24 三维有限元双轨独立复核</h3>
                   <div id="secRealCcxMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">数据源：results_eval/real_calculix_3dfea_audit.json</div>
                 </div>
               </div>
@@ -825,12 +825,12 @@
             <div id="secAttrSection" class="sec-section-block" style="margin-top:24px;">
               <div class="sec-subhead" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
                 <div>
-                  <h3 class="panel-title">表 8 · 难啃规格 SPEC_03 / SPEC_04 真实 CalculiX 2.24 逐门违约归因（344 次 3D FEA 实算）</h3>
+                  <h3 class="panel-title">表 8 · 严苛工况真机有限元逐门违约归因与联合可行域分析</h3>
                   <div id="secAttrMeta" class="mono" style="font-size:12px;color:var(--ink-muted);margin-top:2px;">数据源：results_eval/real_calculix_3dfea_audit.json</div>
                 </div>
-                <div id="secAttrChartTabs" class="seg-group" role="tablist" aria-label="SPEC_03 与 SPEC_04 真机归因图表切换">
-                  <button class="seg-btn active" data-attr-view="frontier" type="button">19 维嵌套可行域裕度 (m)</button>
-                  <button class="seg-btn" data-attr-view="gates" type="button">Track 2 违约与饱和率 (%)</button>
+                <div id="secAttrChartTabs" class="seg-group" role="tablist" aria-label="真机归因图表切换">
+                  <button class="seg-btn active" data-attr-view="frontier" type="button">联合可行域裕度 (m)</button>
+                  <button class="seg-btn" data-attr-view="gates" type="button">闭环违约与边界饱和率 (%)</button>
                 </div>
               </div>
               <div id="secAttrChartWrap" style="margin-top:10px;border:1px solid var(--border-subtle);background:#ffffff;padding:12px 14px;"></div>

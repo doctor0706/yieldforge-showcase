@@ -101,15 +101,15 @@
       pMount.innerHTML = `
         <div class="ef-portal-grid">
           <div class="ef-portal-col">
-            <div class="ef-kicker">专题一 · 核心工程交付模块</div>
+            <div class="ef-kicker">专题一 · 核心工程交付</div>
             <h3 class="ef-portal-title">跨规格轮胎配方、断面结构与制造工艺协同交付</h3>
             <p class="ef-portal-desc">
-              围绕成熟规格向新能源、高载荷及重载商用车规格扩展的研发流程，直接交付可直接用于试制与量产设定的 14 组分胶料配方单（phr / 200 kg 称量）、三维断面几何参数及密炼—压出—硫化工艺设定，内置交互式 3D 跨规格动态仿真演示与 4 步工程应用指南。
+              支持从成熟规格向新能源、高载荷及重载商用车规格高效扩展，输出可直接用于试制与产线设定的胶料配方与称量单、三维断面几何参数及密炼—压出—硫化工艺窗口，并配备交互式 3D 跨规格动态演示。
             </p>
             <div class="ef-portal-stats mono">
-              <span>三大标准工程交付件</span>
+              <span>配方与称量单交付</span>
               <span>3D 动态形态与参数联演</span>
-              <span>15D 42/48 · 19D 36/42 实测验证</span>
+              <span>多物理场有限元复核</span>
             </div>
             <button class="btn-primary ef-jump-btn" data-jump-channel="col1" type="button">进入专题一 · 配方与工艺交付</button>
           </div>
@@ -118,12 +118,12 @@
             <div class="ef-kicker">核心算法与评测体系 · 技术底座</div>
             <h3 class="ef-portal-title">EvoRL 物理自进化架构与多源数据集分级评测</h3>
             <p class="ef-portal-desc">
-              系统展示 EvoRL Stage 0–3 演进机制及与 Siemens HEEDS、Merck BayBE、Dassault Isight、Honeywell QMPC 等主流商业软件的定量对标；同时公开 10 套 65,619 条真实工业数据集、4,553 条零机密三轨语料、960 场留出盲测与 816 次真实 CalculiX 2.24 有限元复核结果。
+              系统展示物理先验自进化演进框架及与主流商业工业软件的定量对标；同时构建涵盖公开实测集、零机密合规语料、留出集盲测与真机三维有限元复核的分级验证体系。
             </p>
             <div class="ef-portal-stats mono">
-              <span>首轮通过率 FA@1 32/32 (100%)</span>
-              <span>历史规格退化 MaxReg 0.01%</span>
-              <span>816 次真机三维有限元复核</span>
+              <span>跨规格首轮收敛验证</span>
+              <span>历史规格零退化门控</span>
+              <span>多源真机有限元复核</span>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button class="btn-primary ef-jump-btn" data-jump-channel="evorl" type="button">查看 EvoRL 算法基准</button>
@@ -207,9 +207,9 @@
               <span class="ef-deliver-num mono">交付件 A</span>
               <span class="ef-deliver-tag">材料与混炼</span>
             </div>
-            <h4 class="ef-h4">14 组分胶料配方 & 200 kg 称量单</h4>
+            <h4 class="ef-h4">多组分胶料配方与车间称量单</h4>
             <div class="ef-deliver-chips mono">
-              <span>phr 研发配比</span><span>200 kg 单车称量</span><span>门尼 / ts2 窗口</span>
+              <span>phr 研发配比</span><span>车次称量清单</span><span>门尼 / 焦烧窗口</span>
             </div>
           </article>
 
@@ -219,9 +219,9 @@
               <span class="ef-deliver-num mono">交付件 B</span>
               <span class="ef-deliver-tag">结构与模具</span>
             </div>
-            <h4 class="ef-h4">三维断面几何与沟槽参数</h4>
+            <h4 class="ef-h4">三维断面几何与花纹结构参数</h4>
             <div class="ef-deliver-chips mono">
-              <span>胎冠 / 胎肩厚</span><span>主沟深宽比</span><span>带束剪切余量</span>
+              <span>胎冠 / 胎肩厚度</span><span>主沟几何比例</span><span>带束层安全裕度</span>
             </div>
           </article>
 
@@ -231,9 +231,9 @@
               <span class="ef-deliver-num mono">交付件 C</span>
               <span class="ef-deliver-tag">密炼与硫化</span>
             </div>
-            <h4 class="ef-h4">机台工艺设定与三维有限元报告</h4>
+            <h4 class="ef-h4">机台工艺设定与精细有限元报告</h4>
             <div class="ef-deliver-chips mono">
-              <span>密炼转速 / 水温</span><span>硫化周期 (s)</span><span>7,168 单元终检</span>
+              <span>密炼转速 / 水温</span><span>硫化工艺周期</span><span>三维热力场终检</span>
             </div>
           </article>
         </div>
@@ -311,16 +311,16 @@
         <div id="c1WfDetailBar" class="ef-wf3d-bar"></div>
       </div>
 
-      <!-- 1.4 七款规格完整工程交付单（phr / 200kg 称量单 + 设备映射） -->
+      <!-- 1.4 标准工程交付单实例（多规格配方 + 工艺 + 设备映射） -->
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.4 标准工程交付单实例 · 七款轮胎配方与机台参数</span>
-            <h3 class="ef-h3">点选规格查看 14 组分胶料配比、8 项指标裕度及对应设备设定</h3>
+            <span class="ef-step-tag mono">1.4 典型规格工程交付单实例</span>
+            <h3 class="ef-h3">按产品型号查看胶料配比、多物理场安全裕度及对应机台设定</h3>
           </div>
           <div id="c1UnitTabs" class="seg-group" role="tablist" aria-label="配方单位切换">
             <button class="seg-btn ${st.cardUnit === "phr" ? "active" : ""}" data-unit="phr" type="button">研发百份胶 (phr)</button>
-            <button class="seg-btn ${st.cardUnit === "kg_200" ? "active" : ""}" data-unit="kg_200" type="button">车间 200 kg 称量单 (kg)</button>
+            <button class="seg-btn ${st.cardUnit === "kg_200" ? "active" : ""}" data-unit="kg_200" type="button">车间单车称量单 (200 kg)</button>
           </div>
         </div>
 
@@ -340,23 +340,23 @@
         <div class="ef-subhead">
           <div>
             <span class="ef-step-tag mono">1.5 实验验证与定量对标 · EXPERIMENTAL VERIFICATION</span>
-            <h3 class="ef-h3">跨规格失效诊断、228 轮寻优轨迹对照及 7,168 单元精细接触终检结果</h3>
-            <p class="ef-lead-sm">以下数据用于从工程统计学与有限元仿真层面验证上述交付方法的收敛速度与可靠性：</p>
+            <h3 class="ef-h3">跨规格失效机理、多轮寻优收敛对照及高精度三维接触终检</h3>
+            <p class="ef-lead-sm">以下实测表格基于代表性轮胎型号与仿真算例，定量验证跨规格先验迁移与精细复核的工程收敛效果：</p>
           </div>
         </div>
 
         <!-- 1.5.1 源规格直接平移失效表 -->
         <div style="margin-bottom:32px;">
           <div class="ef-panel-head">
-            <h4 class="ef-h4">表 1-1 · 基准轿车胎源配方直接平移至三大目标规格的失效机理诊断</h4>
-            <span class="mono ef-badge-subtle">载荷跨度 4.45 kN → 28.50 kN (6.4×)</span>
+            <h4 class="ef-h4">表 1-1 · 基准源配方直接平移至目标规格的失效机理诊断</h4>
+            <span class="mono ef-badge-subtle">实测工况对照（205/55 R16 → 295/60 R22.5）</span>
           </div>
           <div class="data-table-wrap">
             <table class="audit-table ef-table-lg">
               <thead>
                 <tr>
                   <th>规格定位</th>
-                  <th>尺寸型号</th>
+                  <th>产品型号</th>
                   <th>载荷 / 气压</th>
                   <th>核心多物理场耦合矛盾</th>
                   <th>源配方直接平移判定结果</th>
@@ -377,13 +377,13 @@
           </div>
         </div>
 
-        <!-- 1.5.2 228 轮研发寻优对比 -->
+        <!-- 1.5.2 多轮跨规格寻优定量对比 -->
         <div style="margin-bottom:36px;">
           <div class="ef-panel-head" style="align-items:center;">
-            <h4 class="ef-h4">图 1-1 / 表 1-2 · 228 轮跨规格寻优定量对比（历史先验迁移 vs 冷启动 vs 无模型基线）</h4>
-            <div id="c1DimTabs" class="seg-group" role="tablist" aria-label="选择优化维度">
-              <button class="seg-btn ${st.expDim === "15" ? "active" : ""}" data-dim="15" type="button">15 维配方+工艺 (42/48)</button>
-              <button class="seg-btn ${st.expDim === "19" ? "active" : ""}" data-dim="19" type="button">19 维配方+断面联算 (36/42)</button>
+            <h4 class="ef-h4">图 1-1 / 表 1-2 · 跨规格寻优收敛对照（历史先验迁移 vs 冷启动 vs 无模型基线）</h4>
+            <div id="c1DimTabs" class="seg-group" role="tablist" aria-label="选择优化范围">
+              <button class="seg-btn ${st.expDim === "15" ? "active" : ""}" data-dim="15" type="button">配方 + 密炼工艺优化（42/48）</button>
+              <button class="seg-btn ${st.expDim === "19" ? "active" : ""}" data-dim="19" type="button">配方 + 工艺 + 断面联合优化（36/42）</button>
             </div>
           </div>
 
@@ -409,8 +409,8 @@
 
             <div class="ef-col-panel">
               <div class="ef-panel-head">
-                <h4 class="ef-h4">三款目标规格同预算定量汇总</h4>
-                <span id="c1DimBadge" class="mono ef-badge-subtle">19 维 · 三款合计 42 次评估</span>
+                <h4 class="ef-h4">三款代表规格同预算定量汇总</h4>
+                <span id="c1DimBadge" class="mono ef-badge-subtle">联合优化 · 同预算对照</span>
               </div>
               <div id="c1SummaryTable" class="data-table-wrap"></div>
               <div id="c1CheckpointStrip" class="ef-checkpoint-strip"></div>
@@ -418,10 +418,10 @@
           </div>
         </div>
 
-        <!-- 1.5.3 7,168 单元精细单边接触三维有限元终检 -->
+        <!-- 1.5.3 高精度三维接触有限元终检 -->
         <div>
           <div class="ef-panel-head" style="align-items:center;">
-            <h4 class="ef-h4">表 1-3 · 7,168 单元精细接触三维有限元终检复核（粗网格直投 vs 精细闭环重优化）</h4>
+            <h4 class="ef-h4">表 1-3 · 高精度三维接触有限元终检复核（粗网格直投 vs 精细闭环重优化）</h4>
             <div id="c1HifiTabs" class="seg-group" role="tablist" aria-label="精细模型规格切换">
               <button class="seg-btn ${st.hifiSpec === "ev20" ? "active" : ""}" data-hifi="ev20" type="button">新能源 20 寸 (255/45 R20)</button>
               <button class="seg-btn ${st.hifiSpec === "truck225" ? "active" : ""}" data-hifi="truck225" type="button">长途重卡 22.5 寸 (295/60 R22.5)</button>
@@ -433,7 +433,7 @@
 
           <div class="ef-gallery-block">
             <div class="ef-panel-head" style="flex-wrap:wrap;gap:12px;">
-              <h4 class="ef-h4">原生 Gmsh / CalculiX 7,168 单元单边接触压力与稳态热场云图</h4>
+              <h4 class="ef-h4">高精度三维单边接触压力与稳态热场实算云图</h4>
               <div id="c1HifiImgTabs" class="ef-pill-bar" style="margin:0;">
                 ${c1.hifi_7168.images.map((im, i) => `
                   <button class="ef-pill ${i === st.hifiImgIdx ? "active" : ""}" data-himg="${i}" type="button">${esc(im.label)}</button>
@@ -575,31 +575,31 @@
   const WF_STEPS_META = [
     {
       code: "01",
-      title: "选规格 · 定红线",
+      title: "选规格 · 定约束",
       role: "研发工程师",
-      action: "选定源规格，勾选目标尺寸与 8 项性能上限",
-      output: "工况条件 + 8 项红线门限"
+      action: "选定源规格，配置目标尺寸与多项性能安全门限",
+      output: "目标工况 + 约束门限集"
     },
     {
       code: "02",
-      title: "迁先验 · 联算 19 维",
-      role: "EvoRL 求解引擎",
-      action: "自动迁移历史物理先验，同步求解胶料配比与断面尺寸",
-      output: "第 1 轮即达标 · 候选方案集"
+      title: "迁先验 · 协同寻优",
+      role: "EvoRL 联合求解引擎",
+      action: "迁移历史物理先验，同步求解胶料配比、工艺与断面几何",
+      output: "全约束可行候选方案集"
     },
     {
       code: "03",
       title: "3D 有限元终检",
-      role: "7,168 单元精细求解",
-      action: "刚性路面接触 + 稳态热场终检，超温自动纠偏",
-      output: "热力云图 + 安全裕度校验表"
+      role: "高精度接触热力求解",
+      action: "三维路面接触与稳态热场复核，检出越界自动闭环纠偏",
+      output: "三维云图 + 安全裕度报告"
     },
     {
       code: "04",
       title: "出称量单 · 签发机台",
-      role: "总工签核 → 车间执行",
-      action: "导出 200 kg 称量单与密炼/压出/硫化设定，实名下发",
-      output: "200 kg 称量单 + 机台工艺单"
+      role: "总工签核 → 产线执行",
+      action: "导出车间称量单与密炼/压出/硫化设定，实名签发下发",
+      output: "车次称量单 + 机台工艺单"
     }
   ];
 
@@ -1153,10 +1153,11 @@
     const mArr = traj.model_free || [];
 
     const maxRound = Math.max(tArr.length, cArr.length, mArr.length, dim === "15" ? 16 : 14);
+    const modeTitle = dim === "15" ? "配方与密炼工艺优化" : "配方、工艺与断面联合优化";
     const titleEl = $("#c1ChartTitle");
-    if (titleEl) titleEl.textContent = `${lim.name} · ${dim} 维累计达标候选数（1–${maxRound} 轮）`;
+    if (titleEl) titleEl.textContent = `${lim.name} · ${modeTitle}（1–${maxRound} 轮）`;
     const dimBadge = $("#c1DimBadge");
-    if (dimBadge) dimBadge.textContent = dim === "15" ? "15 维 · 三款合计 48 次预算" : "19 维 · 三款合计 42 次预算";
+    if (dimBadge) dimBadge.textContent = dim === "15" ? "配方+工艺 · 三规格合计 48 次评估" : "配方+工艺+断面 · 三规格合计 42 次评估";
 
     // Draw clean SVG line chart
     const mount = $("#c1TrajectoryChart");
@@ -1181,14 +1182,14 @@
     if (insEl && curRow) {
       if (dim === "15") {
         insEl.innerHTML = `
-          <strong>${esc(curRow.spec)}（15 维配方与密炼工艺优化）：</strong>
+          <strong>${esc(curRow.spec)}（配方与密炼工艺优化实测）：</strong>
           历史先验迁移方案在第 <strong>${curRow.transfer_first} 轮</strong>即产出首个全约束可行解（冷启动基线需至第 <strong>${curRow.cold_first} 轮</strong>），16 次评估预算内累计通过 <strong>${curRow.transfer_pass}/16</strong>（冷启动基线 ${curRow.cold_pass}/16）。
           最优方案滚阻系数 <strong>${curRow.transfer_rrc} kg/t</strong>（约束上限 ≤${lim.rrc}）、胎肩最高温 <strong>${curRow.transfer_tsh}°C</strong>（约束上限 ≤${lim.t_sh}°C）。${esc(curRow.note)}。
         `;
       } else {
         const sel = c1.selected_19d[sp];
         insEl.innerHTML = `
-          <strong>${esc(curRow.spec)}（19 维配方、工艺与断面几何联合优化）：</strong>
+          <strong>${esc(curRow.spec)}（配方、工艺与断面联合优化实测）：</strong>
           历史先验迁移方案在第 <strong>${curRow.transfer_first} 轮</strong>即进入全约束可行域（冷启动基线需至第 <strong>${curRow.cold_first} 轮</strong>），14 次评估预算内累计通过 <strong>${curRow.transfer_pass}/14</strong>（冷启动基线 ${curRow.cold_pass}/14）。
           优选交付方案（第 ${curRow.selected_round} 轮）：胎冠厚度 <strong>${curRow.crown_mm} mm</strong>、胎肩厚度 <strong>${curRow.shoulder_mm} mm</strong>、胎肩峰温 <strong>${curRow.tsh}°C</strong>、带束层剪切应变 <strong>${curRow.shear}%</strong>（约束上限 ≤${curRow.shear_lim}%）${sel ? `，综合目标函数值 <strong>${sel.best_feasible_objective.toFixed(4)}</strong>` : ""}。
         `;
@@ -1325,12 +1326,12 @@
               载荷 ${card.load_kn} kN · 气压 ${card.press_kpa} kPa · 车速 ${card.speed_kmh} km/h · 断面宽 ${card.width_mm} mm · 外半径 ${card.radius_mm} mm · 欧盟滚阻 ${esc(card.eu_grade)} 级 · 量产公差合格率 ${card.mc8_pass_pct}%
             </div>
           </div>
-          <span class="badge-pass">8 项性能与加工全过</span>
+          <span class="badge-pass">全约束达标</span>
         </div>
 
         <div class="ef-two-col" style="margin-top:20px;">
           <div>
-            <h5 class="ef-h5">14 项胶料配方清单（${isPhr ? `合计 ${card.total_phr} phr` : "200 kg 密炼车次称量单"}）</h5>
+            <h5 class="ef-h5">多组分胶料配方清单（${isPhr ? `合计 ${card.total_phr} phr` : "200 kg 密炼车次称量单"}）</h5>
             <div class="ef-recipe-list">
               ${card.recipe.map((item) => {
                 const v = isPhr ? item.phr : item.kg_200;
@@ -1373,7 +1374,7 @@
                 <img src="equipment_assets/eq_lab_mooney.png" alt="门尼流变快检" loading="lazy" />
                 <div>
                   <div class="ef-ce-title">胶料配比与流变检测</div>
-                  <div class="ef-ce-meta">对应左侧 14 项胶料（${card.total_phr} phr / 200 kg 称量），检测门尼 ${k.mooney} MU 与焦烧 ${k.scorch_min} min</div>
+                  <div class="ef-ce-meta">对应左侧配方体系（${card.total_phr} phr / 200 kg 称量），检测门尼 ${k.mooney} MU 与焦烧 ${k.scorch_min} min</div>
                 </div>
               </div>
               <div class="ef-ce-item">
@@ -1687,8 +1688,8 @@
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">3.1 EvoRL 核心架构消融演进（Stage 0 → Stage 3）</span>
-            <h3 class="ef-h3">从静态物理先验到自进化闭环联控的四阶段能力跃迁</h3>
+            <span class="ef-step-tag mono">3.1 EvoRL 核心架构消融演进</span>
+            <h3 class="ef-h3">从静态物理先验到自进化闭环联控的能力跃迁</h3>
             <p class="ef-lead-sm">每一阶段升级均经过独立消融实验验证，量化评估研发首轮通过率（FA@1）、未见规格泛化能力与制造端闭环稳定性（ISS）：</p>
           </div>
         </div>
@@ -1714,18 +1715,18 @@
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">3.2 主流商业工业软件与前沿安全强化学习对标基准</span>
-            <h3 class="ef-h3">跨 6 项核心工程维度开展定量对比验证</h3>
+            <span class="ef-step-tag mono">3.2 主流商业工业软件与前沿算法对标基准</span>
+            <h3 class="ef-h3">多维度工程定量对比验证</h3>
           </div>
         </div>
 
         <div id="c3BenchTabs" class="ef-pill-bar" role="tablist" aria-label="自进化算法实测对比维度">
-          <button class="ef-pill ${st.evorlTab === "rd32" ? "active" : ""}" data-etab="rd32" type="button">① 研发 32 任务首轮通过率（12 法对标）</button>
+          <button class="ef-pill ${st.evorlTab === "rd32" ? "active" : ""}" data-etab="rd32" type="button">① 跨规格首轮通过率对比</button>
           <button class="ef-pill ${st.evorlTab === "llm" ? "active" : ""}" data-etab="llm" type="button">② 物理先验自进化与零回退验证</button>
-          <button class="ef-pill ${st.evorlTab === "dual960" ? "active" : ""}" data-etab="dual960" type="button">③ 开放新材料体系 960 轮双头消融</button>
-          <button class="ef-pill ${st.evorlTab === "plant120" ? "active" : ""}" data-etab="plant120" type="button">④ 120 场有环产线闭环控制（ISS 认证）</button>
-          <button class="ef-pill ${st.evorlTab === "cap720" ? "active" : ""}" data-etab="cap720" type="button">⑤ 720 场全厂产能与夏季高温压力测试</button>
-          <button class="ef-pill ${st.evorlTab === "filter36" ? "active" : ""}" data-etab="filter36" type="button">⑥ 36 维 EnKF-BOCPD 状态观测精度</button>
+          <button class="ef-pill ${st.evorlTab === "dual960" ? "active" : ""}" data-etab="dual960" type="button">③ 开放新材料体系双头消融</button>
+          <button class="ef-pill ${st.evorlTab === "plant120" ? "active" : ""}" data-etab="plant120" type="button">④ 有环产线闭环控制与稳定性</button>
+          <button class="ef-pill ${st.evorlTab === "cap720" ? "active" : ""}" data-etab="cap720" type="button">⑤ 全厂产能与高温压力测试</button>
+          <button class="ef-pill ${st.evorlTab === "filter36" ? "active" : ""}" data-etab="filter36" type="button">⑥ 高维在线状态观测与变点检测</button>
         </div>
 
         <div id="c3BenchStage"></div>
@@ -1754,8 +1755,8 @@
         <div class="ef-two-col">
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <h4 class="ef-h4">32 次新规格测试：第 1 套推荐方案直接全达标的比例 (%)</h4>
-              <span class="mono ef-badge-subtle">8 类胎 × 每类重跑 4 遍</span>
+              <h4 class="ef-h4">跨规格首轮通过率（FA@1）定量对比</h4>
+              <span class="mono ef-badge-subtle">多规格多随机种子实测</span>
             </div>
             <div id="c3Rd32Chart" class="svg-chart-wrap">
               ${buildHorizBarSvg(rows.map((r) => ({
@@ -1769,7 +1770,7 @@
 
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <h4 class="ef-h4">12 种方法详细成绩（重点看重卡胎、没见过的 SUV 和老规格有没有变差）</h4>
+              <h4 class="ef-h4">主流优化算法与商业软件详细实测指标</h4>
             </div>
             <div class="data-table-wrap">
               <table class="audit-table ef-table-lg">
@@ -1925,7 +1926,7 @@
       const rows = ev.filter_36d;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>36 维在线状态观测与变点检测结论：</strong>采用 36 维集合卡尔曼滤波（EnKF）融合重尾 Student-t 贝叶斯在线变点检测（BOCPD），可准确区分来料门尼阶跃漂移与传感器离群噪声。1 步预测 MAE 仅 <strong>0.0143</strong>，协方差校准比 <strong>1.0472</strong>（接近理想值 1.0），显著优于传统 EKF/UKF（校准比 2.85× 过度自信）及商业增广卡尔曼滤波。
+          <strong>高维在线状态观测与变点检测结论：</strong>采用高维集合卡尔曼滤波（EnKF）融合重尾 Student-t 贝叶斯在线变点检测（BOCPD），可准确区分来料门尼阶跃漂移与传感器离群噪声。1 步预测 MAE 仅 <strong>0.0143</strong>，协方差校准比 <strong>1.0472</strong>（接近理想值 1.0），显著优于传统 EKF/UKF（校准比 2.85× 过度自信）及商业增广卡尔曼滤波。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
@@ -1972,13 +1973,13 @@
         </div>
       </div>
 
-      <!-- 4.1 公开真实工业数据集验证 (10 套 / 65,619 条) -->
+      <!-- 4.1 公开工业实测数据集基准验证 -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">4.1 公开工业实测数据集基准验证（10 套公开集 · 65,619 条记录）</span>
-            <h3 class="ef-h3">面向公开真实工业与材料数据集的跨领域泛化精度验证</h3>
-            <p class="ef-lead-sm">涵盖 Mendeley 硫化天然胶、UCI 多组分材料与设备监测集、OpenML 强滞后化工软测量集及 NASA 连续物理场数据集，所有对比指标均可在公开数据集上独立复现。</p>
+            <span class="ef-step-tag mono">4.1 公开工业实测数据集基准验证</span>
+            <h3 class="ef-h3">面向公开工业与材料数据集的跨领域泛化精度验证</h3>
+            <p class="ef-lead-sm">涵盖公开硫化橡胶、多组分材料、强滞后化工软测量及连续物理场基准集，所有对比指标均可在公开数据集上独立复现。</p>
           </div>
         </div>
         <div class="data-table-wrap">
@@ -2002,13 +2003,13 @@
         </div>
       </div>
 
-      <!-- 4.2 橡胶专属三轨合规合成语料库 (4,553 条) -->
+      <!-- 4.2 垂直领域多轨合规语料库 -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">4.2 轮胎橡胶垂直领域三轨合规语料库（4,553 条 · 零机密入训）</span>
-            <h3 class="ef-h3">零机密数据接触下的多轨物理筛选与安全对齐语料体系</h3>
-            <p class="ef-lead-sm">将垂直领域训练语料解耦为可制造物理配方轨、专家纠偏推理轨与工单流程越权拒答轨，并经全库机密指纹审计，确保零厂内机密、零航空配方及零评测集泄露。</p>
+            <span class="ef-step-tag mono">4.2 轮胎橡胶垂直领域多轨合规语料体系</span>
+            <h3 class="ef-h3">零机密数据接触下的物理筛选与安全对齐语料建设</h3>
+            <p class="ef-lead-sm">将垂直领域训练语料解耦为可制造物理配方轨、专家纠偏推理轨与工单流程越权拒答轨，并经全库机密指纹审计，确保厂内机密数据零入训与评测集零泄露。</p>
           </div>
         </div>
         <div class="data-table-wrap">
@@ -2031,14 +2032,14 @@
         </div>
       </div>
 
-      <!-- 4.3 24 规格留出盲测集 (960 场) + 真机 CalculiX 2.24 双轨复核 (816 次) -->
+      <!-- 4.3 多规格留出盲测集 + 真机三维有限元双轨复核 -->
       <div class="ef-subblock">
         <div class="ef-two-col">
           <div class="ef-col-panel">
             <div class="ef-panel-head">
               <div>
-                <span class="ef-step-tag mono">4.3 24 规格冻结留出集评测（960 场配对仿真）</span>
-                <h4 class="ef-h4">训练池与评测集零重合，严格抑制边界饱和投机</h4>
+                <span class="ef-step-tag mono">4.3 隔离留出集分层盲测认证</span>
+                <h4 class="ef-h4">训练池与评测集严格隔离，抑制工艺边界饱和投机</h4>
               </div>
             </div>
             <div class="data-table-wrap">
@@ -2066,8 +2067,8 @@
           <div class="ef-col-panel">
             <div class="ef-panel-head">
               <div>
-                <span class="ef-step-tag mono">4.4 真实 CalculiX 2.24 三维有限元双轨独立复核（816 次实算）</span>
-                <h4 class="ef-h4">直连三维非线性求解器进行端到端真机闭环验证</h4>
+                <span class="ef-step-tag mono">4.4 真机三维有限元双轨独立复核</span>
+                <h4 class="ef-h4">直连三维非线性求解器进行端到端闭环验证</h4>
               </div>
             </div>
             <div class="data-table-wrap">

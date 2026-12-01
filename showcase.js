@@ -80,7 +80,7 @@
     },
     bo: {
       src: "catia_experiment_20261114/full_chain_v2/results/cae_3d_screenshots/cae_shot5_spec07_bo_iteration_evolution_3d.png",
-      caption: "电动重卡 22.5 寸规格在 19 维 MPS 协同优化过程中的 3D 场演进轨迹：滚阻压至全场最低 3.76 kg/t。"
+      caption: "电动重卡 22.5 寸规格在多物理场协同优化过程中的 3D 场演进轨迹：滚阻压至 3.76 kg/t。"
     }
   };
 
@@ -1514,7 +1514,7 @@
         <div class="mini-stat"><div class="mini-stat-k">等效应力</div><div class="mini-stat-v mono">${cur.von_mises} MPa</div></div>
         <div class="mini-stat"><div class="mini-stat-k">整胎刚度 Kz</div><div class="mini-stat-v mono">${cur.kz_knm} kN/m</div></div>
       </div>
-      <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);">11 组分胶料配方（phr）</div>
+      <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);">核心胶料配方配比（phr）</div>
       <div class="recipe-bars">
         ${recipeEntries.map(([k, v]) => `
           <div class="recipe-bar-row">
