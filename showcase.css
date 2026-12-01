@@ -2392,12 +2392,88 @@ table.audit-table td {
 }
 
 .ef-deliver-col {
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 2.5px solid var(--accent-primary);
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+}
+
+.ef-deliver-img {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  height: 138px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ef-deliver-img img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ef-deliver-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.ef-deliver-chips span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-elevated));
+  padding: 4px 10px;
+  border-left: 2px solid var(--accent-primary);
+}
+
+/* Interactive 3D 4-Step Workflow Pipeline Stage */
+.ef-wf3d-stage {
+  background: #f7f9fc;
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.ef-wf3d-stage canvas {
+  width: 100%;
+  height: 300px;
+  display: block;
+  cursor: pointer;
+}
+
+.ef-wf3d-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-top: 0;
+}
+
+.ef-wf3d-cell {
+  min-width: 0;
+}
+
+.ef-wf3d-k {
+  display: block;
+  font-size: 12.2px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.ef-wf3d-cell strong {
+  font-size: 14.8px;
+  color: var(--ink-primary);
+  line-height: 1.45;
+  display: block;
 }
 
 .ef-deliver-head {
@@ -2819,9 +2895,10 @@ table.audit-table td {
   .ef-card-equip-strip,
   .ef-deliver-grid,
   .ef-morph-grid,
-  .ef-workflow-grid {
+  .ef-workflow-grid,
+  .ef-wf3d-bar {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
   }
   .ef-morph-readout {
     padding-left: 0;

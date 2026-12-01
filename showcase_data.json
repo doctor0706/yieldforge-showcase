@@ -27,7 +27,7 @@
       "module": "SCL 形式化验证与多工厂迁移审计",
       "status": "adopted",
       "source": "industrial_stability_audit.json",
-      "verdict": "采纳（4/4 对抗故障全部拦截；5 工厂/工况迁移泰国 4.17%→20.83%、OOD 12.5%→41.67%、0 自动回滚）"
+      "verdict": "采纳（4/4 对抗故障全部拦截；多基地迁移基地 B 4.17%→20.83%、OOD 12.5%→41.67%、0 自动回滚）"
     },
     {
       "id": "vcal_vault",
@@ -313,8 +313,8 @@
     {
       "id": "thailand_summer_anti_scorch",
       "industry": "tire",
-      "chip_label": "泰国高温季 · 防焦烧抗返原",
-      "prompt": "泰国罗勇工厂夏季冷却水升高 +4°C、胶料门尼偏高 +5 MU，要求生成抗焦烧配方与密炼工艺：焦烧 ts2 必须大于 6.2 min，密炼峰温不超 155°C，硫化返原压在 0.40% 以内。",
+      "chip_label": "高温基地 B · 防焦烧抗返原",
+      "prompt": "基地 B夏季冷却水升高 +4°C、胶料门尼偏高 +5 MU，要求生成抗焦烧配方与密炼工艺：焦烧 ts2 必须大于 6.2 min，密炼峰温不超 155°C，硫化返原压在 0.40% 以内。",
       "api_endpoint": "/api/simulate/mps",
       "params": {
         "product_tag": "SPEC_B_SUV_19",
@@ -327,7 +327,7 @@
         "crown_scale": 0.92
       },
       "agent_trace": [
-        "1. 环境漂移感知：检测到罗勇工厂冷却水 +4°C 与天然胶门尼漂移 +5 MU",
+        "1. 环境漂移感知：检测到基地 B冷却水 +4°C 与天然胶门尼漂移 +5 MU",
         "2. 因果前馈约束：触发防焦烧护栏 min(m_mix, m_ts2) - 0.3，主动下调转子转速至 46.5 RPM",
         "3. 协同补偿求解：提高防返原助剂 HTS 比例并匹配硅烷偶联当量，平衡硅烷化率与焦烧余量",
         "4. 7 段 CAE 复核：全红线达标（峰温 150.2°C，ts2 = 6.9 min，返原 0.28%）"
@@ -571,7 +571,7 @@
       "id": "ch_scorch",
       "name": "3 号密炼车间 · 焦烧应急处置群",
       "badge": "生产 · 预警",
-      "industry": "森麒麟轮胎 · 青岛工厂",
+      "industry": "轮胎制造 · 基准基地 A",
       "unread": 1,
       "members": ["车间主任（你）", "因果诊断 Agent", "PLC 编译 Agent", "安全审计 Agent"],
       "messages": [
@@ -612,9 +612,9 @@
     },
     {
       "id": "ch_thailand",
-      "name": "泰国罗勇厂 · 新机台冷启动群",
+      "name": "基地 B · 新机台冷启动群",
       "badge": "迁移 · 就绪",
-      "industry": "森麒麟轮胎 · 泰国基地",
+      "industry": "森麒麟轮胎 · 基地 B",
       "unread": 0,
       "members": ["海外工艺负责人（你）", "VAULT 迁移 Agent", "CHE 认证 Agent"],
       "messages": [
@@ -623,10 +623,10 @@
           "role": "agent",
           "avatar": "迁",
           "time": "16:10",
-          "text": "罗勇 2 号硫化线接入青岛母厂物理先验与 Belief2Weight 映射完成。实测 8 批预算内，热启动平均可行率从从零试错的 4.17% 跃升至 20.83%，最差种子可行率由 0% 提升至 12.5%。",
+          "text": "基地 B 2 号硫化线接入基地 A物理先验与 Belief2Weight 映射完成。实测 8 批预算内，热启动平均可行率从从零试错的 4.17% 跃升至 20.83%，最差种子可行率由 0% 提升至 12.5%。",
           "card": {
             "type": "transfer",
-            "title": "青岛 → 泰国罗勇 跨厂迁移认证报告",
+            "title": "基地 A → 基地 B 跨厂迁移认证报告",
             "subtitle": "自动回滚 0 次 · 终身 e 过程 α 消耗 0.15",
             "metrics": [
               { "k": "从零冷启动可行率", "v": "4.17 %", "lim": "传统试错" },
@@ -636,7 +636,7 @@
             ],
             "drawer_detail": {
               "summary": "数据直接源自 industrial_stability_audit.json（PLANT_2_THAILAND 3 种子审计）。VAULT-世界模型热启动显著压缩海外新厂爬坡期废品。",
-              "recipe_phr": "源域：PLANT_1_QINGDAO（青岛母厂） → 目标域：PLANT_2_THAILAND（高温高湿环境）",
+              "recipe_phr": "源域：PLANT_1_QINGDAO（基地 A） → 目标域：PLANT_2_THAILAND（高温高湿环境）",
               "process": "V-CAL 梯度投影同步抑制跨厂遗忘，确保母厂老规格知识不退化。",
               "audit_hash": "Source: industrial_stability_audit.json · e-LOND α_spent = 0.15"
             }
@@ -644,7 +644,7 @@
         }
       ],
       "release_id": "REL-TH-CLONE-02",
-      "release_target": "泰国罗勇 2 号线热启动先验启用"
+      "release_target": "基地 B 2 号线热启动先验启用"
     },
     {
       "id": "ch_lithium",
@@ -685,12 +685,12 @@
   ],
   "factory_cloner": {
     "source": "industrial_stability_audit.json",
-    "mother_plant": { "id": "qingdao", "name": "青岛母厂（先验源）", "x": 76, "y": 40, "region": "中国 · 山东" },
+    "mother_plant": { "id": "qingdao", "name": "基地 A（基准先验源）", "x": 76, "y": 40, "region": "基地 A" },
     "targets": [
       {
         "id": "PLANT_1_QINGDAO",
-        "name": "青岛母厂（基线标定）",
-        "short": "青岛基线",
+        "name": "基地 A（基准标定）",
+        "short": "基地 A",
         "region": "中国 · 温带标准工况",
         "x": 76,
         "y": 40,
@@ -707,8 +707,8 @@
       },
       {
         "id": "PLANT_2_THAILAND",
-        "name": "泰国罗勇基地（高温高湿）",
-        "short": "泰国罗勇",
+        "name": "基地 B（高温高湿）",
+        "short": "基地 B",
         "region": "东南亚 · 冷却水 +4°C / 胶料高湿",
         "x": 69,
         "y": 56,
@@ -725,8 +725,8 @@
       },
       {
         "id": "PLANT_3_MOROCCO",
-        "name": "摩洛哥丹吉尔基地（欧标新建）",
-        "short": "摩洛哥丹吉尔",
+        "name": "基地 C（欧标新线）",
+        "short": "基地 C",
         "region": "北非 · 欧标 A 级新产线",
         "x": 38,
         "y": 42,

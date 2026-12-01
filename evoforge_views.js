@@ -32,6 +32,8 @@
     morphCur: { radius: 368.75, width: 255, shoulder: 27.6, crown: 16.1, tsh: 85.1, shear: 3.72, rrc: 4.89 },
     morphLoopStarted: false,
     morphTimer: 0,
+    wfStep: 0, // 0..3 active step in 3D workflow pipeline
+    wfPhase: 0,
     // Channel 2 state
     mouldStock: "demand_scaled",
     windowDays: 3,
@@ -189,59 +191,49 @@
     const cards = c1.seven_design_cards || [];
 
     root.innerHTML = `
-      <!-- 1.1 核心工程交付清单（What We Deliver） -->
+      <!-- 1.1 核心工程交付清单（高度精炼 + 实机配图） -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">1.1 核心工程交付清单 · WHAT WE DELIVER</span>
-            <h3 class="ef-h3">面向研发与制造部门的三类标准工程交付产物</h3>
-            <p class="ef-lead-sm">平台面向目标轮胎规格输出的并非单一预测数值，而是可直接进入配料称量、模具断面评审与产线工艺设定的完整工程交付包，覆盖材料、结构与设备控制全链路：</p>
+            <span class="ef-step-tag mono">1.1 核心交付产物 · WHAT WE DELIVER</span>
+            <h3 class="ef-h3">面向材料、结构与工艺部门的三类标准交付件</h3>
           </div>
         </div>
 
         <div class="ef-deliver-grid">
           <article class="ef-deliver-col">
+            <div class="ef-deliver-img"><img src="equipment_assets/eq_01_dosing.png" alt="自动称量与流变检" loading="lazy" /></div>
             <div class="ef-deliver-head">
               <span class="ef-deliver-num mono">交付件 A</span>
-              <span class="ef-deliver-tag">材料与混炼部门</span>
+              <span class="ef-deliver-tag">材料与混炼</span>
             </div>
-            <h4 class="ef-h4">14 组分胶料配方与 200 kg 车次称量单</h4>
-            <p class="ef-deliver-desc">
-              涵盖溶聚丁苯（SSBR / UHV-SSBR）、钕系顺丁（Nd-BR）、天然胶（NR）、常规及生物基白炭黑、偶联剂（Si69 / NXT）、增粘树脂、加工油及硫化体系共 14 项组分。同时输出百份胶（phr）研发配方与可直接下发配料系统的 200 kg 单车称量公斤数。
-            </p>
-            <div class="ef-deliver-meta">
-              <div><strong>输出指标：</strong>门尼黏度窗口（MU）、125°C 焦烧时间 ts2（min）、硅烷化反应率（%）</div>
-              <div><strong>对接设备：</strong>全自动多料仓称量系统 · 门尼/流变实验室</div>
+            <h4 class="ef-h4">14 组分胶料配方 & 200 kg 称量单</h4>
+            <div class="ef-deliver-chips mono">
+              <span>phr 研发配比</span><span>200 kg 单车称量</span><span>门尼 / ts2 窗口</span>
             </div>
           </article>
 
           <article class="ef-deliver-col">
+            <div class="ef-deliver-img"><img src="equipment_assets/eq_03_extruder.png" alt="压出压延与断面" loading="lazy" /></div>
             <div class="ef-deliver-head">
               <span class="ef-deliver-num mono">交付件 B</span>
-              <span class="ef-deliver-tag">结构与模具设计部</span>
+              <span class="ef-deliver-tag">结构与模具</span>
             </div>
-            <h4 class="ef-h4">三维断面几何与花纹沟槽协同参数</h4>
-            <p class="ef-deliver-desc">
-              打破传统“先定断面再凑配方”的串行割裂，将胎冠中心厚度、胎肩蓄热区厚度、主排水沟深比及沟宽比纳入联合优化变量，协同平衡滚动阻力、接地压力分布与带束层边缘剪切应变。
-            </p>
-            <div class="ef-deliver-meta">
-              <div><strong>输出指标：</strong>胎冠厚 / 胎肩厚（mm）、主沟深宽比、带束层剪切应变（%）</div>
-              <div><strong>对接设备：</strong>特乐斯特 TROESTER / 科美利奥压出压延线 · 荷兰 VMI 成型机</div>
+            <h4 class="ef-h4">三维断面几何与沟槽参数</h4>
+            <div class="ef-deliver-chips mono">
+              <span>胎冠 / 胎肩厚</span><span>主沟深宽比</span><span>带束剪切余量</span>
             </div>
           </article>
 
           <article class="ef-deliver-col">
+            <div class="ef-deliver-img"><img src="equipment_assets/eq_05_curing.png" alt="密炼与硫化机台" loading="lazy" /></div>
             <div class="ef-deliver-head">
               <span class="ef-deliver-num mono">交付件 C</span>
-              <span class="ef-deliver-tag">密炼与硫化工艺部</span>
+              <span class="ef-deliver-tag">密炼与硫化</span>
             </div>
-            <h4 class="ef-h4">密炼—硫化工艺窗口与三维有限元验证报告</h4>
-            <p class="ef-deliver-desc">
-              同步交付密炼转子转速、冷却水温、排胶峰温控制上限、挤出厚度偏置及参考硫化周期，并附带 7,168 单元单边刚性路面接触与三维稳态热传导复核云图，确保交付方案在工艺红线内留足量产公差裕度。
-            </p>
-            <div class="ef-deliver-meta">
-              <div><strong>输出指标：</strong>转子转速（r/min）、冷却水温（°C）、硫化周期（s）、胎肩峰温与返原率</div>
-              <div><strong>对接设备：</strong>克虏伯 / 大连橡塑密炼机 · 南京东和 / 广东巨轮硫化机</div>
+            <h4 class="ef-h4">机台工艺设定与三维有限元报告</h4>
+            <div class="ef-deliver-chips mono">
+              <span>密炼转速 / 水温</span><span>硫化周期 (s)</span><span>7,168 单元终检</span>
             </div>
           </article>
         </div>
@@ -251,9 +243,8 @@
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.2 交互式 3D 动态交付演示 · 跨规格形态、热力场与工艺参数实时联动</span>
-            <h3 class="ef-h3">点击切换目标规格或启动自动演进，直观查看三维断面变形与交付参数联动变化</h3>
-            <p class="ef-lead-sm">模型随规格切换平滑过渡外径、断面宽度、胎肩厚度与内部多物理场分布，右侧同步刷新该规格对应的核心胶料配比、断面尺寸及青岛基地对应机台工艺参数（支持鼠标拖拽旋转 3D 模型）。</p>
+            <span class="ef-step-tag mono">1.2 3D 动态跨规格交付演示</span>
+            <h3 class="ef-h3">切换目标规格，实时查看三维断面变形与交付参数联动</h3>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <button id="c1MorphPlayBtn" class="btn-primary btn-sm" type="button">暂停自动演进</button>
@@ -278,19 +269,19 @@
                 <button class="seg-btn" data-mfield="stress" type="button">带束剪切与应力场</button>
                 <button class="seg-btn" data-mfield="cure" type="button">硫化交联度分布</button>
               </div>
-              <span id="c1MorphMetaBadge" class="mono ef-badge-subtle">拖拽旋转 3D 剖面 · 60fps 实时联演</span>
+              <span id="c1MorphMetaBadge" class="mono ef-badge-subtle">拖拽旋转 3D 剖面 · 实时联动</span>
             </div>
             <div class="ef-morph-canvas-wrap">
               <canvas id="col1MorphCanvas" width="760" height="470"></canvas>
             </div>
             <div id="c1MorphFlowBar" class="ef-morph-flow-bar">
-              <span><strong>① 配方输入：</strong>14 组分胶料</span>
+              <span><strong>① 胶料配比</strong></span>
               <span>→</span>
-              <span><strong>② 断面联算：</strong>胎冠/胎肩/主沟</span>
+              <span><strong>② 断面几何</strong></span>
               <span>→</span>
-              <span><strong>③ 3D 有限元：</strong>热力耦合校验</span>
+              <span><strong>③ 3D 热力复核</strong></span>
               <span>→</span>
-              <span><strong>④ 产线交付：</strong>密炼/压出/硫化设定</span>
+              <span><strong>④ 机台工艺设定</strong></span>
             </div>
           </div>
 
@@ -299,55 +290,37 @@
         </div>
       </div>
 
-      <!-- 1.3 工程师四步标准化使用流程（How Engineers Use It） -->
+      <!-- 1.3 交互式 3D 四步工程使用流程图（替代长段文字，直观展示怎么用） -->
       <div class="ef-subblock">
-        <div class="ef-subhead">
+        <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.3 工程落地使用流程 · HOW ENGINEERS USE THE SYSTEM</span>
-            <h3 class="ef-h3">研发与工艺团队四步完成新规格跨代扩展与产线试制下发</h3>
-            <p class="ef-lead-sm">平台嵌入企业现有研发与工艺审批链路，工程师无需编写算法代码，按标准工程节点完成输入、校核与签发：</p>
+            <span class="ef-step-tag mono">1.3 3D 工程操作全流程 · HOW TO USE</span>
+            <h3 class="ef-h3">四步完成跨规格配方与工艺下发（点击节点查看操作与产出）</h3>
+          </div>
+          <div id="c1WfTabs" class="seg-group" role="tablist" aria-label="切换工程操作步骤">
+            <button class="seg-btn active" data-wf="0" type="button">01 选规格定门限</button>
+            <button class="seg-btn" data-wf="1" type="button">02 联算配方断面</button>
+            <button class="seg-btn" data-wf="2" type="button">03 三维有限元终检</button>
+            <button class="seg-btn" data-wf="3" type="button">04 导出称量单下发</button>
           </div>
         </div>
 
-        <div class="ef-workflow-grid">
-          <div class="ef-wf-step">
-            <div class="ef-wf-num mono">STEP 01</div>
-            <h4 class="ef-h4">定义目标规格与性能红线</h4>
-            <p class="ef-wf-desc">研发工程师选定成熟源规格（如 205/55 R16），输入目标规格的载荷、气压、速度等级及滚阻、湿地制动、胎肩最高温、硫化返原率、带束层剪切等 8 项约束上限。</p>
-            <div class="ef-wf-io mono">输入：规格工况 + 8 项红线门限</div>
-          </div>
-          <div class="ef-wf-step">
-            <div class="ef-wf-num mono">STEP 02</div>
-            <h4 class="ef-h4">跨规格先验迁移与 19 维联算</h4>
-            <p class="ef-wf-desc">系统调用 EvoRL 历史物理先验，在第 1 轮即定位跨规格可行域，在 14–16 次有限预算内联合求解胶料配比、密炼参数与胎冠/胎肩断面几何，产出多组帕累托候选方案。</p>
-            <div class="ef-wf-io mono">输出：全约束可行候选方案集</div>
-          </div>
-          <div class="ef-wf-step">
-            <div class="ef-wf-num mono">STEP 03</div>
-            <h4 class="ef-h4">7,168 单元精细三维有限元终检</h4>
-            <p class="ef-wf-desc">优选方案自动提交 7,168 单元刚性路面单边接触与稳态热传导精细模型终检；若检出厚断面隐性超温或返原超标，系统自动触发闭环参数纠偏直至全部达标。</p>
-            <div class="ef-wf-io mono">输出：精细接触云图与安全裕度表</div>
-          </div>
-          <div class="ef-wf-step">
-            <div class="ef-wf-num mono">STEP 04</div>
-            <h4 class="ef-h4">导出称量单并实名签发至设备</h4>
-            <p class="ef-wf-desc">研发总工审核通过后，一键导出 200 kg 密炼称量单、特乐斯特压出厚度设定与东和/巨轮硫化参考周期，通过企微协同端实名签发至对应车间工位执行试制。</p>
-            <div class="ef-wf-io mono">交付：200 kg 称量单 + 机台工艺单</div>
-          </div>
+        <div class="ef-wf3d-stage">
+          <canvas id="col1Workflow3DCanvas" width="1280" height="310"></canvas>
         </div>
+        <div id="c1WfDetailBar" class="ef-wf3d-bar"></div>
       </div>
 
       <!-- 1.4 七款规格完整工程交付单（phr / 200kg 称量单 + 设备映射） -->
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.4 标准工程交付单实例 · 七款轮胎完整配方、物理指标与机台参数</span>
-            <h3 class="ef-h3">按规格审阅 14 组分胶料配比（phr / 200 kg 称量单）、8 项物理裕度及青岛基地对应设备设定</h3>
-            <p class="ef-lead-sm">覆盖成熟基准源规格、三款跨规格主目标、越野胎、留出未见 SUV19 及高热负荷红队规格，支持研发百份胶（phr）与车间 200 kg 称量单即时切换。</p>
+            <span class="ef-step-tag mono">1.4 标准工程交付单实例 · 七款轮胎配方与机台参数</span>
+            <h3 class="ef-h3">点选规格查看 14 组分胶料配比、8 项指标裕度及对应设备设定</h3>
           </div>
           <div id="c1UnitTabs" class="seg-group" role="tablist" aria-label="配方单位切换">
-            <button class="seg-btn ${st.cardUnit === "phr" ? "active" : ""}" data-unit="phr" type="button">研发百份胶口径 (phr)</button>
-            <button class="seg-btn ${st.cardUnit === "kg_200" ? "active" : ""}" data-unit="kg_200" type="button">密炼车间 200 kg 称量单 (kg)</button>
+            <button class="seg-btn ${st.cardUnit === "phr" ? "active" : ""}" data-unit="phr" type="button">研发百份胶 (phr)</button>
+            <button class="seg-btn ${st.cardUnit === "kg_200" ? "active" : ""}" data-unit="kg_200" type="button">车间 200 kg 称量单 (kg)</button>
           </div>
         </div>
 
@@ -524,6 +497,26 @@
       mCanvas.addEventListener("pointercancel", stopDrag);
     }
 
+    // Bind 3D Workflow Pipeline controls
+    $$("#c1WfTabs .seg-btn", root).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.wfStep = Number(btn.getAttribute("data-wf"));
+        $$("#c1WfTabs .seg-btn", root).forEach((b) => b.classList.toggle("active", b === btn));
+        renderWfDetailBar();
+      });
+    });
+    const wfCanvas = $("#col1Workflow3DCanvas", root);
+    if (wfCanvas) {
+      wfCanvas.addEventListener("click", (e) => {
+        const rect = wfCanvas.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const idx = Math.max(0, Math.min(3, Math.floor(relX * 4)));
+        st.wfStep = idx;
+        $$("#c1WfTabs .seg-btn", root).forEach((b, i) => b.classList.toggle("active", i === idx));
+        renderWfDetailBar();
+      });
+    }
+
     // Bind verification & design card events
     $$("#c1DimTabs .seg-btn", root).forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -572,10 +565,244 @@
     });
 
     renderMorphReadout();
+    renderWfDetailBar();
     startCol1MorphLoop();
     updateColumn1Trajectory();
     updateColumn1Hifi();
     updateColumn1Card();
+  }
+
+  const WF_STEPS_META = [
+    {
+      code: "01",
+      title: "选规格 · 定红线",
+      role: "研发工程师",
+      action: "选定源规格，勾选目标尺寸与 8 项性能上限",
+      output: "工况条件 + 8 项红线门限"
+    },
+    {
+      code: "02",
+      title: "迁先验 · 联算 19 维",
+      role: "EvoRL 求解引擎",
+      action: "自动迁移历史物理先验，同步求解胶料配比与断面尺寸",
+      output: "第 1 轮即达标 · 候选方案集"
+    },
+    {
+      code: "03",
+      title: "3D 有限元终检",
+      role: "7,168 单元精细求解",
+      action: "刚性路面接触 + 稳态热场终检，超温自动纠偏",
+      output: "热力云图 + 安全裕度校验表"
+    },
+    {
+      code: "04",
+      title: "出称量单 · 签发机台",
+      role: "总工签核 → 车间执行",
+      action: "导出 200 kg 称量单与密炼/压出/硫化设定，实名下发",
+      output: "200 kg 称量单 + 机台工艺单"
+    }
+  ];
+
+  function renderWfDetailBar() {
+    const bar = $("#c1WfDetailBar");
+    if (!bar) return;
+    const cur = WF_STEPS_META[st.wfStep] || WF_STEPS_META[0];
+    bar.innerHTML = `
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">当前步骤</span><strong>STEP ${cur.code} · ${esc(cur.title)}</strong></div>
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">执行角色</span><strong>${esc(cur.role)}</strong></div>
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">操作内容</span><strong>${esc(cur.action)}</strong></div>
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">交付输出</span><strong style="color:var(--accent-primary)">${esc(cur.output)}</strong></div>
+    `;
+  }
+
+  function drawCol1Workflow3D() {
+    const canvas = $("#col1Workflow3DCanvas");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(480, Math.round(rect.width || 1180));
+    const h = Math.max(250, Math.round(rect.height || 300));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Architectural studio ground
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#f7f9fc");
+    bg.addColorStop(1, "#eaf0f7");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle isometric grid lines
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.045)";
+    ctx.lineWidth = 1;
+    for (let x = -h; x < w + h; x += 44) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + h * 0.65, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x + h * 0.65, 0); ctx.stroke();
+    }
+
+    const padX = Math.max(64, w * 0.11);
+    const spanX = (w - padX * 2) / 3;
+    const cyBase = h * 0.54;
+    const platRx = Math.min(92, spanX * 0.34);
+    const platRy = platRx * 0.44;
+    const depth = 16;
+
+    // Animated connecting 3D conveyor rails + moving data pulses between stations
+    for (let i = 0; i < 3; i++) {
+      const x1 = padX + i * spanX + platRx * 0.85;
+      const x2 = padX + (i + 1) * spanX - platRx * 0.85;
+      const isLit = i < st.wfStep;
+      ctx.strokeStyle = isLit ? "#0f4c81" : "rgba(15, 76, 129, 0.28)";
+      ctx.lineWidth = isLit ? 3 : 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, cyBase);
+      ctx.lineTo(x2, cyBase);
+      ctx.stroke();
+
+      // Animated data packet dot travelling along the rail
+      const pulseT = (st.wfPhase * 0.65 + i * 0.33) % 1;
+      const px = x1 + (x2 - x1) * pulseT;
+      ctx.fillStyle = "#0f4c81";
+      ctx.beginPath();
+      ctx.arc(px, cyBase, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Arrowhead
+      ctx.beginPath();
+      ctx.moveTo(x2 - 8, cyBase - 5);
+      ctx.lineTo(x2, cyBase);
+      ctx.lineTo(x2 - 8, cyBase + 5);
+      ctx.stroke();
+    }
+
+    function drawIsoBox(cx, cy, rx, ry, hBox, topCol, leftCol, rightCol, strokeCol) {
+      // Top diamond face
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - ry - hBox);
+      ctx.lineTo(cx + rx, cy - hBox);
+      ctx.lineTo(cx, cy + ry - hBox);
+      ctx.lineTo(cx - rx, cy - hBox);
+      ctx.closePath();
+      ctx.fillStyle = topCol;
+      ctx.fill();
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Left face
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy - hBox);
+      ctx.lineTo(cx, cy + ry - hBox);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx - rx, cy);
+      ctx.closePath();
+      ctx.fillStyle = leftCol;
+      ctx.fill();
+      ctx.stroke();
+
+      // Right face
+      ctx.beginPath();
+      ctx.moveTo(cx + rx, cy - hBox);
+      ctx.lineTo(cx, cy + ry - hBox);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx + rx, cy);
+      ctx.closePath();
+      ctx.fillStyle = rightCol;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Draw 4 interactive 3D isometric engineering stations
+    for (let i = 0; i < 4; i++) {
+      const cx = padX + i * spanX;
+      const active = i === st.wfStep;
+      const floatY = active ? Math.sin(st.wfPhase * 3.2) * 4.5 - 6 : 0;
+      const y0 = cyBase + floatY;
+
+      // Ground drop shadow
+      ctx.fillStyle = active ? "rgba(15, 76, 129, 0.16)" : "rgba(15, 23, 42, 0.08)";
+      ctx.beginPath();
+      ctx.ellipse(cx, cyBase + depth + 10, platRx * 0.85, platRy * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main 3D isometric pedestal
+      drawIsoBox(
+        cx, y0 + depth, platRx, platRy, depth,
+        active ? "#ffffff" : "#f1f5f9",
+        active ? "#0f4c81" : "#cbd5e1",
+        active ? "#0a345a" : "#94a3b8",
+        active ? "#0f4c81" : "rgba(15,23,42,0.22)"
+      );
+
+      // Station-specific 3D mini emblem sitting atop the pedestal
+      const ey = y0 - 8;
+      if (i === 0) {
+        // 3D Target Spec Sliders / Control Console
+        drawIsoBox(cx - 18, ey, 14, 7, 26, "#dbeafe", "#1d64b8", "#0f4c81", "#0f4c81");
+        drawIsoBox(cx + 2, ey + 5, 14, 7, 40, "#bfdbfe", "#0f4c81", "#0a345a", "#0f4c81");
+        drawIsoBox(cx + 22, ey - 2, 14, 7, 32, "#e0f2fe", "#13734e", "#0d5237", "#0d5237");
+      } else if (i === 1) {
+        // 3D Stacked EvoRL Prior + 19D Coupled Optimization Cubes
+        drawIsoBox(cx, ey + 6, 30, 14, 14, "#e2e8f0", "#64748b", "#475569", "#334155");
+        drawIsoBox(cx, ey - 10, 26, 12, 14, "#bfdbfe", "#1a5fb4", "#0f4c81", "#0f4c81");
+        drawIsoBox(cx, ey - 26, 20, 9, 14, "#ffffff", "#13734e", "#0d5237", "#0d5237");
+      } else if (i === 2) {
+        // 3D FEM Thermal Tire Ring + Mesh Highlight
+        ctx.save();
+        ctx.translate(cx, ey - 22);
+        const grd = ctx.createRadialGradient(-4, -4, 4, 0, 0, 28);
+        grd.addColorStop(0, "#1658a8");
+        grd.addColorStop(0.55, "#13825e");
+        grd.addColorStop(0.85, "#ca8812");
+        grd.addColorStop(1, "#ce341c");
+        ctx.strokeStyle = grd;
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 18, -0.25, 0, Math.PI * 1.65);
+        ctx.stroke();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 29, 23, -0.25, 0, Math.PI * 1.65);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // 3D Factory Equipment + 200 kg Signed Batch Sheet
+        drawIsoBox(cx - 14, ey + 2, 24, 12, 28, "#ffffff", "#0f4c81", "#0a345a", "#0f4c81");
+        drawIsoBox(cx + 18, ey + 6, 18, 9, 20, "#dcfce7", "#13734e", "#0d5237", "#0d5237");
+        // Checkmark badge floating above
+        ctx.fillStyle = "#13734e";
+        ctx.beginPath();
+        ctx.arc(cx + 18, ey - 22, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + 14, ey - 22);
+        ctx.lineTo(cx + 17, ey - 19);
+        ctx.lineTo(cx + 22, ey - 25);
+        ctx.stroke();
+      }
+
+      // Station step label above & title below
+      const meta = WF_STEPS_META[i];
+      ctx.textAlign = "center";
+      ctx.fillStyle = active ? "#0f4c81" : "#64748b";
+      ctx.font = "700 12.5px 'JetBrains Mono', monospace";
+      ctx.fillText(`STEP ${meta.code}`, cx, 32);
+
+      ctx.fillStyle = active ? "#0f172a" : "#334155";
+      ctx.font = active ? "700 16px 'Inter', 'Microsoft YaHei', sans-serif" : "600 15px 'Inter', 'Microsoft YaHei', sans-serif";
+      ctx.fillText(meta.title, cx, h - 42);
+
+      ctx.fillStyle = active ? "#0f4c81" : "#64748b";
+      ctx.font = "500 13px 'Inter', 'Microsoft YaHei', sans-serif";
+      ctx.fillText(meta.output, cx, h - 20);
+    }
   }
 
   function renderMorphReadout() {
@@ -623,7 +850,7 @@
       </div>
 
       <div class="ef-mr-group">
-        <div class="ef-mr-ghead">交付件 C · 产线机台工艺设定（青岛基地）</div>
+        <div class="ef-mr-ghead">交付件 C · 产线机台工艺设定</div>
         <div class="ef-mr-kv-grid">
           <div><span>密炼转速 / 冷却水</span><strong class="mono">${p.rpm.toFixed(1)} rpm · ${p.coolant_c.toFixed(1)} °C</strong></div>
           <div><span>排胶峰温 / 硅烷化率</span><strong class="mono">${k.mix_peak_c} °C · ${k.silanization_pct}%</strong></div>
@@ -660,6 +887,8 @@
 
       const panel = $("#channel-col1");
       if (panel && !panel.hidden && REPORT) {
+        st.wfPhase += dt;
+        drawCol1Workflow3D();
         const cards = REPORT.column1_expansion.seven_design_cards || [];
         if (st.morphAutoPlay && !st.morphDragging && cards.length >= 4) {
           st.morphYaw += dt * 0.36;
@@ -1138,7 +1367,7 @@
               <div class="ef-mini-kv"><span>产线门尼中值 / 挤出偏置</span><strong class="mono">${p.mfg_target_mooney.toFixed(1)} MU · ${p.mfg_gauge_offset_mm >= 0 ? "+" : ""}${p.mfg_gauge_offset_mm.toFixed(3)} mm</strong></div>
             </div>
 
-            <h5 class="ef-h5" style="margin-top:22px;">这套配方和参数对应落到青岛工厂哪些设备上？</h5>
+            <h5 class="ef-h5" style="margin-top:22px;">对应产线执行装备与设定参数</h5>
             <div class="ef-card-equip-strip">
               <div class="ef-ce-item">
                 <img src="equipment_assets/eq_lab_mooney.png" alt="门尼流变快检" loading="lazy" />
@@ -1323,7 +1552,7 @@
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">2.5 工厂试制与质量放行单交接标准（对应青岛基地实机）</span>
+            <span class="ef-step-tag mono">2.5 工厂试制与质量放行单交接标准（对应产线实机）</span>
             <h3 class="ef-h3">把研发配方单与首件放行单合二为一：三环节对应机台与签核字段</h3>
           </div>
         </div>
