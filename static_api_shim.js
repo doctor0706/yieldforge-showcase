@@ -151,30 +151,51 @@
     };
   }
 
-  async function tryLocalLiveLlm(payload) {
-    // When viewing GitHub Pages on a machine running the local YieldForge backend (port 8788),
-    // automatically bridge chat messages to the real TokenMatrix LLM (Gemini/GPT/Claude).
-    const endpoints = ["http://127.0.0.1:8788/api/enterprise/live_chat", "http://localhost:8788/api/enterprise/live_chat"];
-    for (const ep of endpoints) {
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 14000);
-        const r = await origFetch(ep, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          signal: ctrl.signal
-        });
-        clearTimeout(timer);
-        if (r.ok) {
-          const d = await r.json();
-          if (d && d.ok && d.reply && d.reply.trim()) {
-            return { reply: d.reply.trim(), model: d.model || "tokenmatrix" };
-          }
+  let __yfLocalLlmChecked = false;
+  let __yfLocalLlmEndpoint = null;
+
+  async function detectLocalLiveLlm() {
+    if (__yfLocalLlmChecked) return __yfLocalLlmEndpoint;
+    __yfLocalLlmChecked = true;
+    // Fast 450ms probe so external visitors without a local backend experience ZERO delay
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 450);
+      const r = await origFetch("http://127.0.0.1:8788/healthz", { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (r.ok) {
+        const d = await r.json().catch(() => null);
+        if (d && d.ok && d.llm && d.llm.enabled) {
+          __yfLocalLlmEndpoint = "http://127.0.0.1:8788/api/enterprise/live_chat";
         }
-      } catch (_) {
-        // Local bridge not running on this client; fall back seamlessly
       }
+    } catch (_) {
+      __yfLocalLlmEndpoint = null;
+    }
+    return __yfLocalLlmEndpoint;
+  }
+
+  async function tryLocalLiveLlm(payload) {
+    const ep = await detectLocalLiveLlm();
+    if (!ep) return null;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 14000);
+      const r = await origFetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.ok && d.reply && d.reply.trim()) {
+          return { reply: d.reply.trim(), model: d.model || "tokenmatrix" };
+        }
+      }
+    } catch (_) {
+      // Seamless fallback to built-in engineering responses
     }
     return null;
   }
