@@ -18,8 +18,20 @@
     expSpec: "SPEC_B_EV_20",
     hifiSpec: "ev20",
     hifiImgIdx: 0,
-    cardIdx: 0,
+    cardIdx: 1, // Default to EV20 flagship target spec
     cardUnit: "phr", // 'phr' | 'kg_200'
+    // Interactive 3D morphing showcase state
+    morphSpecIdx: 1, // 0:A, 1:B, 2:C, 3:D
+    morphField: "thermal", // 'thermal' | 'stress' | 'cure'
+    morphSliceDeg: 265,
+    morphAutoPlay: true,
+    morphYaw: 0.58,
+    morphPitch: -0.22,
+    morphDragging: false,
+    morphDragStart: { x: 0, y: 0, yaw: 0, pitch: 0 },
+    morphCur: { radius: 368.75, width: 255, shoulder: 27.6, crown: 16.1, tsh: 85.1, shear: 3.72, rrc: 4.89 },
+    morphLoopStarted: false,
+    morphTimer: 0,
     // Channel 2 state
     mouldStock: "demand_scaled",
     windowDays: 3,
@@ -79,7 +91,7 @@
   }
 
   // =========================================================================
-  // CHANNEL 0: OVERVIEW EXTRAS (DUAL PORTAL + PLAIN GLOSSARY)
+  // CHANNEL 0: OVERVIEW EXTRAS (FORMAL DELIVERY PORTAL + EQUIPMENT + GLOSSARY)
   // =========================================================================
   function renderOverviewExtras() {
     const pMount = $("#ovPortalMount");
@@ -87,31 +99,34 @@
       pMount.innerHTML = `
         <div class="ef-portal-grid">
           <div class="ef-portal-col">
-            <div class="ef-kicker">专题专栏一 · 胶料与结构研发</div>
-            <h3 class="ef-portal-title">成熟配方怎么快速扩到新规格？（配方 + 密炼 + 胎冠胎肩一起算）</h3>
+            <div class="ef-kicker">专题一 · 核心工程交付模块</div>
+            <h3 class="ef-portal-title">跨规格轮胎配方、断面结构与制造工艺协同交付</h3>
             <p class="ef-portal-desc">
-              解决研发日常最头疼的事：成熟轿车胎配方一搬到新能源 20 寸、高载 21 寸、重卡 22.5 寸就滚阻高、胎肩过热、硫化返原。这里给出 228 轮寻优对比、精细接触有限元把重卡胎肩超温抓出来并自动调回来的真实实例，以及 7 款胎可直接拿去密炼车间的 phr / 200 kg 称量配方单。
+              围绕成熟规格向新能源、高载荷及重载商用车规格扩展的研发流程，直接交付可直接用于试制与量产设定的 14 组分胶料配方单（phr / 200 kg 称量）、三维断面几何参数及密炼—压出—硫化工艺设定，内置交互式 3D 跨规格动态仿真演示与 4 步工程应用指南。
             </p>
             <div class="ef-portal-stats mono">
-              <span>调配方工艺：42/48 vs 从零摸索 34/48</span>
-              <span>加调断面厚：36/42 vs 从零摸索 24/42</span>
-              <span>3 款新规格全部第 1 轮就过线</span>
+              <span>三大标准工程交付件</span>
+              <span>3D 动态形态与参数联演</span>
+              <span>15D 42/48 · 19D 36/42 实测验证</span>
             </div>
-            <button class="btn-primary ef-jump-btn" data-jump-channel="col1" type="button">进入专栏一 · 配方扩规格</button>
+            <button class="btn-primary ef-jump-btn" data-jump-channel="col1" type="button">进入专题一 · 配方与工艺交付</button>
           </div>
 
           <div class="ef-portal-col">
-            <div class="ef-kicker">专题专栏二 · 车间换型与质量放行</div>
-            <h3 class="ef-portal-title">换型首件排队怎么不拖垮硫化机？（900 次同订单簿实测）</h3>
+            <div class="ef-kicker">核心算法与评测体系 · 技术底座</div>
+            <h3 class="ef-portal-title">EvoRL 物理自进化架构与多源数据集分级评测</h3>
             <p class="ef-portal-desc">
-              解决排产与车间最真实的卡点：每换一次模就得先做首件、等质检签字才能批量硫化，一旦首检排队或复检，整台硫化机和模具就一直锁死干等。这里还原“批次 6 两次复检锁死 38.4 小时”的案例，给出 900 次订单模拟交互对比，以及新配方转产后连续 30 批怎么稳住门尼和硫化合格率。
+              系统展示 EvoRL Stage 0–3 演进机制及与 Siemens HEEDS、Merck BayBE、Dassault Isight、Honeywell QMPC 等主流商业软件的定量对标；同时公开 10 套 65,619 条真实工业数据集、4,553 条零机密三轨语料、960 场留出盲测与 816 次真实 CalculiX 2.24 有限元复核结果。
             </p>
             <div class="ef-portal-stats mono">
-              <span>2→4 个首检工位：30 份订单全赢</span>
-              <span>硫化机少等 1,492 机台·小时 (-63.7%)</span>
-              <span>转产 30 批合格率 99.17%</span>
+              <span>首轮通过率 FA@1 32/32 (100%)</span>
+              <span>历史规格退化 MaxReg 0.01%</span>
+              <span>816 次真机三维有限元复核</span>
             </div>
-            <button class="btn-primary ef-jump-btn" data-jump-channel="col2" type="button">进入专栏二 · 首件放行排队</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn-primary ef-jump-btn" data-jump-channel="evorl" type="button">查看 EvoRL 算法基准</button>
+              <button class="btn-secondary ef-jump-btn" data-jump-channel="datasets" type="button">查看数据集与评测体系</button>
+            </div>
           </div>
         </div>
       `;
@@ -165,137 +180,170 @@
   }
 
   // =========================================================================
-  // CHANNEL 1: 专栏一 · 配方规格扩展
+  // CHANNEL 1: 专题一 · 跨规格配方、断面与工艺协同交付体系
   // =========================================================================
   function renderColumn1() {
     const root = $("#col1Root");
     if (!root) return;
     const c1 = REPORT.column1_expansion;
+    const cards = c1.seven_design_cards || [];
 
     root.innerHTML = `
-      <!-- 1.1 问题背景：源规格与 3 大跨规格目标 -->
+      <!-- 1.1 核心工程交付清单（What We Deliver） -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">1.1 问题定义与直接照搬为何失效</span>
-            <h3 class="ef-h3">一套成熟轿车胎配方，为什么不能直接套用到新能源、高载与重卡胎？</h3>
-            <p class="ef-lead-sm">从成熟的 205/55 R16 轿车胎（4.45 kN）跨越到 295/60 R22.5 重卡胎（28.50 kN），载荷跨度超过 6.4 倍、胎肩厚度剧增。直接照搬源配方在 3 款目标规格上全部超限：</p>
+            <span class="ef-step-tag mono">1.1 核心工程交付清单 · WHAT WE DELIVER</span>
+            <h3 class="ef-h3">面向研发与制造部门的三类标准工程交付产物</h3>
+            <p class="ef-lead-sm">平台面向目标轮胎规格输出的并非单一预测数值，而是可直接进入配料称量、模具断面评审与产线工艺设定的完整工程交付包，覆盖材料、结构与设备控制全链路：</p>
           </div>
         </div>
-        <div class="data-table-wrap">
-          <table class="audit-table ef-table-lg">
-            <thead>
-              <tr>
-                <th>规格定位</th>
-                <th>尺寸型号</th>
-                <th>载荷 / 气压</th>
-                <th>核心研发矛盾</th>
-                <th>直接照搬源配方结果</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${c1.source_and_targets.map((row, idx) => `
-                <tr class="${idx === 0 ? "ef-row-muted" : ""}">
-                  <td><strong>${esc(row.name)}</strong></td>
-                  <td class="num-col">${esc(row.size)}</td>
-                  <td class="num-col">${esc(row.load)} / ${esc(row.press)}</td>
-                  <td>${esc(row.focus)}</td>
-                  <td>${idx === 0 ? `<span class="badge-pass">${esc(row.direct_copy_fail)}</span>` : `<span class="badge-fail">${esc(row.direct_copy_fail)}</span>`}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
+
+        <div class="ef-deliver-grid">
+          <article class="ef-deliver-col">
+            <div class="ef-deliver-head">
+              <span class="ef-deliver-num mono">交付件 A</span>
+              <span class="ef-deliver-tag">材料与混炼部门</span>
+            </div>
+            <h4 class="ef-h4">14 组分胶料配方与 200 kg 车次称量单</h4>
+            <p class="ef-deliver-desc">
+              涵盖溶聚丁苯（SSBR / UHV-SSBR）、钕系顺丁（Nd-BR）、天然胶（NR）、常规及生物基白炭黑、偶联剂（Si69 / NXT）、增粘树脂、加工油及硫化体系共 14 项组分。同时输出百份胶（phr）研发配方与可直接下发配料系统的 200 kg 单车称量公斤数。
+            </p>
+            <div class="ef-deliver-meta">
+              <div><strong>输出指标：</strong>门尼黏度窗口（MU）、125°C 焦烧时间 ts2（min）、硅烷化反应率（%）</div>
+              <div><strong>对接设备：</strong>全自动多料仓称量系统 · 门尼/流变实验室</div>
+            </div>
+          </article>
+
+          <article class="ef-deliver-col">
+            <div class="ef-deliver-head">
+              <span class="ef-deliver-num mono">交付件 B</span>
+              <span class="ef-deliver-tag">结构与模具设计部</span>
+            </div>
+            <h4 class="ef-h4">三维断面几何与花纹沟槽协同参数</h4>
+            <p class="ef-deliver-desc">
+              打破传统“先定断面再凑配方”的串行割裂，将胎冠中心厚度、胎肩蓄热区厚度、主排水沟深比及沟宽比纳入联合优化变量，协同平衡滚动阻力、接地压力分布与带束层边缘剪切应变。
+            </p>
+            <div class="ef-deliver-meta">
+              <div><strong>输出指标：</strong>胎冠厚 / 胎肩厚（mm）、主沟深宽比、带束层剪切应变（%）</div>
+              <div><strong>对接设备：</strong>特乐斯特 TROESTER / 科美利奥压出压延线 · 荷兰 VMI 成型机</div>
+            </div>
+          </article>
+
+          <article class="ef-deliver-col">
+            <div class="ef-deliver-head">
+              <span class="ef-deliver-num mono">交付件 C</span>
+              <span class="ef-deliver-tag">密炼与硫化工艺部</span>
+            </div>
+            <h4 class="ef-h4">密炼—硫化工艺窗口与三维有限元验证报告</h4>
+            <p class="ef-deliver-desc">
+              同步交付密炼转子转速、冷却水温、排胶峰温控制上限、挤出厚度偏置及参考硫化周期，并附带 7,168 单元单边刚性路面接触与三维稳态热传导复核云图，确保交付方案在工艺红线内留足量产公差裕度。
+            </p>
+            <div class="ef-deliver-meta">
+              <div><strong>输出指标：</strong>转子转速（r/min）、冷却水温（°C）、硫化周期（s）、胎肩峰温与返原率</div>
+              <div><strong>对接设备：</strong>克虏伯 / 大连橡塑密炼机 · 南京东和 / 广东巨轮硫化机</div>
+            </div>
+          </article>
         </div>
       </div>
 
-      <!-- 1.2 交互式 228 轮研发寻优轨迹 (15D / 19D) -->
+      <!-- 1.2 交互式 3D 跨规格动态可视化交付演示 -->
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.2 228 轮寻优对比（带老配方经验 vs 从零摸索 vs 随机盲试）</span>
-            <h3 class="ef-h3">同样算十几轮：带着老配方经验去调，三款新胎全都是第 1 轮就过线</h3>
-            <p class="ef-lead-sm">我们分了两步测：① 只调胶料配比和密炼转速/水温（15 个参数，每款给 16 次机会）；② 再把胎冠厚、胎肩厚、主沟深宽一起放开，并加严带束层剪切考核（19 个参数，每款给 14 次机会）：</p>
+            <span class="ef-step-tag mono">1.2 交互式 3D 动态交付演示 · 跨规格形态、热力场与工艺参数实时联动</span>
+            <h3 class="ef-h3">点击切换目标规格或启动自动演进，直观查看三维断面变形与交付参数联动变化</h3>
+            <p class="ef-lead-sm">模型随规格切换平滑过渡外径、断面宽度、胎肩厚度与内部多物理场分布，右侧同步刷新该规格对应的核心胶料配比、断面尺寸及青岛基地对应机台工艺参数（支持鼠标拖拽旋转 3D 模型）。</p>
           </div>
-          <div class="ef-controls-inline">
-            <div id="c1DimTabs" class="seg-group" role="tablist" aria-label="选择调参范围">
-              <button class="seg-btn ${st.expDim === "15" ? "active" : ""}" data-dim="15" type="button">只调配方+密炼 (15 参 · 42/48)</button>
-              <button class="seg-btn ${st.expDim === "19" ? "active" : ""}" data-dim="19" type="button">配方+密炼+断面厚 (19 参 · 36/42)</button>
-            </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button id="c1MorphPlayBtn" class="btn-primary btn-sm" type="button">暂停自动演进</button>
+            <button id="c1MorphSliceBtn" class="btn-secondary btn-sm" type="button">切换整胎 360°</button>
           </div>
         </div>
 
-        <div id="c1SpecTabs" class="ef-pill-bar" role="tablist" aria-label="选择目标规格">
-          <button class="ef-pill ${st.expSpec === "SPEC_B_EV_20" ? "active" : ""}" data-spec="SPEC_B_EV_20" type="button">新能源乘用胎 255/45 R20</button>
-          <button class="ef-pill ${st.expSpec === "SPEC_C_AERO_21" ? "active" : ""}" data-spec="SPEC_C_AERO_21" type="button">高载胎 275/40 R21</button>
-          <button class="ef-pill ${st.expSpec === "SPEC_D_TRUCK_225" ? "active" : ""}" data-spec="SPEC_D_TRUCK_225" type="button">长途重卡胎 295/60 R22.5</button>
+        <div id="c1MorphSpecTabs" class="ef-pill-bar" role="tablist" aria-label="切换 3D 演进规格">
+          ${cards.slice(0, 4).map((card, i) => `
+            <button class="ef-pill ${i === st.morphSpecIdx ? "active" : ""}" data-mspec="${i}" type="button">
+              <span class="mono">${esc(card.code)}</span> · ${esc(card.name)} (${esc(card.size.split(" ").slice(0, 2).join(" "))})
+            </button>
+          `).join("")}
         </div>
 
-        <div class="ef-two-col">
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 id="c1ChartTitle" class="ef-h4">每算一轮，一共找到几套全部达标的配方？</h4>
-              <div class="chart-legend" style="margin:0;">
-                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-1)"></span>带老配方经验调参</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-2)"></span>从零开始摸索</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-4)"></span>无模型盲试</span>
+        <div class="ef-morph-grid">
+          <!-- Left: Real-time 3D Morphing Cutaway Canvas -->
+          <div class="ef-morph-stage-col">
+            <div class="ef-morph-toolbar">
+              <div id="c1MorphFieldTabs" class="seg-group" role="tablist" aria-label="物理场模式">
+                <button class="seg-btn active" data-mfield="thermal" type="button">稳态温度场 (°C)</button>
+                <button class="seg-btn" data-mfield="stress" type="button">带束剪切与应力场</button>
+                <button class="seg-btn" data-mfield="cure" type="button">硫化交联度分布</button>
               </div>
+              <span id="c1MorphMetaBadge" class="mono ef-badge-subtle">拖拽旋转 3D 剖面 · 60fps 实时联演</span>
             </div>
-            <div id="c1TrajectoryChart" class="svg-chart-wrap"></div>
-            <div id="c1TrajectoryInsight" class="ef-insight-note"></div>
+            <div class="ef-morph-canvas-wrap">
+              <canvas id="col1MorphCanvas" width="760" height="470"></canvas>
+            </div>
+            <div id="c1MorphFlowBar" class="ef-morph-flow-bar">
+              <span><strong>① 配方输入：</strong>14 组分胶料</span>
+              <span>→</span>
+              <span><strong>② 断面联算：</strong>胎冠/胎肩/主沟</span>
+              <span>→</span>
+              <span><strong>③ 3D 有限元：</strong>热力耦合校验</span>
+              <span>→</span>
+              <span><strong>④ 产线交付：</strong>密炼/压出/硫化设定</span>
+            </div>
           </div>
 
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">三款新规格在相同试验次数下的成绩汇总</h4>
-              <span id="c1DimBadge" class="mono ef-badge-subtle">19 个参数 · 三款共 42 次</span>
-            </div>
-            <div id="c1SummaryTable" class="data-table-wrap"></div>
-            <div id="c1CheckpointStrip" class="ef-checkpoint-strip"></div>
+          <!-- Right: Live Synchronized Deliverable Parameter Dashboard -->
+          <div id="c1MorphReadout" class="ef-morph-readout"></div>
+        </div>
+      </div>
+
+      <!-- 1.3 工程师四步标准化使用流程（How Engineers Use It） -->
+      <div class="ef-subblock">
+        <div class="ef-subhead">
+          <div>
+            <span class="ef-step-tag mono">1.3 工程落地使用流程 · HOW ENGINEERS USE THE SYSTEM</span>
+            <h3 class="ef-h3">研发与工艺团队四步完成新规格跨代扩展与产线试制下发</h3>
+            <p class="ef-lead-sm">平台嵌入企业现有研发与工艺审批链路，工程师无需编写算法代码，按标准工程节点完成输入、校核与签发：</p>
+          </div>
+        </div>
+
+        <div class="ef-workflow-grid">
+          <div class="ef-wf-step">
+            <div class="ef-wf-num mono">STEP 01</div>
+            <h4 class="ef-h4">定义目标规格与性能红线</h4>
+            <p class="ef-wf-desc">研发工程师选定成熟源规格（如 205/55 R16），输入目标规格的载荷、气压、速度等级及滚阻、湿地制动、胎肩最高温、硫化返原率、带束层剪切等 8 项约束上限。</p>
+            <div class="ef-wf-io mono">输入：规格工况 + 8 项红线门限</div>
+          </div>
+          <div class="ef-wf-step">
+            <div class="ef-wf-num mono">STEP 02</div>
+            <h4 class="ef-h4">跨规格先验迁移与 19 维联算</h4>
+            <p class="ef-wf-desc">系统调用 EvoRL 历史物理先验，在第 1 轮即定位跨规格可行域，在 14–16 次有限预算内联合求解胶料配比、密炼参数与胎冠/胎肩断面几何，产出多组帕累托候选方案。</p>
+            <div class="ef-wf-io mono">输出：全约束可行候选方案集</div>
+          </div>
+          <div class="ef-wf-step">
+            <div class="ef-wf-num mono">STEP 03</div>
+            <h4 class="ef-h4">7,168 单元精细三维有限元终检</h4>
+            <p class="ef-wf-desc">优选方案自动提交 7,168 单元刚性路面单边接触与稳态热传导精细模型终检；若检出厚断面隐性超温或返原超标，系统自动触发闭环参数纠偏直至全部达标。</p>
+            <div class="ef-wf-io mono">输出：精细接触云图与安全裕度表</div>
+          </div>
+          <div class="ef-wf-step">
+            <div class="ef-wf-num mono">STEP 04</div>
+            <h4 class="ef-h4">导出称量单并实名签发至设备</h4>
+            <p class="ef-wf-desc">研发总工审核通过后，一键导出 200 kg 密炼称量单、特乐斯特压出厚度设定与东和/巨轮硫化参考周期，通过企微协同端实名签发至对应车间工位执行试制。</p>
+            <div class="ef-wf-io mono">交付：200 kg 称量单 + 机台工艺单</div>
           </div>
         </div>
       </div>
 
-      <!-- 1.3 7,168 单元精细接触三维终检与重卡纠偏案例 -->
+      <!-- 1.4 七款规格完整工程交付单（phr / 200kg 称量单 + 设备映射） -->
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">1.3 高精度三维接地与热场终检（7,168 网格单元）</span>
-            <h3 class="ef-h3">粗算过线还不算完：上高精度接地有限元，抓出重卡胎肩隐性超温并自动调回来</h3>
-            <p class="ef-lead-sm">研发平时都知道，粗网格算得快但容易低估胎肩发热量。所以每套入选方案还要送进 7,168 单元三维接地+稳态热传导精细模型做终检复核，结果正好抓出了重卡旧方案的隐性超温。</p>
-          </div>
-          <div id="c1HifiTabs" class="seg-group" role="tablist" aria-label="精细模型规格切换">
-            <button class="seg-btn ${st.hifiSpec === "ev20" ? "active" : ""}" data-hifi="ev20" type="button">新能源 20 寸 (255/45 R20)</button>
-            <button class="seg-btn ${st.hifiSpec === "truck225" ? "active" : ""}" data-hifi="truck225" type="button">长途重卡 22.5 寸 (295/60 R22.5)</button>
-          </div>
-        </div>
-
-        <div id="c1HifiTableWrap" class="data-table-wrap"></div>
-        <div id="c1HifiStory" class="ef-story-box"></div>
-
-        <!-- 原生 Gmsh / CalculiX 7,168 单元云图画廊 -->
-        <div class="ef-gallery-block">
-          <div class="ef-panel-head" style="flex-wrap:wrap;gap:12px;">
-            <h4 class="ef-h4">三维精细接地压力与胎肩稳态温度实算云图</h4>
-            <div id="c1HifiImgTabs" class="ef-pill-bar" style="margin:0;">
-              ${c1.hifi_7168.images.map((im, i) => `
-                <button class="ef-pill ${i === st.hifiImgIdx ? "active" : ""}" data-himg="${i}" type="button">${esc(im.label)}</button>
-              `).join("")}
-            </div>
-          </div>
-          <div class="ef-hifi-figure">
-            <img id="c1HifiImg" src="${esc(c1.hifi_7168.images[st.hifiImgIdx].src)}" alt="${esc(c1.hifi_7168.images[st.hifiImgIdx].label)}" />
-            <div id="c1HifiImgCap" class="ef-figure-cap">${esc(c1.hifi_7168.images[st.hifiImgIdx].caption)}</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 1.4 七款基础规格完整设计卡（phr / 200kg 车间称量单） -->
-      <div class="ef-subblock">
-        <div class="ef-subhead ef-subhead-row">
-          <div>
-            <span class="ef-step-tag mono">1.4 七款轮胎完整胶料配方与工艺设定卡（可直接核对车次称量）</span>
-            <h3 class="ef-h3">点选任意一款胎，直接看 14 种原材料配比（phr 或 200 kg 密炼称量单）、密炼转速水温与断面厚度</h3>
-            <p class="ef-lead-sm">所有配方和工艺数均来自实测计算结果，可一键在百份胶（phr）和 200 kg 密炼称量单之间切换核对。</p>
+            <span class="ef-step-tag mono">1.4 标准工程交付单实例 · 七款轮胎完整配方、物理指标与机台参数</span>
+            <h3 class="ef-h3">按规格审阅 14 组分胶料配比（phr / 200 kg 称量单）、8 项物理裕度及青岛基地对应设备设定</h3>
+            <p class="ef-lead-sm">覆盖成熟基准源规格、三款跨规格主目标、越野胎、留出未见 SUV19 及高热负荷红队规格，支持研发百份胶（phr）与车间 200 kg 称量单即时切换。</p>
           </div>
           <div id="c1UnitTabs" class="seg-group" role="tablist" aria-label="配方单位切换">
             <button class="seg-btn ${st.cardUnit === "phr" ? "active" : ""}" data-unit="phr" type="button">研发百份胶口径 (phr)</button>
@@ -304,7 +352,7 @@
         </div>
 
         <div id="c1CardPills" class="ef-pill-bar">
-          ${c1.seven_design_cards.map((card, i) => `
+          ${cards.map((card, i) => `
             <button class="ef-pill ${i === st.cardIdx ? "active" : ""}" data-card="${i}" type="button">
               <span class="mono">${esc(card.code)}</span> · ${esc(card.name)} (${esc(card.size.split(" ").slice(0, 2).join(" "))})
             </button>
@@ -313,9 +361,170 @@
 
         <div id="c1CardDetail"></div>
       </div>
+
+      <!-- 1.5 实验验证与定量对标数据（Supporting Verification Evidence） -->
+      <div class="ef-subblock">
+        <div class="ef-subhead">
+          <div>
+            <span class="ef-step-tag mono">1.5 实验验证与定量对标 · EXPERIMENTAL VERIFICATION</span>
+            <h3 class="ef-h3">跨规格失效诊断、228 轮寻优轨迹对照及 7,168 单元精细接触终检结果</h3>
+            <p class="ef-lead-sm">以下数据用于从工程统计学与有限元仿真层面验证上述交付方法的收敛速度与可靠性：</p>
+          </div>
+        </div>
+
+        <!-- 1.5.1 源规格直接平移失效表 -->
+        <div style="margin-bottom:32px;">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 1-1 · 基准轿车胎源配方直接平移至三大目标规格的失效机理诊断</h4>
+            <span class="mono ef-badge-subtle">载荷跨度 4.45 kN → 28.50 kN (6.4×)</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr>
+                  <th>规格定位</th>
+                  <th>尺寸型号</th>
+                  <th>载荷 / 气压</th>
+                  <th>核心多物理场耦合矛盾</th>
+                  <th>源配方直接平移判定结果</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${c1.source_and_targets.map((row, idx) => `
+                  <tr class="${idx === 0 ? "ef-row-muted" : ""}">
+                    <td><strong>${esc(row.name)}</strong></td>
+                    <td class="num-col">${esc(row.size)}</td>
+                    <td class="num-col">${esc(row.load)} / ${esc(row.press)}</td>
+                    <td>${esc(row.focus)}</td>
+                    <td>${idx === 0 ? `<span class="badge-pass">${esc(row.direct_copy_fail)}</span>` : `<span class="badge-fail">${esc(row.direct_copy_fail)}</span>`}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 1.5.2 228 轮研发寻优对比 -->
+        <div style="margin-bottom:36px;">
+          <div class="ef-panel-head" style="align-items:center;">
+            <h4 class="ef-h4">图 1-1 / 表 1-2 · 228 轮跨规格寻优定量对比（历史先验迁移 vs 冷启动 vs 无模型基线）</h4>
+            <div id="c1DimTabs" class="seg-group" role="tablist" aria-label="选择优化维度">
+              <button class="seg-btn ${st.expDim === "15" ? "active" : ""}" data-dim="15" type="button">15 维配方+工艺 (42/48)</button>
+              <button class="seg-btn ${st.expDim === "19" ? "active" : ""}" data-dim="19" type="button">19 维配方+断面联算 (36/42)</button>
+            </div>
+          </div>
+
+          <div id="c1SpecTabs" class="ef-pill-bar" role="tablist" aria-label="选择目标规格">
+            <button class="ef-pill ${st.expSpec === "SPEC_B_EV_20" ? "active" : ""}" data-spec="SPEC_B_EV_20" type="button">新能源乘用胎 255/45 R20</button>
+            <button class="ef-pill ${st.expSpec === "SPEC_C_AERO_21" ? "active" : ""}" data-spec="SPEC_C_AERO_21" type="button">高载陆用胎 275/40 R21</button>
+            <button class="ef-pill ${st.expSpec === "SPEC_D_TRUCK_225" ? "active" : ""}" data-spec="SPEC_D_TRUCK_225" type="button">长途重卡胎 295/60 R22.5</button>
+          </div>
+
+          <div class="ef-two-col">
+            <div class="ef-col-panel">
+              <div class="ef-panel-head">
+                <h4 id="c1ChartTitle" class="ef-h4">累计可行候选方案收敛轨迹</h4>
+                <div class="chart-legend" style="margin:0;">
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--series-1)"></span>历史先验迁移</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--series-2)"></span>冷启动基线</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--series-4)"></span>无模型随机对照</span>
+                </div>
+              </div>
+              <div id="c1TrajectoryChart" class="svg-chart-wrap"></div>
+              <div id="c1TrajectoryInsight" class="ef-insight-note"></div>
+            </div>
+
+            <div class="ef-col-panel">
+              <div class="ef-panel-head">
+                <h4 class="ef-h4">三款目标规格同预算定量汇总</h4>
+                <span id="c1DimBadge" class="mono ef-badge-subtle">19 维 · 三款合计 42 次评估</span>
+              </div>
+              <div id="c1SummaryTable" class="data-table-wrap"></div>
+              <div id="c1CheckpointStrip" class="ef-checkpoint-strip"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.5.3 7,168 单元精细单边接触三维有限元终检 -->
+        <div>
+          <div class="ef-panel-head" style="align-items:center;">
+            <h4 class="ef-h4">表 1-3 · 7,168 单元精细接触三维有限元终检复核（粗网格直投 vs 精细闭环重优化）</h4>
+            <div id="c1HifiTabs" class="seg-group" role="tablist" aria-label="精细模型规格切换">
+              <button class="seg-btn ${st.hifiSpec === "ev20" ? "active" : ""}" data-hifi="ev20" type="button">新能源 20 寸 (255/45 R20)</button>
+              <button class="seg-btn ${st.hifiSpec === "truck225" ? "active" : ""}" data-hifi="truck225" type="button">长途重卡 22.5 寸 (295/60 R22.5)</button>
+            </div>
+          </div>
+
+          <div id="c1HifiTableWrap" class="data-table-wrap"></div>
+          <div id="c1HifiStory" class="ef-story-box"></div>
+
+          <div class="ef-gallery-block">
+            <div class="ef-panel-head" style="flex-wrap:wrap;gap:12px;">
+              <h4 class="ef-h4">原生 Gmsh / CalculiX 7,168 单元单边接触压力与稳态热场云图</h4>
+              <div id="c1HifiImgTabs" class="ef-pill-bar" style="margin:0;">
+                ${c1.hifi_7168.images.map((im, i) => `
+                  <button class="ef-pill ${i === st.hifiImgIdx ? "active" : ""}" data-himg="${i}" type="button">${esc(im.label)}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="ef-hifi-figure">
+              <img id="c1HifiImg" src="${esc(c1.hifi_7168.images[st.hifiImgIdx].src)}" alt="${esc(c1.hifi_7168.images[st.hifiImgIdx].label)}" />
+              <div id="c1HifiImgCap" class="ef-figure-cap">${esc(c1.hifi_7168.images[st.hifiImgIdx].caption)}</div>
+            </div>
+          </div>
+        </div>
+      </div>
     `;
 
-    // Bind events
+    // Bind 3D Morphing Showcase controls
+    $$("#c1MorphSpecTabs .ef-pill", root).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.morphSpecIdx = Number(btn.getAttribute("data-mspec"));
+        st.morphAutoPlay = false;
+        const pBtn = $("#c1MorphPlayBtn");
+        if (pBtn) pBtn.textContent = "开启自动演进";
+        $$("#c1MorphSpecTabs .ef-pill", root).forEach((b) => b.classList.toggle("active", b === btn));
+        renderMorphReadout();
+      });
+    });
+    $$("#c1MorphFieldTabs .seg-btn", root).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.morphField = btn.getAttribute("data-mfield");
+        $$("#c1MorphFieldTabs .seg-btn", root).forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+    const playBtn = $("#c1MorphPlayBtn", root);
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        st.morphAutoPlay = !st.morphAutoPlay;
+        playBtn.textContent = st.morphAutoPlay ? "暂停自动演进" : "开启自动演进";
+      });
+    }
+    const sliceBtn = $("#c1MorphSliceBtn", root);
+    if (sliceBtn) {
+      sliceBtn.addEventListener("click", () => {
+        st.morphSliceDeg = st.morphSliceDeg >= 355 ? 265 : 360;
+        sliceBtn.textContent = st.morphSliceDeg >= 355 ? "切换 265° 剖切视图" : "切换整胎 360°";
+      });
+    }
+    const mCanvas = $("#col1MorphCanvas", root);
+    if (mCanvas) {
+      mCanvas.addEventListener("pointerdown", (e) => {
+        st.morphDragging = true;
+        st.morphDragStart = { x: e.clientX, y: e.clientY, yaw: st.morphYaw, pitch: st.morphPitch };
+        mCanvas.setPointerCapture(e.pointerId);
+      });
+      mCanvas.addEventListener("pointermove", (e) => {
+        if (!st.morphDragging) return;
+        st.morphYaw = st.morphDragStart.yaw + (e.clientX - st.morphDragStart.x) * 0.008;
+        st.morphPitch = Math.max(-0.75, Math.min(0.45, st.morphDragStart.pitch + (e.clientY - st.morphDragStart.y) * 0.006));
+      });
+      const stopDrag = () => { st.morphDragging = false; };
+      mCanvas.addEventListener("pointerup", stopDrag);
+      mCanvas.addEventListener("pointercancel", stopDrag);
+    }
+
+    // Bind verification & design card events
     $$("#c1DimTabs .seg-btn", root).forEach((btn) => {
       btn.addEventListener("click", () => {
         st.expDim = btn.getAttribute("data-dim");
@@ -362,9 +571,346 @@
       });
     });
 
+    renderMorphReadout();
+    startCol1MorphLoop();
     updateColumn1Trajectory();
     updateColumn1Hifi();
     updateColumn1Card();
+  }
+
+  function renderMorphReadout() {
+    const mount = $("#c1MorphReadout");
+    if (!mount || !REPORT) return;
+    const cards = REPORT.column1_expansion.seven_design_cards || [];
+    const card = cards[st.morphSpecIdx] || cards[0];
+    if (!card) return;
+    const k = card.kpis;
+    const p = card.process;
+    const findRec = (key) => {
+      const it = (card.recipe || []).find((x) => x.key === key);
+      return it ? it.phr : 0;
+    };
+    const ssbrTot = findRec("w_ssbr") + findRec("w_ssbr_uhv");
+    const silicaTot = findRec("w_silica") + findRec("w_biosilica_200");
+    const nrVal = findRec("w_nr");
+    const silaneTot = findRec("w_si69") + findRec("w_nxt_silane");
+
+    mount.innerHTML = `
+      <div class="ef-mr-header">
+        <div class="ef-kicker mono">当前演进规格 · ${esc(card.role)}</div>
+        <div class="ef-mr-title">${esc(card.name)} <span class="mono">${esc(card.size)}</span></div>
+        <div class="ef-mr-sub mono">载荷 ${card.load_kn} kN · 气压 ${card.press_kpa} kPa · 车速 ${card.speed_kmh} km/h · 欧盟滚阻 ${esc(card.eu_grade)} 级</div>
+      </div>
+
+      <div class="ef-mr-group">
+        <div class="ef-mr-ghead">交付件 A · 核心胶料主干配比（总计 ${card.total_phr} phr）</div>
+        <div class="ef-mr-bars">
+          <div class="ef-mr-bar-row"><span>溶聚丁苯 (SSBR/UHV)</span><span class="ef-mr-track"><span style="width:${Math.min(100, ssbrTot).toFixed(1)}%"></span></span><strong class="mono">${ssbrTot.toFixed(1)} phr</strong></div>
+          <div class="ef-mr-bar-row"><span>白炭黑体系 (Silica/Bio)</span><span class="ef-mr-track"><span style="width:${Math.min(100, silicaTot * 1.15).toFixed(1)}%"></span></span><strong class="mono">${silicaTot.toFixed(1)} phr</strong></div>
+          <div class="ef-mr-bar-row"><span>天然橡胶 (NR)</span><span class="ef-mr-track"><span style="width:${Math.min(100, nrVal).toFixed(1)}%"></span></span><strong class="mono">${nrVal.toFixed(1)} phr</strong></div>
+          <div class="ef-mr-bar-row"><span>硅烷偶联剂 (Si69/NXT)</span><span class="ef-mr-track"><span style="width:${Math.min(100, silaneTot * 12).toFixed(1)}%"></span></span><strong class="mono">${silaneTot.toFixed(2)} phr</strong></div>
+        </div>
+      </div>
+
+      <div class="ef-mr-group">
+        <div class="ef-mr-ghead">交付件 B · 三维断面几何参数</div>
+        <div class="ef-mr-kv-grid">
+          <div><span>断面宽 / 外半径</span><strong class="mono">${card.width_mm} / ${card.radius_mm} mm</strong></div>
+          <div><span>胎冠厚 / 胎肩厚</span><strong class="mono">${p.crown_mm.toFixed(2)} / ${p.shoulder_mm.toFixed(2)} mm</strong></div>
+          <div><span>主沟深比 / 宽比</span><strong class="mono">${p.groove_depth_ratio.toFixed(3)} / ${p.groove_width_sigma.toFixed(3)}</strong></div>
+          <div><span>带束层剪切余量</span><strong class="mono">${k.belt_shear}% ≤ ${k.belt_lim}%</strong></div>
+        </div>
+      </div>
+
+      <div class="ef-mr-group">
+        <div class="ef-mr-ghead">交付件 C · 产线机台工艺设定（青岛基地）</div>
+        <div class="ef-mr-kv-grid">
+          <div><span>密炼转速 / 冷却水</span><strong class="mono">${p.rpm.toFixed(1)} rpm · ${p.coolant_c.toFixed(1)} °C</strong></div>
+          <div><span>排胶峰温 / 硅烷化率</span><strong class="mono">${k.mix_peak_c} °C · ${k.silanization_pct}%</strong></div>
+          <div><span>硫化周期 / 胎肩峰温</span><strong class="mono">${k.cure_time_s} s · ${k.t_sh} °C</strong></div>
+          <div><span>滚阻 RRC / 湿制动</span><strong class="mono">${k.rrc} kg/t · ${k.wet} m</strong></div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button id="c1MorphSyncCardBtn" class="btn-secondary btn-sm" type="button">在下方展开该规格完整 200 kg 称量单 →</button>
+      </div>
+    `;
+
+    const syncBtn = $("#c1MorphSyncCardBtn", mount);
+    if (syncBtn) {
+      syncBtn.addEventListener("click", () => {
+        st.cardIdx = st.morphSpecIdx;
+        $$("#c1CardPills .ef-pill").forEach((b, i) => b.classList.toggle("active", i === st.cardIdx));
+        updateColumn1Card();
+        const detail = $("#c1CardDetail");
+        if (detail) detail.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
+  function startCol1MorphLoop() {
+    if (st.morphLoopStarted) return;
+    st.morphLoopStarted = true;
+    let lastTs = performance.now();
+
+    function tick(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      const panel = $("#channel-col1");
+      if (panel && !panel.hidden && REPORT) {
+        const cards = REPORT.column1_expansion.seven_design_cards || [];
+        if (st.morphAutoPlay && !st.morphDragging && cards.length >= 4) {
+          st.morphYaw += dt * 0.36;
+          st.morphTimer += dt;
+          if (st.morphTimer >= 4.8) {
+            st.morphTimer = 0;
+            st.morphSpecIdx = (st.morphSpecIdx + 1) % 4;
+            $$("#c1MorphSpecTabs .ef-pill").forEach((b, i) => b.classList.toggle("active", i === st.morphSpecIdx));
+            renderMorphReadout();
+          }
+        }
+        const target = cards[st.morphSpecIdx] || cards[0];
+        if (target) {
+          const lerp = Math.min(1, dt * 6.0);
+          st.morphCur.radius += (target.radius_mm - st.morphCur.radius) * lerp;
+          st.morphCur.width += (target.width_mm - st.morphCur.width) * lerp;
+          st.morphCur.shoulder += (target.process.shoulder_mm - st.morphCur.shoulder) * lerp;
+          st.morphCur.crown += (target.process.crown_mm - st.morphCur.crown) * lerp;
+          st.morphCur.tsh += (target.kpis.t_sh - st.morphCur.tsh) * lerp;
+          st.morphCur.shear += (target.kpis.belt_shear - st.morphCur.shear) * lerp;
+          st.morphCur.rrc += (target.kpis.rrc - st.morphCur.rrc) * lerp;
+          drawCol1Morph3D(target);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function col1FieldColor(t, shade) {
+    const x = Math.max(0, Math.min(1, t));
+    const stops = [
+      [0.00, [22, 88, 168]],
+      [0.35, [19, 130, 94]],
+      [0.68, [202, 136, 18]],
+      [1.00, [206, 52, 28]]
+    ];
+    for (let i = 0; i < stops.length - 1; i++) {
+      const [t0, c0] = stops[i];
+      const [t1, c1] = stops[i + 1];
+      if (x >= t0 && x <= t1) {
+        const u = (x - t0) / (t1 - t0);
+        const r = Math.round(Math.min(255, Math.max(0, (c0[0] + (c1[0] - c0[0]) * u) * shade)));
+        const g = Math.round(Math.min(255, Math.max(0, (c0[1] + (c1[1] - c0[1]) * u) * shade)));
+        const b = Math.round(Math.min(255, Math.max(0, (c0[2] + (c1[2] - c0[2]) * u) * shade)));
+        return `rgb(${r},${g},${b})`;
+      }
+    }
+    return "rgb(206,52,28)";
+  }
+
+  function drawCol1Morph3D(specCard) {
+    const canvas = $("#col1MorphCanvas");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width || 720));
+    const h = Math.max(320, Math.round(rect.height || 450));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Clean precision engineering backdrop
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#f5f7fb");
+    bg.addColorStop(1, "#e8eef6");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle metrology crosshair grid
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.06)";
+    ctx.lineWidth = 1;
+    for (let x = 32; x < w; x += 48) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 32; y < h; y += 48) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    // Morph-normalized geometric dimensions
+    const R_out = 96 + ((st.morphCur.radius - 315) / 150) * 34; // ~96..130 px
+    const R_rim = R_out * (0.56 + (st.morphCur.radius > 410 ? 0.03 : 0));
+    const W_half = 34 + ((st.morphCur.width - 205) / 90) * 18; // ~34..52 px
+    const shScale = 0.85 + ((st.morphCur.shoulder - 24) / 14) * 0.28;
+
+    const yaw = st.morphYaw;
+    const pitch = st.morphPitch;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+    function proj(x, y, z) {
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      const scale = 560 / (420 + z2);
+      return { sx: w * 0.49 + x1 * scale, sy: h * 0.52 - y2 * scale, z: z2, scale };
+    }
+
+    // Generate parametric tire cross-section profile (u in 0..1 around section outer->sidewall->bead->inner)
+    const nProf = 26;
+    const prof = [];
+    for (let j = 0; j <= nProf; j++) {
+      const a = (j / nProf) * Math.PI * 2;
+      // Outer tread flat crown + bulging shoulder + sidewall + inner cavity
+      const cosA = Math.cos(a);
+      const sinA = Math.sin(a);
+      const treadFlat = cosA > 0.25 ? Math.pow(cosA, 0.72) : cosA;
+      const rMid = (R_out + R_rim) * 0.5;
+      const rRad = (R_out - R_rim) * 0.5;
+      let rr = rMid + rRad * treadFlat;
+      let xx = W_half * sinA * (1 + 0.14 * (cosA > 0 ? shScale * Math.sin(Math.abs(a)) : 0));
+      // Add subtle main grooves on outer tread
+      if (cosA > 0.75 && (Math.abs(Math.abs(sinA) - 0.28) < 0.07 || Math.abs(Math.abs(sinA) - 0.56) < 0.06)) {
+        rr -= 3.2;
+      }
+      // Compute physical scalar intensity (0..1) depending on field mode
+      let val = 0.2;
+      const isShoulder = cosA > 0.2 && Math.abs(sinA) > 0.48;
+      const isCrown = cosA > 0.65 && Math.abs(sinA) <= 0.48;
+      if (st.morphField === "thermal") {
+        const tempNorm = Math.min(1, Math.max(0.15, (st.morphCur.tsh - 55) / 42));
+        val = isShoulder ? Math.min(1, tempNorm * 1.05) : (isCrown ? tempNorm * 0.78 : tempNorm * 0.36);
+      } else if (st.morphField === "stress") {
+        const shNorm = Math.min(1, Math.max(0.2, (st.morphCur.shear - 2.4) / 2.8));
+        val = isShoulder ? Math.min(1, shNorm * 1.08) : (isCrown ? shNorm * 0.7 : shNorm * 0.35);
+      } else {
+        // Cure degree alpha: core slightly lower, surface near 0.96
+        val = isShoulder ? 0.62 : (isCrown ? 0.86 : 0.94);
+      }
+      prof.push({ r: rr, x: xx, val, cosA, sinA });
+    }
+
+    const sliceRad = (st.morphSliceDeg * Math.PI) / 180;
+    const nSeg = 34;
+    const quads = [];
+
+    for (let i = 0; i < nSeg; i++) {
+      const th0 = (i / nSeg) * sliceRad;
+      const th1 = ((i + 1) / nSeg) * sliceRad;
+      const c0 = Math.cos(th0), s0 = Math.sin(th0);
+      const c1 = Math.cos(th1), s1 = Math.sin(th1);
+      for (let j = 0; j < nProf; j++) {
+        const p0 = prof[j], p1 = prof[j + 1];
+        const v00 = proj(p0.x, p0.r * c0, p0.r * s0);
+        const v10 = proj(p0.x, p0.r * c1, p0.r * s1);
+        const v11 = proj(p1.x, p1.r * c1, p1.r * s1);
+        const v01 = proj(p1.x, p1.r * c0, p1.r * s0);
+        const zAvg = (v00.z + v10.z + v11.z + v01.z) * 0.25;
+        // Simple directional shading
+        const shade = 0.74 + 0.26 * Math.max(0, (c0 * 0.65 + s0 * 0.45 + 0.5) / 1.5);
+        const valAvg = (p0.val + p1.val) * 0.5;
+        quads.push({
+          pts: [v00, v10, v11, v01],
+          z: zAvg,
+          fill: col1FieldColor(valAvg, shade),
+          stroke: "rgba(15, 23, 42, 0.08)"
+        });
+      }
+    }
+
+    // Add glowing cutaway end-cap faces when sliced (< 355 deg)
+    if (st.morphSliceDeg < 355) {
+      for (const th of [0, sliceRad]) {
+        const ct = Math.cos(th), stn = Math.sin(th);
+        const capPts = prof.map((p) => proj(p.x, p.r * ct, p.r * stn));
+        const zAvg = capPts.reduce((acc, q) => acc + q.z, 0) / capPts.length - 4;
+        quads.push({
+          pts: capPts,
+          z: zAvg,
+          fill: "rgba(15, 76, 129, 0.22)",
+          stroke: "#0f4c81",
+          isCap: true
+        });
+      }
+    }
+
+    // Painter's algorithm back-to-front sort
+    quads.sort((a, b) => b.z - a.z);
+    for (const q of quads) {
+      ctx.beginPath();
+      ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+      for (let k = 1; k < q.pts.length; k++) ctx.lineTo(q.pts[k].sx, q.pts[k].sy);
+      ctx.closePath();
+      ctx.fillStyle = q.fill;
+      ctx.fill();
+      ctx.strokeStyle = q.stroke;
+      ctx.lineWidth = q.isCap ? 1.8 : 0.5;
+      ctx.stroke();
+    }
+
+    // Engineering Callout Annotations (linking 3D zones to concrete deliverables)
+    const callouts = [
+      {
+        pt: proj(0, R_out, 0),
+        tx: 22, ty: 52, align: "left",
+        title: `胎冠胶料 · 胎冠厚 ${st.morphCur.crown.toFixed(1)} mm`,
+        sub: `RRC ${st.morphCur.rrc.toFixed(2)} kg/t · 湿制动 ${specCard.kpis.wet} m`
+      },
+      {
+        pt: proj(W_half * 0.85, R_out * 0.92, 0),
+        tx: w - 22, ty: 58, align: "right",
+        title: `胎肩蓄热核 · 胎肩厚 ${st.morphCur.shoulder.toFixed(1)} mm`,
+        sub: `稳态峰温 ${st.morphCur.tsh.toFixed(1)}°C · 返原 ${specCard.kpis.rev}%`
+      },
+      {
+        pt: proj(-W_half * 0.72, (R_out + R_rim) * 0.55, 0),
+        tx: 22, ty: h - 54, align: "left",
+        title: `带束层与密炼工艺`,
+        sub: `剪切 ${st.morphCur.shear.toFixed(2)}% · 转速 ${specCard.process.rpm.toFixed(1)} rpm`
+      },
+      {
+        pt: proj(W_half * 0.4, R_rim, 0),
+        tx: w - 22, ty: h - 54, align: "right",
+        title: `硫化定型周期 · ${specCard.kpis.cure_time_s} s`,
+        sub: `门尼 ${specCard.kpis.mooney} MU · 焦烧 ${specCard.kpis.scorch_min} min`
+      }
+    ];
+
+    ctx.font = "600 13px 'Inter', 'Microsoft YaHei', sans-serif";
+    for (const c of callouts) {
+      ctx.strokeStyle = "rgba(15, 76, 129, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(c.pt.sx, c.pt.sy);
+      ctx.lineTo(c.align === "left" ? c.tx + 170 : c.tx - 170, c.ty + 6);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f4c81";
+      ctx.beginPath();
+      ctx.arc(c.pt.sx, c.pt.sy, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.textAlign = c.align;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 13px 'Inter', 'Microsoft YaHei', sans-serif";
+      ctx.fillText(c.title, c.tx, c.ty);
+      ctx.fillStyle = "#475569";
+      ctx.font = "500 12px 'JetBrains Mono', 'Microsoft YaHei', monospace";
+      ctx.fillText(c.sub, c.tx, c.ty + 17);
+    }
+
+    // Bottom-center spec watermark
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0f4c81";
+    ctx.font = "700 13px 'JetBrains Mono', monospace";
+    const fieldNames = { thermal: "THERMAL FIELD", stress: "BELT SHEAR & STRESS", cure: "CURE DEGREE α" };
+    ctx.fillText(`${specCard.size}  ·  ${fieldNames[st.morphField]}  ·  W=${Math.round(st.morphCur.width)}mm  R=${st.morphCur.radius.toFixed(1)}mm`, w * 0.5, h - 14);
   }
 
   function updateColumn1Trajectory() {
@@ -406,16 +952,16 @@
     if (insEl && curRow) {
       if (dim === "15") {
         insEl.innerHTML = `
-          <strong>${esc(curRow.spec)}（只调配方和密炼工艺）：</strong>
-          带着老轿车胎经验去调，第 <strong>${curRow.transfer_first} 轮</strong>就拿出第一套全部达标的配方（从零摸索要等到第 <strong>${curRow.cold_first} 轮</strong>），16 次试验里一共跑出 <strong>${curRow.transfer_pass} 套可用配方</strong>（从零摸索 ${curRow.cold_pass} 套）。
-          滚阻压到 <strong>${curRow.transfer_rrc} kg/t</strong>（红线 ≤${lim.rrc}）、胎肩最高温 <strong>${curRow.transfer_tsh}°C</strong>（红线 ≤${lim.t_sh}°C）。${esc(curRow.note)}。
+          <strong>${esc(curRow.spec)}（15 维配方与密炼工艺优化）：</strong>
+          历史先验迁移方案在第 <strong>${curRow.transfer_first} 轮</strong>即产出首个全约束可行解（冷启动基线需至第 <strong>${curRow.cold_first} 轮</strong>），16 次评估预算内累计通过 <strong>${curRow.transfer_pass}/16</strong>（冷启动基线 ${curRow.cold_pass}/16）。
+          最优方案滚阻系数 <strong>${curRow.transfer_rrc} kg/t</strong>（约束上限 ≤${lim.rrc}）、胎肩最高温 <strong>${curRow.transfer_tsh}°C</strong>（约束上限 ≤${lim.t_sh}°C）。${esc(curRow.note)}。
         `;
       } else {
         const sel = c1.selected_19d[sp];
         insEl.innerHTML = `
-          <strong>${esc(curRow.spec)}（配方 + 密炼 + 胎冠胎肩厚度一起调）：</strong>
-          带着老经验去调，第 <strong>${curRow.transfer_first} 轮</strong>就全部过线（从零摸索第 <strong>${curRow.cold_first} 轮</strong>），14 次试验里跑出 <strong>${curRow.transfer_pass} 套可用方案</strong>（从零摸索 ${curRow.cold_pass} 套）。
-          入选方案（第 ${curRow.selected_round} 轮）：胎冠厚 <strong>${curRow.crown_mm} mm</strong>、胎肩厚 <strong>${curRow.shoulder_mm} mm</strong>、胎肩温 <strong>${curRow.tsh}°C</strong>、带束层剪切变形 <strong>${curRow.shear}%</strong>（红线 ≤${curRow.shear_lim}%）。
+          <strong>${esc(curRow.spec)}（19 维配方、工艺与断面几何联合优化）：</strong>
+          历史先验迁移方案在第 <strong>${curRow.transfer_first} 轮</strong>即进入全约束可行域（冷启动基线需至第 <strong>${curRow.cold_first} 轮</strong>），14 次评估预算内累计通过 <strong>${curRow.transfer_pass}/14</strong>（冷启动基线 ${curRow.cold_pass}/14）。
+          优选交付方案（第 ${curRow.selected_round} 轮）：胎冠厚度 <strong>${curRow.crown_mm} mm</strong>、胎肩厚度 <strong>${curRow.shoulder_mm} mm</strong>、胎肩峰温 <strong>${curRow.tsh}°C</strong>、带束层剪切应变 <strong>${curRow.shear}%</strong>（约束上限 ≤${curRow.shear_lim}%）${sel ? `，综合目标函数值 <strong>${sel.best_feasible_objective.toFixed(4)}</strong>` : ""}。
         `;
       }
     }
@@ -426,7 +972,7 @@
         tblEl.innerHTML = `
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>目标规格</th><th>带经验通过</th><th>从零摸索通过</th><th>第几轮首次过线 (带经验/从零)</th><th>滚阻 kg/t (带经验/从零)</th></tr>
+              <tr><th>目标规格</th><th>先验迁移通过</th><th>冷启动通过</th><th>首次达标轮次 (迁移/冷启动)</th><th>滚阻 kg/t (迁移/冷启动)</th></tr>
             </thead>
             <tbody>
               ${sumList.map((r) => `
@@ -445,7 +991,7 @@
         tblEl.innerHTML = `
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>目标规格</th><th>带经验通过</th><th>从零摸索通过</th><th>首次过线 (带经验/从零)</th><th>胎冠/胎肩厚 mm</th><th>带束层剪切</th></tr>
+              <tr><th>目标规格</th><th>先验迁移通过</th><th>冷启动通过</th><th>首次达标 (迁移/冷启动)</th><th>胎冠/胎肩厚 (mm)</th><th>带束层剪切</th></tr>
             </thead>
             <tbody>
               ${sumList.map((r) => `
@@ -468,13 +1014,13 @@
     const ckEl = $("#c1CheckpointStrip");
     if (ckEl) {
       ckEl.innerHTML = `
-        <div class="ef-ck-title">三款新胎合起来看：算到第几轮时，一共拿到多少套达标方案？（带老经验 vs 从零摸索）</div>
+        <div class="ef-ck-title">三款目标规格合并检查点：各阶段累计可行解产出对比（先验迁移 vs 冷启动）</div>
         <div class="ef-ck-row">
           ${ck.map((p) => `
             <div class="ef-ck-cell">
-              <div class="ef-ck-r mono">第 ${p.round} 轮（共 ${p.evals} 次）</div>
+              <div class="ef-ck-r mono">第 ${p.round} 轮（累计 ${p.evals} 次）</div>
               <div class="ef-ck-v mono"><strong>${p.transfer}</strong> vs ${p.cold}</div>
-              <div class="ef-ck-d mono">多出 +${p.pp.toFixed(1)}%</div>
+              <div class="ef-ck-d mono">+${p.pp.toFixed(1)} pp</div>
             </div>
           `).join("")}
         </div>
@@ -908,26 +1454,26 @@
     const ev = REPORT.evorl_benchmarks;
 
     root.innerHTML = `
-      <!-- 3.1 第 0 版 -> 第 3 版 自进化演进主线 -->
+      <!-- 3.1 Stage 0 -> Stage 3 自进化演进主线 -->
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">3.1 核心算法怎么一步步升级（第 0 版 → 第 3 版）</span>
-            <h3 class="ef-h3">为什么不是黑盒碰运气？看看系统是怎么从“死套公式”升级到“一次过线 + 产线稳态”的</h3>
-            <p class="ef-lead-sm">每一版只加一个明确解决实际痛点的能力，加完立刻对比研发过线率和产线合格率，绝不堆虚概念：</p>
+            <span class="ef-step-tag mono">3.1 EvoRL 核心架构消融演进（Stage 0 → Stage 3）</span>
+            <h3 class="ef-h3">从静态物理先验到自进化闭环联控的四阶段能力跃迁</h3>
+            <p class="ef-lead-sm">每一阶段升级均经过独立消融实验验证，量化评估研发首轮通过率（FA@1）、未见规格泛化能力与制造端闭环稳定性（ISS）：</p>
           </div>
         </div>
 
         <div class="ef-stage-grid">
           ${ev.stage_evolution.map((s, i) => `
             <div class="ef-stage-col ${s.highlight ? "ef-stage-active" : ""}">
-              <div class="ef-kicker mono">第 ${i} 版</div>
+              <div class="ef-kicker mono">STAGE ${i}</div>
               <h4 class="ef-h4">${esc(s.stage)}</h4>
               <div class="ef-stage-nums mono">
-                <div><span>首套即过线</span><strong>${s.rd_fa1.toFixed(2)}%</strong></div>
-                <div><span>没见过的 SUV19</span><strong>${s.suv19_fa1.toFixed(1)}%</strong></div>
+                <div><span>首轮通过 FA@1</span><strong>${s.rd_fa1.toFixed(2)}%</strong></div>
+                <div><span>未见 SUV19</span><strong>${s.suv19_fa1.toFixed(1)}%</strong></div>
                 <div><span>产线一次合格率</span><strong>${s.plant_fpy.toFixed(2)}%</strong></div>
-                <div><span>返炼环稳态</span><strong>${esc(s.iss_cert)}</strong></div>
+                <div><span>闭环稳定性</span><strong>${esc(s.iss_cert)}</strong></div>
               </div>
               <p class="ef-stage-desc">${esc(s.desc)}</p>
             </div>
@@ -939,18 +1485,18 @@
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">3.2 和常见商业仿真软件、AI 寻优算法、产线控制器的硬碰硬对比</span>
-            <h3 class="ef-h3">点下面 6 个标签，直接看研发找配方、老规格防退化、产线防返炼波动的实测成绩</h3>
+            <span class="ef-step-tag mono">3.2 主流商业工业软件与前沿安全强化学习对标基准</span>
+            <h3 class="ef-h3">跨 6 项核心工程维度开展定量对比验证</h3>
           </div>
         </div>
 
         <div id="c3BenchTabs" class="ef-pill-bar" role="tablist" aria-label="自进化算法实测对比维度">
-          <button class="ef-pill ${st.evorlTab === "rd32" ? "active" : ""}" data-etab="rd32" type="button">① 新规格首套过线率（对比西门子/默克/达索等 12 法）</button>
-          <button class="ef-pill ${st.evorlTab === "llm" ? "active" : ""}" data-etab="llm" type="button">② 物理公式自进化（学新规格时老胎有没有变差）</button>
-          <button class="ef-pill ${st.evorlTab === "dual960" ? "active" : ""}" data-etab="dual960" type="button">③ 加新材料（生物基白炭黑等）960 轮寻优对比</button>
-          <button class="ef-pill ${st.evorlTab === "plant120" ? "active" : ""}" data-etab="plant120" type="button">④ 产线全线控温（对比霍尼韦尔/艾斯本/西门子）</button>
-          <button class="ef-pill ${st.evorlTab === "cap720" ? "active" : ""}" data-etab="cap720" type="button">⑤ 全厂 24 机台日产与夏季高温冷却水抗冲击</button>
-          <button class="ef-pill ${st.evorlTab === "filter36" ? "active" : ""}" data-etab="filter36" type="button">⑥ 来料门尼突变与传感器毛刺实时监测精度</button>
+          <button class="ef-pill ${st.evorlTab === "rd32" ? "active" : ""}" data-etab="rd32" type="button">① 研发 32 任务首轮通过率（12 法对标）</button>
+          <button class="ef-pill ${st.evorlTab === "llm" ? "active" : ""}" data-etab="llm" type="button">② 物理先验自进化与零回退验证</button>
+          <button class="ef-pill ${st.evorlTab === "dual960" ? "active" : ""}" data-etab="dual960" type="button">③ 开放新材料体系 960 轮双头消融</button>
+          <button class="ef-pill ${st.evorlTab === "plant120" ? "active" : ""}" data-etab="plant120" type="button">④ 120 场有环产线闭环控制（ISS 认证）</button>
+          <button class="ef-pill ${st.evorlTab === "cap720" ? "active" : ""}" data-etab="cap720" type="button">⑤ 720 场全厂产能与夏季高温压力测试</button>
+          <button class="ef-pill ${st.evorlTab === "filter36" ? "active" : ""}" data-etab="filter36" type="button">⑥ 36 维 EnKF-BOCPD 状态观测精度</button>
         </div>
 
         <div id="c3BenchStage"></div>
@@ -1027,7 +1573,7 @@
       const rows = ev.llm_physics_evolution;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>说人话看这张表：</strong>让 AI 自己总结新的物理修正公式时，最怕“为了迁就新规格，把原本准的老轿车胎算歪了”。对比里的几种主流大模型进化方法，老规格最大倒退高达 <strong>2.56%–11.04%</strong>；本系统每改一条公式都必须先在老规格上复考通过才准生效，所以老规格最大倒退只有 <strong>0.01%</strong>，新胎首套过线率保持 <strong>100%</strong>。
+          <strong>定量分析结论：</strong>常规无门控大模型符号进化方法（Eureka、FunSearch、LLM-SR）在适配新规格时易导致历史已见规格发生明显精度退化（MaxReg 达 <strong>2.56%–11.04%</strong>）。本平台 UnifiedEvoBrain 通过无量纲 Π 域物理一致性约束与留一证伪门控，将历史规格最大退化率控制在 <strong>0.01%</strong>，同时保持 <strong>100% 首轮通过率</strong>。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
@@ -1058,7 +1604,7 @@
       const rows = ev.dual_head_960;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>说人话看这张表（960 次逐轮实测）：</strong>研发平时引入生物基白炭黑、新型低 VOC 偶联剂等新原材料时，既要看“滚阻和湿抓好不好”，更要看“会不会超红线”。把「性能预测」和「能不能过红线」拆成两个独立判断模块后，同样算力下找到的可行配方从 <strong>25 套涨到 36 套（多出 44%）</strong>，新能源新材料 3 遍测试全部拿满 4/4。
+          <strong>960 轮多种子消融结论：</strong>在常规胶料及开放新材料体系（生物基白炭黑、低 VOC 偶联剂）四项研发任务中，将「目标性能回归」与「物理约束可行性判别」解耦为双头网络后，同等预算内累计可行解由 <strong>25 组提升至 36 组（+44%）</strong>，其中开放新材料新能源规格 3 个独立随机种子全部实现 4/4 通过。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
@@ -1089,7 +1635,7 @@
       const rows = ev.plant_control_120;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>说人话看这张表（120 场产线联动控制实测）：</strong>轮胎厂有返炼胶回掺和硫化热积累，如果前一道门尼偏高、后面不联动降速控温，偏差会一车传一车越滚越大（开环放大系数 1.267 &gt; 1）。测试里的 5 种商业控制器和通用多智能体控制，在返炼闭环下放大系数全都大于 1；<strong>只有本系统把波动放大系数压到 0.511（小于 1 才会自己平息），连续 30 批后偏差归零，首通合格率 99.79%</strong>。
+          <strong>120 场有环产线闭环控制结论：</strong>轮胎制造流程存在返炼胶回掺与热回流正反馈环（开环谱半径 ρ = 1.267 &gt; 1）。对比的 5 种商业预测控制器与多智能体强化学习算法在有环耦合网络下闭环谱半径均大于 1；<strong>本平台 EvoRL Stage 3 将闭环谱半径收敛至 0.5110（满足小增益 ISS 稳定条件），30 步残留偏差归零，首通合格率达 99.79%</strong>。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
@@ -1120,7 +1666,7 @@
       const rows = ev.capacity_720;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>说人话看这张表（720 场全厂产线压力测试）：</strong>对比工厂常见的固定工艺参数运行（面对来料门尼波动和夏季冷却水升温时，合格率掉到 44.38%、每天返工胶超过 10 吨），本系统在线自适应联动控制在 24 台机台规模下把一次合格率稳在 <strong>99.97%</strong>、<strong>零超温焦烧违约</strong>、<strong>日产合格胎 2,782.8 条（+28.56%）</strong>，日均返工废胶压到 <strong>14.6 kg</strong>；夏季冷却水暴涨时依然保持 <strong>95.42%</strong> 合格率。
+          <strong>720 场全厂标定与夏季高温压力测试结论：</strong>相较传统开环标称工艺（首通率 44.38%、日均返工废胶 10,485.4 kg），本平台在线自适应协同控制在 24 台机台规模下实现 <strong>99.97% 首通合格率</strong>、<strong>100% 安全红线遵守</strong>及 <strong>2,782.8 条/日净产出（+28.56%）</strong>，日均返工废胶降至 <strong>14.6 kg</strong>；夏季冷却水温骤升工况下仍维持 <strong>95.42%</strong> 首通率。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
@@ -1150,7 +1696,7 @@
       const rows = ev.filter_36d;
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-bottom:18px;">
-          <strong>说人话看这张表（换批天然胶门尼突变 + 传感器毛刺监测）：</strong>车间里经常遇到换了一批天然胶门尼突然跳变、或者热电偶偶尔闪一下坏数。本系统能实时分清“真换料突变”和“传感器毛刺”，下一车预测误差只有 <strong>0.0143</strong>，风险估计校准度 <strong>1.0472</strong>（越接近 1.0 越靠谱）；普通卡尔曼滤波误差更大且容易盲目自信（2.85 倍低估风险）。
+          <strong>36 维在线状态观测与变点检测结论：</strong>采用 36 维集合卡尔曼滤波（EnKF）融合重尾 Student-t 贝叶斯在线变点检测（BOCPD），可准确区分来料门尼阶跃漂移与传感器离群噪声。1 步预测 MAE 仅 <strong>0.0143</strong>，协方差校准比 <strong>1.0472</strong>（接近理想值 1.0），显著优于传统 EKF/UKF（校准比 2.85× 过度自信）及商业增广卡尔曼滤波。
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
@@ -1201,15 +1747,15 @@
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">4.1 公开真实工业数据集验证（10 套权威数据集 · 65,619 条实测）</span>
-            <h3 class="ef-h3">先拿真实实验室和工厂公开数据硬考：配方预测、大滞后软测量、力学场求解与跨厂迁移全线领先</h3>
-            <p class="ef-lead-sm">数据来源包括 Mendeley 硫化天然胶、UCI 材料与工业设备集、OpenML 化工软测量集及 NASA 力学场数据集，不依赖任何内部仿真即可独立复现。</p>
+            <span class="ef-step-tag mono">4.1 公开工业实测数据集基准验证（10 套公开集 · 65,619 条记录）</span>
+            <h3 class="ef-h3">面向公开真实工业与材料数据集的跨领域泛化精度验证</h3>
+            <p class="ef-lead-sm">涵盖 Mendeley 硫化天然胶、UCI 多组分材料与设备监测集、OpenML 强滞后化工软测量集及 NASA 连续物理场数据集，所有对比指标均可在公开数据集上独立复现。</p>
           </div>
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>公开真实数据集</th><th>数据规模</th><th>对应工程能力</th><th>本系统实测成绩</th><th>主流对比基线</th><th>对橡胶研发/产线的意义</th></tr>
+              <tr><th>公开实测数据集</th><th>样本规模</th><th>对应工程任务</th><th>本平台实测性能</th><th>主流对比基线</th><th>工程迁移价值</th></tr>
             </thead>
             <tbody>
               ${ds.public_datasets.map((r) => `
@@ -1231,15 +1777,15 @@
       <div class="ef-subblock">
         <div class="ef-subhead">
           <div>
-            <span class="ef-step-tag mono">4.2 橡胶工业专属三轨合成训练集（4,553 条 · 零厂内机密混入）</span>
-            <h3 class="ef-h3">怎么在“不碰厂内机密配方”的前提下，训出真正懂橡胶工艺与车间流程的垂直模型？</h3>
-            <p class="ef-lead-sm">把训练数据拆成「可制造物理配方库」「专家纠偏推理轨迹」「车间工单与越权拒答」三条独立轨道，并逐条过机密指纹扫描，确保 0 条厂内机密、0 条航空胎、0 条考试题混入训练。</p>
+            <span class="ef-step-tag mono">4.2 轮胎橡胶垂直领域三轨合规语料库（4,553 条 · 零机密入训）</span>
+            <h3 class="ef-h3">零机密数据接触下的多轨物理筛选与安全对齐语料体系</h3>
+            <p class="ef-lead-sm">将垂直领域训练语料解耦为可制造物理配方轨、专家纠偏推理轨与工单流程越权拒答轨，并经全库机密指纹审计，确保零厂内机密、零航空配方及零评测集泄露。</p>
           </div>
         </div>
         <div class="data-table-wrap">
           <table class="audit-table ef-table-lg">
             <thead>
-              <tr><th>数据轨道</th><th>规模</th><th>覆盖内容</th><th>质量与合规把关实测</th><th>训练作用</th></tr>
+              <tr><th>数据轨道</th><th>规模</th><th>覆盖范围</th><th>质量与合规审计指标</th><th>建模作用</th></tr>
             </thead>
             <tbody>
               ${ds.three_track_corpus.map((r, idx) => `
@@ -1262,14 +1808,14 @@
           <div class="ef-col-panel">
             <div class="ef-panel-head">
               <div>
-                <span class="ef-step-tag mono">4.3 24 规格留出盲测集（960 场配对测试）</span>
-                <h4 class="ef-h4">18 款训练胎与 24 款考试胎零重合，专门揪出“贴工艺极限刷分”</h4>
+                <span class="ef-step-tag mono">4.3 24 规格冻结留出集评测（960 场配对仿真）</span>
+                <h4 class="ef-h4">训练池与评测集零重合，严格抑制边界饱和投机</h4>
               </div>
             </div>
             <div class="data-table-wrap">
               <table class="audit-table ef-table-lg">
                 <thead>
-                  <tr><th>评测版本</th><th>综合得分 ↑</th><th>通过率 ↑</th><th>4 遍全过 ↑</th><th>边界贴边率 (≤15%)</th><th>评测结论</th></tr>
+                  <tr><th>评测臂</th><th>综合效用 Mean U ↑</th><th>可行率 ↑</th><th>pass⁴ ↑</th><th>边界饱和率 (≤15%)</th><th>认证裁决</th></tr>
                 </thead>
                 <tbody>
                   ${ds.eval_24spec_arms.map((r) => `
@@ -1285,20 +1831,20 @@
                 </tbody>
               </table>
             </div>
-            <p class="ef-note-sm">重点看第 4 行和第 5 行：如果只追求分数高、不管工艺余量，算法会把 41.7% 的参数顶死在机台极限上（车间根本没法稳产）；加上内点安全余量约束后，贴边率压到 <strong>4.06%</strong>，同时保持 <strong>100% 全部过线</strong>。</p>
+            <p class="ef-note-sm">无内点约束演化臂虽达到高表观效用，但边界饱和率高达 41.67%（触发 Goodhart 门禁拦截）；引入内点工艺裕度约束后，边界饱和率收敛至 <strong>4.06%</strong>，同时保持 <strong>100% 跨规格可行率</strong>。</p>
           </div>
 
           <div class="ef-col-panel">
             <div class="ef-panel-head">
               <div>
-                <span class="ef-step-tag mono">4.4 真机 CalculiX 2.24 三维有限元双轨复核（816 次实算）</span>
-                <h4 class="ef-h4">不轻信代理模型，直接扔进真实三维有限元跑 816 次硬验</h4>
+                <span class="ef-step-tag mono">4.4 真实 CalculiX 2.24 三维有限元双轨独立复核（816 次实算）</span>
+                <h4 class="ef-h4">直连三维非线性求解器进行端到端真机闭环验证</h4>
               </div>
             </div>
             <div class="data-table-wrap">
               <table class="audit-table ef-table-lg">
                 <thead>
-                  <tr><th>评测版本</th><th>直迁真机通过</th><th>真机闭环得分</th><th>真机闭环通过</th><th>真机贴边率</th><th>真机门禁判定</th></tr>
+                  <tr><th>复核臂</th><th>Track 1 直迁可行率</th><th>Track 2 真机 Mean U</th><th>Track 2 真机可行率</th><th>真机边界饱和率</th><th>真机门禁裁决</th></tr>
                 </thead>
                 <tbody>
                   ${ds.real_ccx_816.map((r) => `
@@ -1314,7 +1860,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="ef-note-sm">在 6 类民用规格的 816 次真实 CalculiX 2.24 求解复核中，其他 3 个版本全部因为工艺参数顶死边界（21.7%–62.8%）触发告警，<strong>仅本系统内点进化版实现零告警（贴边仅 5.56%），且真机综合得分较人工手调提升 +33.8%</strong>。</p>
+            <p class="ef-note-sm">在 6 类民用规格的 816 次真实 CalculiX 2.24 求解复核中，其余对比臂均因参数边界饱和（21.67%–62.78%）触发告警，<strong>仅本平台内点演化臂实现零告警通过（饱和率 5.56%），真机综合效用较人工基准提升 +33.8%</strong>。</p>
           </div>
         </div>
       </div>

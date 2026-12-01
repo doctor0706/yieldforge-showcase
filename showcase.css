@@ -2383,6 +2383,251 @@ table.audit-table td {
   margin-top: 3px;
 }
 
+/* Column 1 Deliverable Architecture, 3D Morphing Showcase & 4-Step Workflow */
+.ef-deliver-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  padding-top: 4px;
+}
+
+.ef-deliver-col {
+  padding-top: 18px;
+  border-top: 2.5px solid var(--accent-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ef-deliver-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ef-deliver-num {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.ef-deliver-tag {
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  padding: 2px 8px;
+  background: var(--bg-inset);
+}
+
+.ef-deliver-desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+}
+
+.ef-deliver-meta {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13.8px;
+  line-height: 1.65;
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Interactive 3D Morphing Stage */
+.ef-morph-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.ef-morph-stage-col {
+  min-width: 0;
+}
+
+.ef-morph-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ef-morph-canvas-wrap {
+  background: #f5f7fb;
+  border: 1px solid var(--border-strong);
+  position: relative;
+  overflow: hidden;
+}
+
+.ef-morph-canvas-wrap canvas {
+  width: 100%;
+  height: 450px;
+  display: block;
+  cursor: grab;
+}
+
+.ef-morph-canvas-wrap canvas:active {
+  cursor: grabbing;
+}
+
+.ef-morph-flow-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-top: 0;
+  font-size: 13.8px;
+  color: var(--ink-secondary);
+}
+
+.ef-morph-flow-bar strong {
+  color: var(--accent-primary);
+}
+
+.ef-morph-readout {
+  min-width: 0;
+  padding-left: 24px;
+  border-left: 1px solid var(--border-strong);
+}
+
+.ef-mr-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.ef-mr-title {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 4px 0 6px;
+  line-height: 1.3;
+}
+
+.ef-mr-title span {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.ef-mr-sub {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.ef-mr-group {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ef-mr-ghead {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 10px;
+}
+
+.ef-mr-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ef-mr-bar-row {
+  display: grid;
+  grid-template-columns: 155px 1fr 76px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.8px;
+}
+
+.ef-mr-track {
+  height: 7px;
+  background: var(--bg-inset);
+  display: block;
+  overflow: hidden;
+}
+
+.ef-mr-track > span {
+  display: block;
+  height: 100%;
+  background: var(--series-1);
+  transition: width 0.35s ease;
+}
+
+.ef-mr-bar-row strong {
+  text-align: right;
+  font-size: 13.8px;
+  color: var(--ink-primary);
+}
+
+.ef-mr-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+.ef-mr-kv-grid span {
+  display: block;
+  font-size: 12.8px;
+  color: var(--ink-muted);
+}
+
+.ef-mr-kv-grid strong {
+  font-size: 14.8px;
+  color: var(--ink-primary);
+}
+
+/* 4-Step Standardized Engineering Workflow */
+.ef-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ef-wf-step {
+  padding-top: 16px;
+  border-top: 2px solid var(--border-heavy);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ef-wf-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.ef-wf-desc {
+  margin: 0;
+  font-size: 14.6px;
+  line-height: 1.68;
+  color: var(--ink-secondary);
+}
+
+.ef-wf-io {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
 /* Column 2: Batch 6 Timeline */
 .ef-timeline {
   display: grid;
@@ -2571,9 +2816,18 @@ table.audit-table td {
   .ef-handoff-grid,
   .ef-stage-grid,
   .ef-equip-grid,
-  .ef-card-equip-strip {
+  .ef-card-equip-strip,
+  .ef-deliver-grid,
+  .ef-morph-grid,
+  .ef-workflow-grid {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+  .ef-morph-readout {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--border-strong);
+    padding-top: 20px;
   }
   .ef-kpi-col, .ef-portal-col, .ef-glossary-item {
     padding: 20px 0 !important;

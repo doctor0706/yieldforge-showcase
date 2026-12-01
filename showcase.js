@@ -96,6 +96,7 @@
       DATA = await resp.json();
       if (meshResp && meshResp.ok) {
         TIRE_MESH = await meshResp.json();
+        window.__YF_TIRE_MESH__ = TIRE_MESH;
       }
     } catch (err) {
       console.error("Failed to load showcase_data.json", err);
@@ -238,14 +239,14 @@
   function renderHero() {
     const pack = DATA.domain_packs[state.domain];
     if (state.domain === "tire") {
-      $("#heroTitle").textContent = "成熟胎配方怎么快速扩到新规格？换型首检排队怎么不卡死硫化机？";
-      $("#heroSubtitle").textContent = "面向森麒麟橡胶研发与生产工艺工程师，把“跨规格配方+断面扩展”“换型首件放行排产与控温”和“自进化算法实测”做成清晰独立的专题页面，直接看实测数据、配方单和三维云图。";
+      $("#heroTitle").textContent = "面向轮胎研发与制造的跨规格配方工艺协同平台";
+      $("#heroSubtitle").textContent = "打通胶料配方体系、三维断面热力耦合仿真与产线工艺参数设定，以可追溯的工程交付件与实测基准数据，支撑多规格半钢及全钢轮胎的高效研发与产线落地。";
     } else {
       $("#heroTitle").textContent = pack.hero_title;
       $("#heroSubtitle").textContent = pack.hero_subtitle;
     }
     const prov = $("#heroProvenance");
-    prov.textContent = state.domain === "tire" ? "2026-11-30 研发实测版 · 配方扩规格 × 首件放行 × 自进化算法" : pack.provenance_label;
+    prov.textContent = state.domain === "tire" ? "YieldForge 工枢 · 跨规格研发交付与多物理场仿真平台" : pack.provenance_label;
     prov.className = "provenance-chip " + (pack.provenance === "audited_real_cae" ? "real" : "demo");
 
     // Domain headline telemetry (rendered as a borderless horizontal editorial strip in Section 05)
