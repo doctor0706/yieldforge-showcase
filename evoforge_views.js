@@ -1956,6 +1956,7 @@
     const craft = ds.craftsman_pipeline || [];
     const mod = ds.modality_statement || {};
     const secMetrics = ds.security_visual_metrics || [];
+    const secCounts = ds.security_audit_counts || [];
     const secPillars = ds.security_four_pillars || [];
 
     root.innerHTML = `
@@ -2151,34 +2152,43 @@
         <div class="ef-two-col">
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <h4 class="ef-h4">六大核心安全风险实测对比（越低越安全，%）</h4>
+              <h4 class="ef-h4">四项攻防与隐私反推实测对比（按真实测试记录绘制）</h4>
               <div class="chart-legend" style="margin:0;">
-                <span class="legend-item"><span class="legend-swatch" style="background:#d9261c"></span>未防护常规大模型方案</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#1c1c1c"></span>本平台防护后实测</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#d9261c"></span>未防护基线 / 参考线</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#1b6e4a"></span>本平台防护后实测</span>
               </div>
             </div>
             <div id="dsSecCompareChart" class="svg-chart-wrap">
               ${buildSecurityCompareSvg(secMetrics)}
             </div>
+            <div class="ef-insight-note" style="margin-top:12px;">
+              <strong>读图说明：</strong>前三项越低越安全（C1 实测由 80.0% 降至 0%、C2 由 22.2% 降至 0%、AIA 因未脱敏理化指标可唯一反推牌号为 100%，脱敏后压至 12.5%）；第四项 MIA 越接近 50% 盲猜线越安全（本平台实测 50.5%，说明无法反推训练样本）。
+            </div>
           </div>
 
           <div class="ef-col-panel">
             <div class="ef-panel-head">
-              <h4 class="ef-h4">六项安全指标白话解读与实测证据</h4>
-              <span class="mono ef-badge-subtle">全部通过红队攻防审计</span>
+              <h4 class="ef-h4">专项红队拦截与合规扫描实测计数</h4>
+              <span class="mono ef-badge-subtle">全部取自签名审计日志</span>
             </div>
             <div class="data-table-wrap">
               <table class="audit-table ef-table-lg">
                 <thead>
-                  <tr><th>安全防护场景</th><th>未防护</th><th>本平台</th><th>工程实测说明</th></tr>
+                  <tr><th>安全核验项目</th><th>实测计数</th><th>结果说明</th></tr>
                 </thead>
                 <tbody>
                   ${secMetrics.map((m) => `
                     <tr>
                       <td><strong>${esc(m.name)}</strong></td>
-                      <td class="num-col" style="color:var(--status-fail);font-weight:700;">${m.baseline_pct.toFixed(1)}%</td>
-                      <td class="num-col" style="color:var(--status-pass);font-weight:700;">${m.defended_pct.toFixed(1)}%</td>
+                      <td class="num-col"><strong style="color:var(--status-pass)">${esc(m.base_tag)} → ${esc(m.def_tag)}</strong></td>
                       <td>${esc(m.plain_note)}</td>
+                    </tr>
+                  `).join("")}
+                  ${secCounts.map((c) => `
+                    <tr>
+                      <td><strong>${esc(c.item)}</strong></td>
+                      <td class="num-col"><strong style="color:var(--status-pass)">${esc(c.measured)}</strong></td>
+                      <td>${esc(c.detail)}</td>
                     </tr>
                   `).join("")}
                 </tbody>
@@ -2202,30 +2212,31 @@
 
   function buildSecurityCompareSvg(items) {
     if (!items || !items.length) return "";
-    const rowH = 54;
-    const pad = { l: 220, r: 74, t: 18, b: 18 };
+    const rowH = 62;
+    const pad = { l: 165, r: 125, t: 18, b: 18 };
     const w = 640;
     const h = pad.t + pad.b + items.length * rowH;
     const pw = w - pad.l - pad.r;
 
     const rows = items.map((it, i) => {
       const y = pad.t + i * rowH;
-      const bwBase = (Math.max(0, Math.min(100, it.baseline_pct)) / 100) * pw;
+      const bwBase = Math.max(3, (Math.max(0, Math.min(100, it.baseline_pct)) / 100) * pw);
       const bwDef = Math.max(3, (Math.max(0, Math.min(100, it.defended_pct)) / 100) * pw);
-      const label = it.name.length > 16 ? it.name.slice(0, 15) + "…" : it.name;
+      const label = it.short_label || it.name;
+      const baseColor = it.is_neutral ? "#706d67" : "#d9261c";
       return `
-        <text x="${pad.l - 12}" y="${y + 24}" text-anchor="end" font-size="13.5" font-weight="700" fill="#141414" font-family="var(--font-sans)">${esc(label)}</text>
-        <rect x="${pad.l}" y="${y + 6}" width="${pw}" height="12" fill="#eceae3" rx="1"/>
-        <rect x="${pad.l}" y="${y + 6}" width="${bwBase.toFixed(1)}" height="12" fill="#d9261c" rx="1"/>
-        <text x="${(pad.l + bwBase + 8).toFixed(1)}" y="${y + 16}" font-size="12" font-weight="700" fill="#d9261c" font-family="var(--font-mono)">${it.baseline_pct.toFixed(0)}%</text>
+        <text x="${pad.l - 12}" y="${y + 27}" text-anchor="end" font-size="14" font-weight="700" fill="#141414" font-family="var(--font-sans)">${esc(label)}</text>
+        <rect x="${pad.l}" y="${y + 7}" width="${pw}" height="13" fill="#eceae3" rx="1"/>
+        <rect x="${pad.l}" y="${y + 7}" width="${bwBase.toFixed(1)}" height="13" fill="${baseColor}" rx="1"/>
+        <text x="${(pad.l + bwBase + 8).toFixed(1)}" y="${y + 18}" font-size="12.5" font-weight="700" fill="${baseColor}" font-family="var(--font-mono)">${esc(it.base_tag || (it.baseline_pct.toFixed(1) + "%"))}</text>
 
-        <rect x="${pad.l}" y="${y + 24}" width="${pw}" height="12" fill="#eceae3" rx="1"/>
-        <rect x="${pad.l}" y="${y + 24}" width="${bwDef.toFixed(1)}" height="12" fill="${it.defended_pct <= 15 ? "#1b6e4a" : "#1c1c1c"}" rx="1"/>
-        <text x="${(pad.l + bwDef + 8).toFixed(1)}" y="${y + 34}" font-size="12.5" font-weight="700" fill="#1b6e4a" font-family="var(--font-mono)">${it.defended_pct.toFixed(1)}%</text>
+        <rect x="${pad.l}" y="${y + 26}" width="${pw}" height="13" fill="#eceae3" rx="1"/>
+        <rect x="${pad.l}" y="${y + 26}" width="${bwDef.toFixed(1)}" height="13" fill="#1b6e4a" rx="1"/>
+        <text x="${(pad.l + bwDef + 8).toFixed(1)}" y="${y + 37}" font-size="12.5" font-weight="700" fill="#1b6e4a" font-family="var(--font-mono)">${esc(it.def_tag || (it.defended_pct.toFixed(1) + "%"))}</text>
       `;
     }).join("");
 
-    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="六大安全风险防护前后对比柱状图">${rows}</svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="四项安全攻防与隐私实测对比柱状图">${rows}</svg>`;
   }
 
   function updateDsSampleStage() {
