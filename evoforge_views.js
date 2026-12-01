@@ -356,7 +356,7 @@
             <h4 class="ef-h4">表 1-1 · 基准源配方直接平移至目标规格的失效机理诊断</h4>
             <span class="mono ef-badge-subtle">实测工况对照（205/55 R16 → 295/60 R22.5）</span>
           </div>
-          <div class="data-table-wrap">
+          <div class="data-table-wrap ef-table-frame">
             <table class="audit-table ef-table-lg">
               <thead>
                 <tr>
@@ -1795,70 +1795,89 @@
       const pvr = c2.e3_paper_vs_real || [];
       const ladder = c2.e3_coupling_ladder || [];
       stage.innerHTML = `
-        <div class="ef-insight-note" style="margin-top:0;margin-bottom:22px;">
-          <strong>仿真对照摘要（30 份模拟订单簿均值）：</strong>同为 2 个并发质检工位时，常规排产因集中换模产生 3,363 h 月度排队；引入首检错峰排程后排队降至 <strong>1,349 h</strong>；叠加前两层降低首检返工率后，2 工位下排队进一步降至 <strong>1,003.5 h</strong>（复检次数由 187 次降至 47 次），配套 4 工位时可压至 <strong>66.5 h</strong>。
+        <div class="ef-insight-note" style="margin-top:0;margin-bottom:26px;">
+          <strong>仿真对照摘要（30 份模拟订单簿均值）：</strong>同为 2 个并发质检工位时，常规排产因集中换模产生 3,363 h 月度排队；引入首检错峰排程后排队降至 <strong>1,349 h</strong>；叠加前两层降低首检返工率后，2 工位下排队进一步降至 <strong>1,003.5 h</strong>（复检由 187 次降至 47 次），配套 4 工位时可压至 <strong>66.5 h</strong>。
         </div>
 
-        <div class="ef-two-col">
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">图 2-1 · 三层打通连锁成效：月度首检排队耗时对比（机台·小时，越低越好）</h4>
-              <span class="mono ef-badge-subtle">30 份订单簿均值</span>
-            </div>
-            <div class="svg-chart-wrap">
-              ${buildHorizBarSvg(ladder.map((r) => ({
-                label: r.short,
-                val: r.queue_h,
-                text: `${r.queue_h.toFixed(0)} h · 复检 ${r.retests.toFixed(0)} 次`,
-                highlight: !!r.highlight
-              })), 4600)}
-            </div>
-            <div class="data-table-wrap" style="margin-top:16px;">
-              <table class="audit-table ef-table-lg">
-                <thead>
-                  <tr><th>方案阶段</th><th>排队耗时 (h)</th><th>月复检次数</th><th>真实按期率</th><th>>10h 锁机</th></tr>
-                </thead>
-                <tbody>
-                  ${ladder.map((r) => `
-                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
-                      <td><strong>${esc(r.name)}</strong><div class="ef-sub-cell">${esc(r.note)}</div></td>
-                      <td class="num-col"><strong>${r.queue_h.toFixed(1)}</strong></td>
-                      <td class="num-col">${r.retests.toFixed(1)}</td>
-                      <td class="num-col"><strong>${r.real_otd.toFixed(2)}%</strong></td>
-                      <td class="num-col">${r.lock10.toFixed(1)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">图 2-1 · 三层闭环连锁成效：月度首检排队耗时对比（机台·小时，越低越好）</h4>
+            <span class="mono ef-badge-subtle">30 份订单簿均值</span>
           </div>
+          <div class="ef-chart-canvas-box">
+            ${buildHorizBarSvg(ladder.map((r) => ({
+              label: r.short,
+              val: r.queue_h,
+              text: `${r.queue_h.toFixed(0)} h（复检 ${r.retests.toFixed(0)} 次）`,
+              highlight: !!r.highlight
+            })), 4600, { wide: true })}
+          </div>
+        </div>
 
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">表 2-1 · “纸面计划 vs 真实车间”交叉反转对比（同为 2 质检工位）</h4>
-              <span class="mono ef-badge-subtle">30/30 份订单排队全胜</span>
-            </div>
-            <div class="data-table-wrap">
-              <table class="audit-table ef-table-lg">
-                <thead>
-                  <tr><th>排产方式</th><th>纸面按期率</th><th>真实车间按期率</th><th>首检排队 (h)</th><th>最长单次锁机 (h)</th></tr>
-                </thead>
-                <tbody>
-                  ${pvr.map((r) => `
-                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
-                      <td><strong>${esc(r.name)}</strong></td>
-                      <td class="num-col">${r.paper_otd.toFixed(2)}%</td>
-                      <td class="num-col"><strong style="color:${r.highlight ? "var(--accent-primary)" : "inherit"}">${r.real_otd.toFixed(2)}%</strong></td>
-                      <td class="num-col"><strong>${r.queue_h.toFixed(1)}</strong></td>
-                      <td class="num-col">${r.max_hold.toFixed(1)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-            <div class="ef-insight-note" style="margin-top:16px;">
-              <strong>为何会出现“纸面虚高、实盘反转”？</strong>传统排产忽略首件扣留与检验员并发上限，把大量换模挤在同一时段，纸面交期看似略高 0.2–0.7%，实盘却触发 111 次超 10 小时锁机；本平台主动错峰排检，将最长单次锁机几乎腰斩（43.1 h → 23.0 h），真实车间按期率反超全场第一。
-            </div>
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 2-1 · 三层闭环各阶段定量明细</h4>
+            <span class="mono ef-badge-subtle">同订单簿配对统计</span>
+          </div>
+          <div class="data-table-wrap ef-table-frame">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr>
+                  <th style="min-width:260px;">方案阶段</th>
+                  <th class="num-col">排队耗时 (h)</th>
+                  <th class="num-col">月复检次数</th>
+                  <th class="num-col">真实按期率</th>
+                  <th class="num-col">&gt;10h 锁机</th>
+                  <th style="min-width:260px;">工程说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${ladder.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td class="num-col"><strong>${r.queue_h.toFixed(1)}</strong></td>
+                    <td class="num-col">${r.retests.toFixed(1)}</td>
+                    <td class="num-col"><strong>${r.real_otd.toFixed(2)}%</strong></td>
+                    <td class="num-col">${r.lock10.toFixed(1)}</td>
+                    <td>${esc(r.note)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 2-2 · 纸面计划与真实车间执行对比（同为 2 质检工位）</h4>
+            <span class="mono ef-badge-subtle">错峰排检消除纸面虚高</span>
+          </div>
+          <div class="data-table-wrap ef-table-frame">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr>
+                  <th style="min-width:240px;">排产方式</th>
+                  <th class="num-col">纸面按期率</th>
+                  <th class="num-col">真实车间按期率</th>
+                  <th class="num-col">首检排队 (h)</th>
+                  <th class="num-col">最长单次锁机 (h)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pvr.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td class="num-col">${r.paper_otd.toFixed(2)}%</td>
+                    <td class="num-col"><strong style="color:${r.highlight ? "var(--accent-primary)" : "inherit"}">${r.real_otd.toFixed(2)}%</strong></td>
+                    <td class="num-col"><strong>${r.queue_h.toFixed(1)}</strong></td>
+                    <td class="num-col">${r.max_hold.toFixed(1)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="ef-insight-note" style="margin-top:16px;">
+            <strong>机理说明：</strong>常规排产忽略首件扣留与检验员并发上限，换模扎堆导致实盘触发 111 次超 10 小时锁机；本平台主动错峰排检，将最长单次锁机由 43.1 h 压降至 23.0 h，真实车间按期率反超全场第一。
           </div>
         </div>
       `;
@@ -1869,61 +1888,73 @@
       const rows = c2.e2_launch_comparison || [];
       const cf = c2.e2_counterfactual || [];
       stage.innerHTML = `
-        <div class="ef-insight-note" style="margin-top:0;margin-bottom:22px;">
+        <div class="ef-insight-note" style="margin-top:0;margin-bottom:26px;">
           <strong>仿真对照摘要（4 款典型规格多随机种子）：</strong>在研发参数直通产线控制器条件下，仿真测得首批合格率 <strong>93.75%</strong>、全 30 批平均 <strong>91.74%</strong>；因果对照显示，研发端保留内点安全裕度（全 30 批 92.15%）明显优于贴边方案（86.94%）。
         </div>
 
-        <div class="ef-two-col">
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">图 2-2 · 4 规格转产全 30 批合格率对比（%）</h4>
-              <span class="mono ef-badge-subtle">商业控制软件 vs 安全 RL vs 本平台</span>
-            </div>
-            <div class="svg-chart-wrap">
-              ${buildHorizBarSvg(rows.map((r) => ({
-                label: r.name,
-                val: r.all30,
-                text: `${r.all30.toFixed(1)}% (首批 ${r.batch1.toFixed(0)}%)`,
-                highlight: !!r.highlight
-              })), 100)}
-            </div>
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">图 2-2 · 4 规格转产全 30 批合格率对比（%）</h4>
+            <span class="mono ef-badge-subtle">商业控制软件 vs 安全 RL vs 本平台</span>
           </div>
-
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">表 2-2 · 转产首批、前 5 批及连续 30 批完整实测</h4>
-            </div>
-            <div class="data-table-wrap">
-              <table class="audit-table ef-table-lg">
-                <thead>
-                  <tr><th>产线控制方案</th><th>首批合格</th><th>前 5 批</th><th>全 30 批</th><th>安全红线</th><th>日产 (条/机)</th></tr>
-                </thead>
-                <tbody>
-                  ${rows.map((r) => `
-                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
-                      <td><strong>${esc(r.name)}</strong></td>
-                      <td class="num-col">${r.batch1.toFixed(1)}%</td>
-                      <td class="num-col">${r.first5.toFixed(1)}%</td>
-                      <td class="num-col"><strong>${r.all30.toFixed(2)}%</strong></td>
-                      <td class="num-col">${r.safety.toFixed(2)}%</td>
-                      <td class="num-col">${r.tires.toFixed(1)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
+          <div class="ef-chart-canvas-box">
+            ${buildHorizBarSvg(rows.map((r) => ({
+              label: r.name,
+              val: r.all30,
+              text: `${r.all30.toFixed(1)}%（首批 ${r.batch1.toFixed(0)}%）`,
+              highlight: !!r.highlight
+            })), 100, { wide: true })}
           </div>
         </div>
 
-        <div style="margin-top:26px;">
+        <div class="ef-result-block">
           <div class="ef-panel-head">
-            <h4 class="ef-h4">表 2-3 · 研发→产线因果对照：为何研发端必须留足“内点安全余量”？</h4>
-            <span class="mono ef-badge-subtle">固定同一产线控制器，仅替换输入配方</span>
+            <h4 class="ef-h4">表 2-3 · 转产首批、前 5 批及连续 30 批定量明细</h4>
           </div>
-          <div class="data-table-wrap">
+          <div class="data-table-wrap ef-table-frame">
             <table class="audit-table ef-table-lg">
               <thead>
-                <tr><th>输入产线的研发配方类型</th><th>首批合格率</th><th>前 5 批</th><th>全 30 批合格率</th><th>日产合格胎 (条/机)</th><th>因果机理说明</th></tr>
+                <tr>
+                  <th style="min-width:260px;">产线控制方案</th>
+                  <th class="num-col">首批合格率</th>
+                  <th class="num-col">前 5 批合格率</th>
+                  <th class="num-col">全 30 批合格率</th>
+                  <th class="num-col">安全红线遵守</th>
+                  <th class="num-col">单机日产 (条)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td class="num-col">${r.batch1.toFixed(1)}%</td>
+                    <td class="num-col">${r.first5.toFixed(1)}%</td>
+                    <td class="num-col"><strong>${r.all30.toFixed(2)}%</strong></td>
+                    <td class="num-col">${r.safety.toFixed(2)}%</td>
+                    <td class="num-col">${r.tires.toFixed(1)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 2-4 · 研发→产线因果对照：内点安全裕度对连续稳产的影响</h4>
+            <span class="mono ef-badge-subtle">固定同一产线控制器，仅替换输入配方</span>
+          </div>
+          <div class="data-table-wrap ef-table-frame">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr>
+                  <th style="min-width:250px;">输入产线的研发配方类型</th>
+                  <th class="num-col">首批合格</th>
+                  <th class="num-col">前 5 批</th>
+                  <th class="num-col">全 30 批</th>
+                  <th class="num-col">日产 (条/机)</th>
+                  <th style="min-width:260px;">因果机理说明</th>
+                </tr>
               </thead>
               <tbody>
                 ${cf.map((r) => `
@@ -1949,50 +1980,49 @@
     const hd = e4.highd_methods || [];
     const ch = e4.chem_loop || [];
     stage.innerHTML = `
-      <div class="ef-insight-note" style="margin-top:0;margin-bottom:22px;">
-        <strong>核心结论（验证方法通用性，而非写死轮胎规则）：</strong>将同一套无矩阵物理先验内核直接迁移至高维热-力复杂设计场景与多工序带回流化工装置：新工况<strong>首次泛化过关率由主流优化框架的 3.1%–18.8% 跃升至 96.88%</strong>；在复杂回流装置中，是<strong>唯一</strong>将系统扰动放大系数 ρ 从 1.36 压降至 <strong>0.563 &lt; 1.0</strong> 的安全收敛方案。
+      <div class="ef-insight-note" style="margin-top:0;margin-bottom:26px;">
+        <strong>仿真对照摘要（跨行业通用性验证）：</strong>将同一套无矩阵物理先验内核迁移至高维热-力多约束设计及多工序带回流化工装置：新工况首次过关率由主流优化框架的 3.1%–18.8% 提升至 <strong>96.88%</strong>；在复杂回流装置中，唯一将系统扰动放大系数 ρ 压降至 <strong>0.563 &lt; 1.0</strong>。
       </div>
 
-      <div class="ef-two-col">
-        <div class="ef-col-panel">
-          <div class="ef-panel-head">
-            <h4 class="ef-h4">图 2-3 · 高维多约束物理场首次泛化过关率（FA@1，%）</h4>
-            <span class="mono ef-badge-subtle">跨极端工况 × 4 种子</span>
-          </div>
-          <div class="svg-chart-wrap">
-            ${buildHorizBarSvg(hd.map((r) => ({
-              label: r.name,
-              val: r.fa1,
-              text: `${r.fa1.toFixed(1)}% (预算内 ${r.sr.toFixed(0)}%)`,
-              highlight: !!r.highlight
-            })), 100)}
-          </div>
+      <div class="ef-result-block">
+        <div class="ef-panel-head">
+          <h4 class="ef-h4">图 2-3 · 高维多约束物理场首次泛化过关率（FA@1，%）</h4>
+          <span class="mono ef-badge-subtle">跨极端工况多随机种子</span>
         </div>
+        <div class="ef-chart-canvas-box">
+          ${buildHorizBarSvg(hd.map((r) => ({
+            label: r.name,
+            val: r.fa1,
+            text: `${r.fa1.toFixed(1)}%（预算内 ${r.sr.toFixed(0)}%）`,
+            highlight: !!r.highlight
+          })), 100, { wide: true })}
+        </div>
+      </div>
 
-        <div class="ef-col-panel">
-          <div class="ef-panel-head">
-            <h4 class="ef-h4">表 2-4 · 多工序带回流环过程控制稳定性验证</h4>
-            <span class="mono ef-badge-subtle">闭环谱半径 ρ &lt; 1.0 为安全收敛红线</span>
-          </div>
-          <div class="data-table-wrap">
-            <table class="audit-table ef-table-lg">
-              <thead>
-                <tr><th>控制方式</th><th>系统扰动放大系数 ρ</th><th>稳定性判定</th></tr>
-              </thead>
-              <tbody>
-                ${ch.map((r) => `
-                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
-                    <td><strong>${esc(r.name)}</strong></td>
-                    <td class="num-col"><strong style="color:${r.rho < 1 ? "var(--status-pass)" : "var(--status-fail)"}">${r.rho.toFixed(4)}</strong></td>
-                    <td>${r.rho < 1 ? `<span class="badge-pass">${esc(r.status)}</span>` : `<span class="badge-fail">${esc(r.status)}</span>`}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-          <div class="ef-insight-note" style="margin-top:16px;">
-            <strong>为何展示跨行业泛化验证？</strong>证明本平台沉淀的是通用的物理约束迁移与闭环稳态数学内核，而非针对单一型号硬编码的经验脚本——可平滑扩展至更多轮胎品类及其他连续流程制造产线。
-          </div>
+      <div class="ef-result-block">
+        <div class="ef-panel-head">
+          <h4 class="ef-h4">表 2-5 · 多工序带回流环过程控制稳定性验证</h4>
+          <span class="mono ef-badge-subtle">闭环谱半径 ρ &lt; 1.0 为安全收敛红线</span>
+        </div>
+        <div class="data-table-wrap ef-table-frame">
+          <table class="audit-table ef-table-lg">
+            <thead>
+              <tr>
+                <th style="min-width:260px;">控制方式</th>
+                <th class="num-col">系统扰动放大系数 ρ</th>
+                <th>稳定性判定</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ch.map((r) => `
+                <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                  <td><strong>${esc(r.name)}</strong></td>
+                  <td class="num-col"><strong style="color:${r.rho < 1 ? "var(--status-pass)" : "var(--status-fail)"}">${r.rho.toFixed(4)}</strong></td>
+                  <td>${r.rho < 1 ? `<span class="badge-pass">${esc(r.status)}</span>` : `<span class="badge-fail">${esc(r.status)}</span>`}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
         </div>
       </div>
     `;
@@ -2145,47 +2175,55 @@
     if (st.evorlTab === "rd32") {
       const rows = ev.rd_32tasks_12methods;
       stage.innerHTML = `
-        <div class="ef-two-col">
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">跨规格首轮通过率（FA@1）定量对比</h4>
-              <span class="mono ef-badge-subtle">多规格多随机种子实测</span>
-            </div>
-            <div id="c3Rd32Chart" class="svg-chart-wrap">
-              ${buildHorizBarSvg(rows.map((r) => ({
-                label: r.name,
-                val: r.fa1_pct,
-                text: `${r.fa1_32}/32 (${r.fa1_pct.toFixed(1)}%)`,
-                highlight: !!r.highlight
-              })), 100)}
-            </div>
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">图 3-1 · 跨规格首轮通过率（FA@1）定量对比（%）</h4>
+            <span class="mono ef-badge-subtle">多规格多随机种子实测</span>
           </div>
+          <div class="ef-chart-canvas-box">
+            ${buildHorizBarSvg(rows.map((r) => ({
+              label: r.name,
+              val: r.fa1_pct,
+              text: `${r.fa1_32}/32（${r.fa1_pct.toFixed(1)}%）`,
+              highlight: !!r.highlight
+            })), 100, { wide: true })}
+          </div>
+        </div>
 
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">主流优化算法与商业软件详细实测指标</h4>
-            </div>
-            <div class="data-table-wrap">
-              <table class="audit-table ef-table-lg">
-                <thead>
-                  <tr><th>算法 / 软件</th><th>类型</th><th>第 1 套过线</th><th>前 3 套过线</th><th>重卡过线</th><th>没见过的 SUV</th><th>老规格复考</th><th>综合预测偏差</th></tr>
-                </thead>
-                <tbody>
-                  ${rows.map((r) => `
-                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
-                      <td><strong>${esc(r.name)}</strong></td>
-                      <td>${esc(r.group)}</td>
-                      <td class="num-col"><strong>${r.fa1_32}/32</strong> (${r.fa1_pct.toFixed(1)}%)</td>
-                      <td class="num-col">${r.top3_32}/32</td>
-                      <td class="num-col">${r.truck_fa1.toFixed(0)}%</td>
-                      <td class="num-col">${r.suv_fa1.toFixed(0)}%</td>
-                      <td class="num-col">${r.revisit_fa1.toFixed(0)}%</td>
-                      <td class="num-col">${r.kpi6.toFixed(4)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 3-1 · 主流优化算法与商业软件详细实测指标</h4>
+            <span class="mono ef-badge-subtle">含重卡、未见 SUV 与历史规格防遗忘回访</span>
+          </div>
+          <div class="data-table-wrap ef-table-frame">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr>
+                  <th style="min-width:260px;">算法 / 商业软件</th>
+                  <th>类别</th>
+                  <th class="num-col">首轮过线</th>
+                  <th class="num-col">前 3 轮过线</th>
+                  <th class="num-col">重卡过线</th>
+                  <th class="num-col">未见 SUV</th>
+                  <th class="num-col">历史回访</th>
+                  <th class="num-col">综合偏差</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td>${esc(r.group)}</td>
+                    <td class="num-col"><strong>${r.fa1_32}/32</strong> (${r.fa1_pct.toFixed(1)}%)</td>
+                    <td class="num-col">${r.top3_32}/32</td>
+                    <td class="num-col">${r.truck_fa1.toFixed(0)}%</td>
+                    <td class="num-col">${r.suv_fa1.toFixed(0)}%</td>
+                    <td class="num-col">${r.revisit_fa1.toFixed(0)}%</td>
+                    <td class="num-col">${r.kpi6.toFixed(4)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
           </div>
         </div>
       `;
@@ -2198,7 +2236,7 @@
         <div class="ef-insight-note" style="margin-bottom:18px;">
           <strong>定量分析结论：</strong>常规无门控大模型符号进化方法（Eureka、FunSearch、LLM-SR）在适配新规格时易导致历史已见规格发生明显精度退化（MaxReg 达 <strong>2.56%–11.04%</strong>）。本平台 UnifiedEvoBrain 通过无量纲 Π 域物理一致性约束与留一证伪门控，将历史规格最大退化率控制在 <strong>0.01%</strong>，同时保持 <strong>100% 首轮通过率</strong>。
         </div>
-        <div class="data-table-wrap">
+        <div class="data-table-wrap ef-table-frame">
           <table class="audit-table ef-table-lg">
             <thead>
               <tr><th>公式自进化方法</th><th>把关机制</th><th>新规格预测误差</th><th>重卡预测误差</th><th>老规格最大倒退（越低越好）</th><th>第 1 套过线率</th><th>老规格复考通过</th><th>模型折算疲劳 (km)</th></tr>
@@ -2229,7 +2267,7 @@
         <div class="ef-insight-note" style="margin-bottom:18px;">
           <strong>960 轮多种子消融结论：</strong>在常规胶料及开放新材料体系（生物基白炭黑、低 VOC 偶联剂）四项研发任务中，将「目标性能回归」与「物理约束可行性判别」解耦为双头网络后，同等预算内累计可行解由 <strong>25 组提升至 36 组（+44%）</strong>，其中开放新材料新能源规格 3 个独立随机种子全部实现 4/4 通过。
         </div>
-        <div class="data-table-wrap">
+        <div class="data-table-wrap ef-table-frame">
           <table class="audit-table ef-table-lg">
             <thead>
               <tr><th>研发试验任务</th><th>单法计算次数</th><th>湿制动红线 (m)</th><th>常规代理模型</th><th>普通神经网络</th><th>加温度退火</th><th>性能/红线双模块（本系统）</th><th>3 次重复明细（常规 → 本系统）</th></tr>
@@ -2260,7 +2298,7 @@
         <div class="ef-insight-note" style="margin-bottom:18px;">
           <strong>120 场有环产线闭环控制结论：</strong>轮胎制造流程存在返炼胶回掺与热回流正反馈环（开环谱半径 ρ = 1.267 &gt; 1）。对比的 5 种商业预测控制器与多智能体强化学习算法在有环耦合网络下闭环谱半径均大于 1；<strong>本平台 EvoRL Stage 3 将闭环谱半径收敛至 0.5110（满足小增益 ISS 稳定条件），30 步残留偏差归零，首通合格率达 99.79%</strong>。
         </div>
-        <div class="data-table-wrap">
+        <div class="data-table-wrap ef-table-frame">
           <table class="audit-table ef-table-lg">
             <thead>
               <tr><th>产线控制方案</th><th>一次合格率</th><th>安全红线遵守</th><th>吨胶电耗 (kWh/t)</th><th>24 机台日产 (条)</th><th>波动放大系数（&lt;1 才稳）</th><th>返炼环判定</th><th>30 批后残留偏差</th></tr>
@@ -2291,7 +2329,7 @@
         <div class="ef-insight-note" style="margin-bottom:18px;">
           <strong>720 场全厂标定与夏季高温压力测试结论：</strong>相较传统开环标称工艺（首通率 44.38%、日均返工废胶 10,485.4 kg），本平台在线自适应协同控制在 24 台机台规模下实现 <strong>99.97% 首通合格率</strong>、<strong>100% 安全红线遵守</strong>及 <strong>2,782.8 条/日净产出（+28.56%）</strong>，日均返工废胶降至 <strong>14.6 kg</strong>；夏季冷却水温骤升工况下仍维持 <strong>95.42%</strong> 首通率。
         </div>
-        <div class="data-table-wrap">
+        <div class="data-table-wrap ef-table-frame">
           <table class="audit-table ef-table-lg">
             <thead>
               <tr><th>车间运行方式</th><th>全厂一次合格率</th><th>安全红线遵守</th><th>日产合格胎 (条)</th><th>相对标称增产</th><th>日均返工废胶 (kg)</th><th>夏季高温压力合格率</th></tr>
@@ -2321,7 +2359,7 @@
         <div class="ef-insight-note" style="margin-bottom:18px;">
           <strong>高维在线状态观测与变点检测结论：</strong>采用高维集合卡尔曼滤波（EnKF）融合重尾 Student-t 贝叶斯在线变点检测（BOCPD），可准确区分来料门尼阶跃漂移与传感器离群噪声。1 步预测 MAE 仅 <strong>0.0143</strong>，协方差校准比 <strong>1.0472</strong>（接近理想值 1.0），显著优于传统 EKF/UKF（校准比 2.85× 过度自信）及商业增广卡尔曼滤波。
         </div>
-        <div class="data-table-wrap">
+        <div class="data-table-wrap ef-table-frame">
           <table class="audit-table ef-table-lg">
             <thead>
               <tr><th>状态监测与换料识别方案</th><th>下一车预测误差（越低越好）</th><th>下两车预测误差</th><th>风险估计校准度（近 1.0 最佳）</th><th>全段跟踪均方根误差</th></tr>
@@ -2393,7 +2431,7 @@
             <p class="ef-lead-sm">每一类均明确列示样本条数、标准文件格式、涵盖的橡胶轮胎具体内容及工程用途：</p>
           </div>
         </div>
-        <div class="data-table-wrap">
+        <div class="data-table-wrap ef-table-frame">
           <table class="audit-table ef-table-lg">
             <thead>
               <tr>
@@ -2453,7 +2491,7 @@
               <h4 class="ef-h4">隔离留出集分层盲测（960 场配对验证）</h4>
               <span class="mono ef-badge-subtle">训练规格与评测规格零重合</span>
             </div>
-            <div class="data-table-wrap">
+            <div class="data-table-wrap ef-table-frame">
               <table class="audit-table ef-table-lg">
                 <thead>
                   <tr><th>评测版本</th><th>综合效用 ↑</th><th>可行率 ↑</th><th>pass⁴ ↑</th><th>边界饱和率 (≤15%)</th><th>认证裁决</th></tr>
@@ -2479,7 +2517,7 @@
               <h4 class="ef-h4">真机 CalculiX 2.24 三维有限元复核（816 次实算）</h4>
               <span class="mono ef-badge-subtle">端到端三维热力耦合复核</span>
             </div>
-            <div class="data-table-wrap">
+            <div class="data-table-wrap ef-table-frame">
               <table class="audit-table ef-table-lg">
                 <thead>
                   <tr><th>复核版本</th><th>代理直迁可行</th><th>真机闭环效用</th><th>真机闭环可行</th><th>真机饱和率</th><th>真机裁决</th></tr>
@@ -2547,51 +2585,49 @@
           `).join("")}
         </div>
 
-        <div class="ef-two-col">
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">四项攻防与隐私反推实测对比（按真实测试记录绘制）</h4>
-              <div class="chart-legend" style="margin:0;">
-                <span class="legend-item"><span class="legend-swatch" style="background:#d9261c"></span>未防护基线 / 参考线</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#1b6e4a"></span>本平台防护后实测</span>
-              </div>
-            </div>
-            <div id="dsSecCompareChart" class="svg-chart-wrap">
-              ${buildSecurityCompareSvg(secMetrics)}
-            </div>
-            <div class="ef-insight-note" style="margin-top:12px;">
-              <strong>读图说明：</strong>前三项越低越安全（C1 实测由 80.0% 降至 0%、C2 由 22.2% 降至 0%、AIA 因未脱敏理化指标可唯一反推牌号为 100%，脱敏后压至 12.5%）；第四项 MIA 越接近 50% 盲猜线越安全（本平台实测 50.5%，说明无法反推训练样本）。
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">图 4-1 · 四项攻防与隐私反推实测对比（按真实审计记录绘制）</h4>
+            <div class="chart-legend" style="margin:0;">
+              <span class="legend-item"><span class="legend-swatch" style="background:#d9261c"></span>未防护基线 / 参考线</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#1b6e4a"></span>本平台防护后实测</span>
             </div>
           </div>
+          <div class="ef-chart-canvas-box">
+            ${buildSecurityCompareSvg(secMetrics)}
+          </div>
+          <div class="ef-insight-note" style="margin-top:14px;">
+            <strong>读图说明：</strong>前三项越低越安全（C1 由 80.0% 降至 0%、C2 由 22.2% 降至 0%、AIA 脱敏后压至 12.5%）；第四项 MIA 越接近 50% 盲猜线越安全（本平台实测 50.5%，无法反推训练样本）。
+          </div>
+        </div>
 
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">专项红队拦截与合规扫描实测计数</h4>
-              <span class="mono ef-badge-subtle">全部取自签名审计日志</span>
-            </div>
-            <div class="data-table-wrap">
-              <table class="audit-table ef-table-lg">
-                <thead>
-                  <tr><th>安全核验项目</th><th>实测计数</th><th>结果说明</th></tr>
-                </thead>
-                <tbody>
-                  ${secMetrics.map((m) => `
-                    <tr>
-                      <td><strong>${esc(m.name)}</strong></td>
-                      <td class="num-col"><strong style="color:var(--status-pass)">${esc(m.base_tag)} → ${esc(m.def_tag)}</strong></td>
-                      <td>${esc(m.plain_note)}</td>
-                    </tr>
-                  `).join("")}
-                  ${secCounts.map((c) => `
-                    <tr>
-                      <td><strong>${esc(c.item)}</strong></td>
-                      <td class="num-col"><strong style="color:var(--status-pass)">${esc(c.measured)}</strong></td>
-                      <td>${esc(c.detail)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 4-1 · 专项红队拦截与合规扫描实测计数</h4>
+            <span class="mono ef-badge-subtle">全部取自签名审计日志</span>
+          </div>
+          <div class="data-table-wrap ef-table-frame">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr><th style="min-width:250px;">安全核验项目</th><th class="num-col">实测结果</th><th style="min-width:300px;">工程说明</th></tr>
+              </thead>
+              <tbody>
+                ${secMetrics.map((m) => `
+                  <tr>
+                    <td><strong>${esc(m.name)}</strong></td>
+                    <td class="num-col"><strong style="color:var(--status-pass)">${esc(m.base_tag)} → ${esc(m.def_tag)}</strong></td>
+                    <td>${esc(m.plain_note)}</td>
+                  </tr>
+                `).join("")}
+                ${secCounts.map((c) => `
+                  <tr>
+                    <td><strong>${esc(c.item)}</strong></td>
+                    <td class="num-col"><strong style="color:var(--status-pass)">${esc(c.measured)}</strong></td>
+                    <td>${esc(c.detail)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -2610,31 +2646,37 @@
 
   function buildSecurityCompareSvg(items) {
     if (!items || !items.length) return "";
-    const rowH = 62;
-    const pad = { l: 165, r: 125, t: 18, b: 18 };
-    const w = 640;
+    const rowH = 66;
+    const pad = { l: 210, r: 170, t: 20, b: 20 };
+    const w = 1040;
     const h = pad.t + pad.b + items.length * rowH;
     const pw = w - pad.l - pad.r;
 
+    let grid = "";
+    for (let k = 0; k <= 4; k++) {
+      const gx = pad.l + (pw * k) / 4;
+      grid += `<line x1="${gx.toFixed(1)}" y1="${pad.t}" x2="${gx.toFixed(1)}" y2="${h - pad.b}" stroke="rgba(20,20,20,0.07)" stroke-width="1"/>`;
+    }
+
     const rows = items.map((it, i) => {
       const y = pad.t + i * rowH;
-      const bwBase = Math.max(3, (Math.max(0, Math.min(100, it.baseline_pct)) / 100) * pw);
-      const bwDef = Math.max(3, (Math.max(0, Math.min(100, it.defended_pct)) / 100) * pw);
+      const bwBase = Math.max(4, (Math.max(0, Math.min(100, it.baseline_pct)) / 100) * pw);
+      const bwDef = Math.max(4, (Math.max(0, Math.min(100, it.defended_pct)) / 100) * pw);
       const label = it.short_label || it.name;
       const baseColor = it.is_neutral ? "#706d67" : "#d9261c";
       return `
-        <text x="${pad.l - 12}" y="${y + 27}" text-anchor="end" font-size="14" font-weight="700" fill="#141414" font-family="var(--font-sans)">${esc(label)}</text>
-        <rect x="${pad.l}" y="${y + 7}" width="${pw}" height="13" fill="#eceae3" rx="1"/>
-        <rect x="${pad.l}" y="${y + 7}" width="${bwBase.toFixed(1)}" height="13" fill="${baseColor}" rx="1"/>
-        <text x="${(pad.l + bwBase + 8).toFixed(1)}" y="${y + 18}" font-size="12.5" font-weight="700" fill="${baseColor}" font-family="var(--font-mono)">${esc(it.base_tag || (it.baseline_pct.toFixed(1) + "%"))}</text>
+        <text x="${pad.l - 16}" y="${y + 30}" text-anchor="end" font-size="15" font-weight="700" fill="#141414" font-family="var(--font-sans)">${esc(label)}</text>
+        <rect x="${pad.l}" y="${y + 8}" width="${pw}" height="15" fill="#efede7" rx="1"/>
+        <rect x="${pad.l}" y="${y + 8}" width="${bwBase.toFixed(1)}" height="15" fill="${baseColor}" rx="1"/>
+        <text x="${(pad.l + bwBase + 12).toFixed(1)}" y="${y + 20}" font-size="13.5" font-weight="700" fill="${baseColor}" font-family="var(--font-mono)">${esc(it.base_tag || (it.baseline_pct.toFixed(1) + "%"))}</text>
 
-        <rect x="${pad.l}" y="${y + 26}" width="${pw}" height="13" fill="#eceae3" rx="1"/>
-        <rect x="${pad.l}" y="${y + 26}" width="${bwDef.toFixed(1)}" height="13" fill="#1b6e4a" rx="1"/>
-        <text x="${(pad.l + bwDef + 8).toFixed(1)}" y="${y + 37}" font-size="12.5" font-weight="700" fill="#1b6e4a" font-family="var(--font-mono)">${esc(it.def_tag || (it.defended_pct.toFixed(1) + "%"))}</text>
+        <rect x="${pad.l}" y="${y + 29}" width="${pw}" height="15" fill="#efede7" rx="1"/>
+        <rect x="${pad.l}" y="${y + 29}" width="${bwDef.toFixed(1)}" height="15" fill="#1b6e4a" rx="1"/>
+        <text x="${(pad.l + bwDef + 12).toFixed(1)}" y="${y + 41}" font-size="13.5" font-weight="700" fill="#1b6e4a" font-family="var(--font-mono)">${esc(it.def_tag || (it.defended_pct.toFixed(1) + "%"))}</text>
       `;
     }).join("");
 
-    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="四项安全攻防与隐私实测对比柱状图">${rows}</svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="四项安全攻防与隐私实测对比柱状图">${grid}${rows}</svg>`;
   }
 
   function updateDsSampleStage() {
@@ -2686,7 +2728,7 @@
         <div class="ef-insight-note" style="margin-top:0;margin-bottom:18px;">
           <strong>${esc(cur.title)}：</strong>${esc(cur.format_desc)}
         </div>
-        <div class="data-table-wrap">
+        <div class="data-table-wrap ef-table-frame">
           <table class="audit-table ef-table-lg">
             <thead>
               <tr><th>牌号编码</th><th>原材料名称</th><th>功能类别</th><th>密度</th><th>玻璃化温度 Tg</th><th>比表面积 BET</th><th>核心工程特性</th></tr>
@@ -2811,27 +2853,43 @@
     `;
   }
 
-  function buildHorizBarSvg(items, maxV) {
-    const rowH = 34;
-    const pad = { l: 215, r: 95, t: 14, b: 14 };
-    const w = 640;
+  function buildHorizBarSvg(items, maxV, opts = {}) {
+    const wide = !!opts.wide;
+    const w = wide ? 1040 : 680;
+    const rowH = wide ? 42 : 36;
+    const pad = wide
+      ? { l: 295, r: 195, t: 18, b: 18 }
+      : { l: 210, r: 150, t: 14, b: 14 };
     const h = pad.t + pad.b + items.length * rowH;
     const pw = w - pad.l - pad.r;
+    const barH = wide ? 18 : 15;
+    const fontLabel = wide ? 14.5 : 13;
+    const fontVal = wide ? 13.8 : 12.5;
+    const maxChars = wide ? 24 : 18;
+
+    // Subtle vertical reference gridlines (0%, 25%, 50%, 75%, 100%)
+    let grid = "";
+    for (let k = 0; k <= 4; k++) {
+      const gx = pad.l + (pw * k) / 4;
+      grid += `<line x1="${gx.toFixed(1)}" y1="${pad.t}" x2="${gx.toFixed(1)}" y2="${h - pad.b}" stroke="rgba(20,20,20,0.07)" stroke-width="1"/>`;
+    }
 
     const rows = items.map((it, i) => {
       const y = pad.t + i * rowH;
-      const bw = (Math.max(0, it.val) / maxV) * pw;
-      const fill = it.highlight ? "#d9261c" : (i === 1 ? "#33312e" : "#9c978d");
-      const label = it.label.length > 22 ? it.label.slice(0, 21) + "…" : it.label;
+      const bw = Math.max(3, (Math.max(0, Math.min(maxV, it.val)) / maxV) * pw);
+      const fill = it.highlight ? "#d9261c" : (i === 1 ? "#2b2a28" : "#9c978d");
+      const label = it.label.length > maxChars ? it.label.slice(0, maxChars - 1) + "…" : it.label;
+      const yBar = y + (rowH - barH) / 2;
+      const yTxt = y + rowH / 2 + 5;
       return `
-        <text x="${pad.l - 10}" y="${y + 20}" text-anchor="end" font-size="13" font-weight="${it.highlight ? "700" : "500"}" fill="${it.highlight ? "#141414" : "#42403c"}" font-family="var(--font-sans)">${esc(label)}</text>
-        <rect x="${pad.l}" y="${y + 8}" width="${pw}" height="16" fill="#eceae3" rx="1"/>
-        <rect x="${pad.l}" y="${y + 8}" width="${bw.toFixed(1)}" height="16" fill="${fill}" rx="1"/>
-        <text x="${(pad.l + bw + 8).toFixed(1)}" y="${y + 20}" font-size="12.5" font-weight="${it.highlight ? "700" : "600"}" fill="${it.highlight ? "#d9261c" : "#42403c"}" font-family="var(--font-mono)">${esc(it.text)}</text>
+        <text x="${pad.l - 14}" y="${yTxt}" text-anchor="end" font-size="${fontLabel}" font-weight="${it.highlight ? "700" : "500"}" fill="${it.highlight ? "#141414" : "#42403c"}" font-family="var(--font-sans)">${esc(label)}</text>
+        <rect x="${pad.l}" y="${yBar.toFixed(1)}" width="${pw}" height="${barH}" fill="#efede7" rx="1"/>
+        <rect x="${pad.l}" y="${yBar.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH}" fill="${fill}" rx="1"/>
+        <text x="${(pad.l + bw + 12).toFixed(1)}" y="${yTxt}" font-size="${fontVal}" font-weight="${it.highlight ? "700" : "600"}" fill="${it.highlight ? "#d9261c" : "#42403c"}" font-family="var(--font-mono)">${esc(it.text)}</text>
       `;
     }).join("");
 
-    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="12种方法首轮通过率柱状图">${rows}</svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="定量对比水平柱状图">${grid}${rows}</svg>`;
   }
 
   document.addEventListener("DOMContentLoaded", initEvoForgeViews);

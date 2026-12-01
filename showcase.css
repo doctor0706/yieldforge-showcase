@@ -1707,6 +1707,45 @@ h1, h2, h3, h4, h5, h6, button, input, select, textarea, table, th, td, .mono {
   background: rgba(20, 20, 20, 0.04);
 }
 
+/* Full-width Red Dot Editorial Result Blocks (Clean Visual Rhythm, Zero Crowding) */
+.ef-result-block {
+  margin-top: 28px;
+}
+
+.ef-result-block:first-child {
+  margin-top: 0;
+}
+
+.ef-chart-canvas-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--border-heavy);
+  padding: 20px 24px;
+}
+
+.ef-table-frame {
+  background: var(--bg-elevated);
+  border-top: 2px solid var(--border-heavy);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.ef-table-frame table.audit-table th {
+  background: #f5f3ee;
+  color: var(--ink-primary);
+  padding: 13px 16px;
+}
+
+.ef-table-frame table.audit-table td {
+  padding: 14px 16px !important;
+  vertical-align: middle;
+}
+
+table.audit-table th.num-col,
+table.audit-table td.num-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
 .topbar-inner {
   height: 64px;
 }
