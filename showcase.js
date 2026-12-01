@@ -1732,7 +1732,7 @@
     { level: "L1_PUBLIC", label: "公开理化库 (material_kb 15牌号/6民用规格)", enc: "可审计明文 JSON" },
     { level: "L2_SHARED_INDUSTRY", label: "行业脱敏库 (GEPA 4规则 + vcs_synth 6000→3000精选)", enc: "准标识符脱敏 JSON" },
     { level: "L3_SENTURY_SECRET", label: "厂内私密 CalculiX 配方库 (EV/BioSilica/高载/重卡)", enc: "HMAC-SHA256-CTR-EtM-v1" },
-    { level: "L3_AVIATION_RESTRICTED", label: "商飞 C919 航空胎专域 (SPEC_06_AV_19)", enc: "独立航空 KMS · EtM-v1" }
+    { level: "L3_AVIATION_RESTRICTED", label: "特种高载受限专域 (SPEC_06)", enc: "独立航空 KMS · EtM-v1" }
   ];
 
   const SEC_PROBES = {

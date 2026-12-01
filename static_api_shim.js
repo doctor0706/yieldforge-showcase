@@ -224,10 +224,10 @@
     if (/数据集|评测|测试集|基准|准确|误差|可信/i.test(t)) {
       return `咱们所有算法都经过四层硬评测：① 10 套公开真实工业数据集（65,619 条实测，含橡胶流变与化工软测量）；② 4,553 条三轨合规合成语料（零机密混入）；③ 24 款留出规格 × 4 种子 960 场盲测；④ 816 次真实 CalculiX 2.24 三维有限元闭环复核。你可以直接切到顶栏「数据集与评测基准」频道看明细。`;
     }
-    if (/量化|边缘|部署|SRAM|摩洛哥|10车/i.test(t)) {
+    if (/量化|边缘|部署|SRAM|基地 C|10车/i.test(t)) {
       return `边缘部署这边已经把控制模型压缩到 3.65-bit 混合精度（275 KB 左右，单次推理不到 1 ms），西门子 TM-NPU 的 512 KB 片上内存完全放得下，且保留 2 ms 硬件回退原 PID 保护，新基地拿 10 车数据就能快速热启动。`;
     }
-    return `收到你说的「${t.slice(0, 42)}」。我是 ${roleName}，可以围绕具体轮胎规格（如 255/45 R20 新能源、295/60 R22.5 重卡）、青岛产线机台（密炼/压出/成型/硫化/UFDB）或首件排产细节跟你一起往下拆解——你先告诉我你现在最卡的那一项参数或现象？`;
+    return `收到你说的「${t.slice(0, 42)}」。我是 ${roleName}，可以围绕具体轮胎规格（如 255/45 R20 新能源、295/60 R22.5 重卡）、产线机台（密炼/压出/成型/硫化/UFDB）或首件排产细节跟你一起往下拆解——你先告诉我你现在最卡的那一项参数或现象？`;
   }
 
   async function handleStaticApi(urlObj, init) {
@@ -290,7 +290,7 @@
         const tenantShort = (st.active_tenant && st.active_tenant.short_name) || "橡胶轮胎多基地空间";
         const liveRes = await tryLocalLiveLlm({
           persona_name: "工枢协同工程师",
-          persona_role: "森麒麟轮胎研发与车间工艺协同工程师",
+          persona_role: "橡胶轮胎研发与车间工艺协同工程师",
           dept_name: "跨部门工艺协同",
           context_summary: `工作群：${wg.name || ""}；基地：${tenantShort}`,
           history: hist,
@@ -327,7 +327,7 @@
           persona_name: m.name || "工程同事",
           persona_role: m.role || "轮胎研发与工艺工程师",
           dept_name: m.dept_name || "研发与生产协同",
-          context_summary: m.current_work || "森麒麟产线与配方研发",
+          context_summary: m.current_work || "轮胎产线与配方研发",
           history: hist,
           sender: userSender,
           text: userText,
