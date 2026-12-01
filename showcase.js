@@ -2007,7 +2007,7 @@
         notes: comp.map((c) => c.note),
         series: [
           { name: "未防护基线", color: "#d1492f", values: comp.map((c) => c.baseline_pct) },
-          { name: "V-C-S 2.0 防护后", color: "#1d64b8", values: comp.map((c) => c.defended_pct) }
+          { name: "V-C-S 2.0 防护后", color: "#1c1c1c", values: comp.map((c) => c.defended_pct) }
         ]
       });
       if ($("#secLeakTableWrap")) {

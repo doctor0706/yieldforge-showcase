@@ -629,15 +629,15 @@
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Architectural studio ground
+    // Red Dot Gallery Warm Studio Ground
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#f7f9fc");
-    bg.addColorStop(1, "#eaf0f7");
+    bg.addColorStop(0, "#f7f6f2");
+    bg.addColorStop(1, "#eceae3");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
     // Subtle isometric grid lines
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.045)";
+    ctx.strokeStyle = "rgba(20, 20, 20, 0.045)";
     ctx.lineWidth = 1;
     for (let x = -h; x < w + h; x += 44) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + h * 0.65, h); ctx.stroke();
@@ -651,22 +651,22 @@
     const platRy = platRx * 0.44;
     const depth = 16;
 
-    // Animated connecting 3D conveyor rails + moving data pulses between stations
+    // Animated connecting 3D conveyor rails + moving Red Dot signal pulses between stations
     for (let i = 0; i < 3; i++) {
       const x1 = padX + i * spanX + platRx * 0.85;
       const x2 = padX + (i + 1) * spanX - platRx * 0.85;
       const isLit = i < st.wfStep;
-      ctx.strokeStyle = isLit ? "#0f4c81" : "rgba(15, 76, 129, 0.28)";
-      ctx.lineWidth = isLit ? 3 : 2;
+      ctx.strokeStyle = isLit ? "#d9261c" : "rgba(20, 20, 20, 0.25)";
+      ctx.lineWidth = isLit ? 2.6 : 1.6;
       ctx.beginPath();
       ctx.moveTo(x1, cyBase);
       ctx.lineTo(x2, cyBase);
       ctx.stroke();
 
-      // Animated data packet dot travelling along the rail
+      // Animated Red Dot pulse travelling along the rail
       const pulseT = (st.wfPhase * 0.65 + i * 0.33) % 1;
       const px = x1 + (x2 - x1) * pulseT;
-      ctx.fillStyle = "#0f4c81";
+      ctx.fillStyle = "#d9261c";
       ctx.beginPath();
       ctx.arc(px, cyBase, 4.2, 0, Math.PI * 2);
       ctx.fill();
@@ -680,7 +680,6 @@
     }
 
     function drawIsoBox(cx, cy, rx, ry, hBox, topCol, leftCol, rightCol, strokeCol) {
-      // Top diamond face
       ctx.beginPath();
       ctx.moveTo(cx, cy - ry - hBox);
       ctx.lineTo(cx + rx, cy - hBox);
@@ -690,10 +689,9 @@
       ctx.fillStyle = topCol;
       ctx.fill();
       ctx.strokeStyle = strokeCol;
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      // Left face
       ctx.beginPath();
       ctx.moveTo(cx - rx, cy - hBox);
       ctx.lineTo(cx, cy + ry - hBox);
@@ -704,7 +702,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Right face
       ctx.beginPath();
       ctx.moveTo(cx + rx, cy - hBox);
       ctx.lineTo(cx, cy + ry - hBox);
@@ -716,7 +713,7 @@
       ctx.stroke();
     }
 
-    // Draw 4 interactive 3D isometric engineering stations
+    // Draw 4 interactive 3D isometric engineering stations (Red Dot Carbon / Ceramic / Vermilion)
     for (let i = 0; i < 4; i++) {
       const cx = padX + i * spanX;
       const active = i === st.wfStep;
@@ -724,7 +721,7 @@
       const y0 = cyBase + floatY;
 
       // Ground drop shadow
-      ctx.fillStyle = active ? "rgba(15, 76, 129, 0.16)" : "rgba(15, 23, 42, 0.08)";
+      ctx.fillStyle = active ? "rgba(217, 38, 28, 0.14)" : "rgba(20, 20, 20, 0.08)";
       ctx.beginPath();
       ctx.ellipse(cx, cyBase + depth + 10, platRx * 0.85, platRy * 0.65, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -732,50 +729,46 @@
       // Main 3D isometric pedestal
       drawIsoBox(
         cx, y0 + depth, platRx, platRy, depth,
-        active ? "#ffffff" : "#f1f5f9",
-        active ? "#0f4c81" : "#cbd5e1",
-        active ? "#0a345a" : "#94a3b8",
-        active ? "#0f4c81" : "rgba(15,23,42,0.22)"
+        active ? "#ffffff" : "#f2f0ea",
+        active ? "#222222" : "#d4d0c8",
+        active ? "#111111" : "#b5b0a6",
+        active ? "#141414" : "rgba(20,20,20,0.22)"
       );
 
       // Station-specific 3D mini emblem sitting atop the pedestal
       const ey = y0 - 8;
       if (i === 0) {
-        // 3D Target Spec Sliders / Control Console
-        drawIsoBox(cx - 18, ey, 14, 7, 26, "#dbeafe", "#1d64b8", "#0f4c81", "#0f4c81");
-        drawIsoBox(cx + 2, ey + 5, 14, 7, 40, "#bfdbfe", "#0f4c81", "#0a345a", "#0f4c81");
-        drawIsoBox(cx + 22, ey - 2, 14, 7, 32, "#e0f2fe", "#13734e", "#0d5237", "#0d5237");
+        drawIsoBox(cx - 18, ey, 14, 7, 26, "#f7f6f2", "#55524d", "#2c2b28", "#141414");
+        drawIsoBox(cx + 2, ey + 5, 14, 7, 40, "#fde8e7", "#d9261c", "#9e1912", "#8a150f");
+        drawIsoBox(cx + 22, ey - 2, 14, 7, 32, "#ffffff", "#3a3834", "#181818", "#141414");
       } else if (i === 1) {
-        // 3D Stacked EvoRL Prior + 19D Coupled Optimization Cubes
-        drawIsoBox(cx, ey + 6, 30, 14, 14, "#e2e8f0", "#64748b", "#475569", "#334155");
-        drawIsoBox(cx, ey - 10, 26, 12, 14, "#bfdbfe", "#1a5fb4", "#0f4c81", "#0f4c81");
-        drawIsoBox(cx, ey - 26, 20, 9, 14, "#ffffff", "#13734e", "#0d5237", "#0d5237");
+        drawIsoBox(cx, ey + 6, 30, 14, 14, "#e8e5dd", "#757068", "#4d4a44", "#2a2926");
+        drawIsoBox(cx, ey - 10, 26, 12, 14, "#f7f6f2", "#33312e", "#161616", "#141414");
+        drawIsoBox(cx, ey - 26, 20, 9, 14, "#fde8e7", "#d9261c", "#a11a12", "#8a150f");
       } else if (i === 2) {
-        // 3D FEM Thermal Tire Ring + Mesh Highlight
         ctx.save();
         ctx.translate(cx, ey - 22);
         const grd = ctx.createRadialGradient(-4, -4, 4, 0, 0, 28);
-        grd.addColorStop(0, "#1658a8");
-        grd.addColorStop(0.55, "#13825e");
-        grd.addColorStop(0.85, "#ca8812");
-        grd.addColorStop(1, "#ce341c");
+        grd.addColorStop(0, "#2b2b2b");
+        grd.addColorStop(0.55, "#78736a");
+        grd.addColorStop(0.82, "#c68618");
+        grd.addColorStop(1, "#d9261c");
         ctx.strokeStyle = grd;
         ctx.lineWidth = 11;
         ctx.beginPath();
         ctx.ellipse(0, 0, 24, 18, -0.25, 0, Math.PI * 1.65);
         ctx.stroke();
-        ctx.strokeStyle = "#0f172a";
+        ctx.strokeStyle = "#141414";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.ellipse(0, 0, 29, 23, -0.25, 0, Math.PI * 1.65);
         ctx.stroke();
         ctx.restore();
       } else {
-        // 3D Factory Equipment + 200 kg Signed Batch Sheet
-        drawIsoBox(cx - 14, ey + 2, 24, 12, 28, "#ffffff", "#0f4c81", "#0a345a", "#0f4c81");
-        drawIsoBox(cx + 18, ey + 6, 18, 9, 20, "#dcfce7", "#13734e", "#0d5237", "#0d5237");
-        // Checkmark badge floating above
-        ctx.fillStyle = "#13734e";
+        drawIsoBox(cx - 14, ey + 2, 24, 12, 28, "#ffffff", "#262626", "#111111", "#141414");
+        drawIsoBox(cx + 18, ey + 6, 18, 9, 20, "#f5f3ee", "#5e5a53", "#363430", "#141414");
+        // Signature Red Dot checkmark badge floating above
+        ctx.fillStyle = "#d9261c";
         ctx.beginPath();
         ctx.arc(cx + 18, ey - 22, 9, 0, Math.PI * 2);
         ctx.fill();
@@ -788,20 +781,20 @@
         ctx.stroke();
       }
 
-      // Station step label above & title below
+      // Station step label above & title below (Times New Roman + 宋体)
       const meta = WF_STEPS_META[i];
       ctx.textAlign = "center";
-      ctx.fillStyle = active ? "#0f4c81" : "#64748b";
-      ctx.font = "700 12.5px 'JetBrains Mono', monospace";
+      ctx.fillStyle = active ? "#d9261c" : "#706d67";
+      ctx.font = "700 13px 'Times New Roman', 'Songti SC', 'SimSun', serif";
       ctx.fillText(`STEP ${meta.code}`, cx, 32);
 
-      ctx.fillStyle = active ? "#0f172a" : "#334155";
-      ctx.font = active ? "700 16px 'Inter', 'Microsoft YaHei', sans-serif" : "600 15px 'Inter', 'Microsoft YaHei', sans-serif";
+      ctx.fillStyle = active ? "#141414" : "#42403c";
+      ctx.font = active ? "700 17px 'Times New Roman', 'Songti SC', 'SimSun', serif" : "600 15.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
       ctx.fillText(meta.title, cx, h - 42);
 
-      ctx.fillStyle = active ? "#0f4c81" : "#64748b";
-      ctx.font = "500 13px 'Inter', 'Microsoft YaHei', sans-serif";
-      ctx.fillText(meta.output, cx, h - 20);
+      ctx.fillStyle = active ? "#d9261c" : "#706d67";
+      ctx.font = "500 13.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
+      ctx.fillText(meta.output, cx, h - 19);
     }
   }
 
@@ -921,10 +914,10 @@
   function col1FieldColor(t, shade) {
     const x = Math.max(0, Math.min(1, t));
     const stops = [
-      [0.00, [22, 88, 168]],
-      [0.35, [19, 130, 94]],
-      [0.68, [202, 136, 18]],
-      [1.00, [206, 52, 28]]
+      [0.00, [36, 36, 36]],
+      [0.35, [110, 105, 98]],
+      [0.68, [198, 134, 24]],
+      [1.00, [217, 38, 28]]
     ];
     for (let i = 0; i < stops.length - 1; i++) {
       const [t0, c0] = stops[i];
@@ -937,7 +930,7 @@
         return `rgb(${r},${g},${b})`;
       }
     }
-    return "rgb(206,52,28)";
+    return "rgb(217,38,28)";
   }
 
   function drawCol1Morph3D(specCard) {
@@ -954,15 +947,15 @@
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Clean precision engineering backdrop
+    // Warm Red Dot Gallery Studio Backdrop
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#f5f7fb");
-    bg.addColorStop(1, "#e8eef6");
+    bg.addColorStop(0, "#f7f6f2");
+    bg.addColorStop(1, "#eae7e0");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle metrology crosshair grid
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.06)";
+    // Subtle precision hairline grid
+    ctx.strokeStyle = "rgba(20, 20, 20, 0.055)";
     ctx.lineWidth = 1;
     for (let x = 32; x < w; x += 48) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
@@ -1048,12 +1041,12 @@
           pts: [v00, v10, v11, v01],
           z: zAvg,
           fill: col1FieldColor(valAvg, shade),
-          stroke: "rgba(15, 23, 42, 0.08)"
+          stroke: "rgba(20, 20, 20, 0.10)"
         });
       }
     }
 
-    // Add glowing cutaway end-cap faces when sliced (< 355 deg)
+    // Add Red Dot highlighted cutaway end-cap faces when sliced (< 355 deg)
     if (st.morphSliceDeg < 355) {
       for (const th of [0, sliceRad]) {
         const ct = Math.cos(th), stn = Math.sin(th);
@@ -1062,8 +1055,8 @@
         quads.push({
           pts: capPts,
           z: zAvg,
-          fill: "rgba(15, 76, 129, 0.22)",
-          stroke: "#0f4c81",
+          fill: "rgba(217, 38, 28, 0.18)",
+          stroke: "#d9261c",
           isCap: true
         });
       }
@@ -1111,35 +1104,35 @@
       }
     ];
 
-    ctx.font = "600 13px 'Inter', 'Microsoft YaHei', sans-serif";
+    ctx.font = "600 13.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
     for (const c of callouts) {
-      ctx.strokeStyle = "rgba(15, 76, 129, 0.55)";
+      ctx.strokeStyle = "rgba(217, 38, 28, 0.62)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(c.pt.sx, c.pt.sy);
       ctx.lineTo(c.align === "left" ? c.tx + 170 : c.tx - 170, c.ty + 6);
       ctx.stroke();
 
-      ctx.fillStyle = "#0f4c81";
+      ctx.fillStyle = "#d9261c";
       ctx.beginPath();
-      ctx.arc(c.pt.sx, c.pt.sy, 3.6, 0, Math.PI * 2);
+      ctx.arc(c.pt.sx, c.pt.sy, 3.8, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.textAlign = c.align;
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "700 13px 'Inter', 'Microsoft YaHei', sans-serif";
+      ctx.fillStyle = "#141414";
+      ctx.font = "700 13.8px 'Times New Roman', 'Songti SC', 'SimSun', serif";
       ctx.fillText(c.title, c.tx, c.ty);
-      ctx.fillStyle = "#475569";
-      ctx.font = "500 12px 'JetBrains Mono', 'Microsoft YaHei', monospace";
-      ctx.fillText(c.sub, c.tx, c.ty + 17);
+      ctx.fillStyle = "#524f49";
+      ctx.font = "500 12.8px 'Times New Roman', 'Songti SC', 'SimSun', serif";
+      ctx.fillText(c.sub, c.tx, c.ty + 18);
     }
 
     // Bottom-center spec watermark
     ctx.textAlign = "center";
-    ctx.fillStyle = "#0f4c81";
-    ctx.font = "700 13px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "#141414";
+    ctx.font = "700 13.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
     const fieldNames = { thermal: "THERMAL FIELD", stress: "BELT SHEAR & STRESS", cure: "CURE DEGREE α" };
-    ctx.fillText(`${specCard.size}  ·  ${fieldNames[st.morphField]}  ·  W=${Math.round(st.morphCur.width)}mm  R=${st.morphCur.radius.toFixed(1)}mm`, w * 0.5, h - 14);
+    ctx.fillText(`${specCard.size}  ·  ${fieldNames[st.morphField]}  ·  W=${Math.round(st.morphCur.width)} mm  R=${st.morphCur.radius.toFixed(1)} mm`, w * 0.5, h - 14);
   }
 
   function updateColumn1Trajectory() {
@@ -1169,8 +1162,8 @@
         xLabel: "研发仿真轮次",
         yLabel: "累计通过候选数",
         series: [
-          { name: "历史经验迁移", color: "#0f4c81", dash: "", pts: tArr.map((r) => [r.round, r.cum_pass]) },
-          { name: "冷启动", color: "#c6361c", dash: "6,4", pts: cArr.map((r) => [r.round, r.cum_pass]) },
+          { name: "历史先验迁移", color: "#d9261c", dash: "", pts: tArr.map((r) => [r.round, r.cum_pass]) },
+          { name: "冷启动基线", color: "#222222", dash: "6,4", pts: cArr.map((r) => [r.round, r.cum_pass]) },
           ...(mArr.length ? [{ name: "无模型对照", color: "#a66300", dash: "2,4", pts: mArr.map((r) => [r.round, r.cum_pass]) }] : [])
         ]
       });
@@ -2112,19 +2105,19 @@
     for (let i = 0; i <= yTicks; i++) {
       const val = Math.round(yMin + ((yMax - yMin) * i) / yTicks);
       const y = sy(val);
-      grid += `<line x1="${pad.l}" y1="${y}" x2="${w - pad.r}" y2="${y}" stroke="rgba(15,23,42,0.09)" stroke-width="1"/>`;
-      grid += `<text x="${pad.l - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="#475569" font-family="var(--font-mono)">${val}</text>`;
+      grid += `<line x1="${pad.l}" y1="${y}" x2="${w - pad.r}" y2="${y}" stroke="rgba(20,20,20,0.09)" stroke-width="1"/>`;
+      grid += `<text x="${pad.l - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="#524f49" font-family="var(--font-mono)">${val}</text>`;
     }
 
     const xStep = xMax <= 14 ? 2 : 3;
     for (let x = xMin; x <= xMax; x += xStep) {
       const px = sx(x);
-      grid += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${h - pad.b}" stroke="rgba(15,23,42,0.05)" stroke-width="1"/>`;
-      grid += `<text x="${px}" y="${h - pad.b + 18}" text-anchor="middle" font-size="12" fill="#475569" font-family="var(--font-mono)">R${x}</text>`;
+      grid += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${h - pad.b}" stroke="rgba(20,20,20,0.05)" stroke-width="1"/>`;
+      grid += `<text x="${px}" y="${h - pad.b + 18}" text-anchor="middle" font-size="12" fill="#524f49" font-family="var(--font-mono)">R${x}</text>`;
     }
     if ((xMax - xMin) % xStep !== 0) {
       const px = sx(xMax);
-      grid += `<text x="${px}" y="${h - pad.b + 18}" text-anchor="middle" font-size="12" fill="#475569" font-family="var(--font-mono)">R${xMax}</text>`;
+      grid += `<text x="${px}" y="${h - pad.b + 18}" text-anchor="middle" font-size="12" fill="#524f49" font-family="var(--font-mono)">R${xMax}</text>`;
     }
 
     const lines = series.map((s) => {
@@ -2143,11 +2136,11 @@
 
     return `
       <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(yLabel)}">
-        <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="#ffffff" stroke="rgba(15,23,42,0.12)" stroke-width="1"/>
+        <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="#ffffff" stroke="rgba(20,20,20,0.12)" stroke-width="1"/>
         ${grid}
         ${lines}
-        <text x="${pad.l + pw / 2}" y="${h - 8}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">${esc(xLabel)}</text>
-        <text x="16" y="${pad.t + ph / 2}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155" transform="rotate(-90 16 ${pad.t + ph / 2})">${esc(yLabel)}</text>
+        <text x="${pad.l + pw / 2}" y="${h - 8}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2c2b28">${esc(xLabel)}</text>
+        <text x="16" y="${pad.t + ph / 2}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2c2b28" transform="rotate(-90 16 ${pad.t + ph / 2})">${esc(yLabel)}</text>
       </svg>
     `;
   }
@@ -2170,20 +2163,20 @@
       const barW = Math.max(4, bw - 4);
       const yTop = v >= 0 ? sy(v) : yZero;
       const barH = Math.max(1.5, Math.abs(sy(v) - yZero));
-      const color = v > 1e-6 ? "#0f4c81" : (v < -1e-6 ? "#c6361c" : "#94a3b8");
+      const color = v > 1e-6 ? "#1c1c1c" : (v < -1e-6 ? "#d9261c" : "#a39f96");
       return `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${color}" rx="1"><title>订单簿 #${i + 1}：${v >= 0 ? "+" : ""}${v.toFixed(2)} pp</title></rect>`;
     }).join("");
 
     return `
       <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}">
-        <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="#ffffff" stroke="rgba(15,23,42,0.12)" stroke-width="1"/>
-        <line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${w - pad.r}" y2="${yZero.toFixed(1)}" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="${pad.l - 8}" y="${sy(yMax) + 4}" text-anchor="end" font-size="11.5" fill="#475569" font-family="var(--font-mono)">+${yMax.toFixed(2)}</text>
-        <text x="${pad.l - 8}" y="${yZero + 4}" text-anchor="end" font-size="11.5" fill="#0f172a" font-family="var(--font-mono)">0.00</text>
+        <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="#ffffff" stroke="rgba(20,20,20,0.12)" stroke-width="1"/>
+        <line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${w - pad.r}" y2="${yZero.toFixed(1)}" stroke="#141414" stroke-width="1.2"/>
+        <text x="${pad.l - 8}" y="${sy(yMax) + 4}" text-anchor="end" font-size="11.5" fill="#524f49" font-family="var(--font-mono)">+${yMax.toFixed(2)}</text>
+        <text x="${pad.l - 8}" y="${yZero + 4}" text-anchor="end" font-size="11.5" fill="#141414" font-family="var(--font-mono)">0.00</text>
         ${hasNeg ? `<text x="${pad.l - 8}" y="${sy(yMin) + 4}" text-anchor="end" font-size="11.5" fill="#c6361c" font-family="var(--font-mono)">${yMin.toFixed(2)}</text>` : ""}
         ${bars}
-        <text x="${pad.l}" y="17" font-size="12.5" font-weight="600" fill="#334155">${esc(title)}</text>
-        <text x="${pad.l + pw / 2}" y="${h - 8}" text-anchor="middle" font-size="12" fill="#475569">30 份独立合成订单簿（#1 – #30 · 蓝色=按期率提升 · 红色=按期率下降）</text>
+        <text x="${pad.l}" y="17" font-size="12.5" font-weight="600" fill="#2c2b28">${esc(title)}</text>
+        <text x="${pad.l + pw / 2}" y="${h - 8}" text-anchor="middle" font-size="12" fill="#524f49">30 份独立合成订单簿（#1 – #30 · 蓝色=按期率提升 · 红色=按期率下降）</text>
       </svg>
     `;
   }
@@ -2198,13 +2191,13 @@
     const rows = items.map((it, i) => {
       const y = pad.t + i * rowH;
       const bw = (Math.max(0, it.val) / maxV) * pw;
-      const fill = it.highlight ? "#0f4c81" : (i === 1 ? "#3b6ea5" : "#8fa3b8");
+      const fill = it.highlight ? "#d9261c" : (i === 1 ? "#33312e" : "#9c978d");
       const label = it.label.length > 22 ? it.label.slice(0, 21) + "…" : it.label;
       return `
-        <text x="${pad.l - 10}" y="${y + 20}" text-anchor="end" font-size="12.5" font-weight="${it.highlight ? "700" : "500"}" fill="${it.highlight ? "#0f172a" : "#334155"}">${esc(label)}</text>
-        <rect x="${pad.l}" y="${y + 8}" width="${pw}" height="16" fill="#eef3f8" rx="1"/>
+        <text x="${pad.l - 10}" y="${y + 20}" text-anchor="end" font-size="13" font-weight="${it.highlight ? "700" : "500"}" fill="${it.highlight ? "#141414" : "#42403c"}" font-family="var(--font-sans)">${esc(label)}</text>
+        <rect x="${pad.l}" y="${y + 8}" width="${pw}" height="16" fill="#eceae3" rx="1"/>
         <rect x="${pad.l}" y="${y + 8}" width="${bw.toFixed(1)}" height="16" fill="${fill}" rx="1"/>
-        <text x="${(pad.l + bw + 8).toFixed(1)}" y="${y + 20}" font-size="12" font-weight="${it.highlight ? "700" : "600"}" fill="${it.highlight ? "#0f4c81" : "#334155"}" font-family="var(--font-mono)">${esc(it.text)}</text>
+        <text x="${(pad.l + bw + 8).toFixed(1)}" y="${y + 20}" font-size="12.5" font-weight="${it.highlight ? "700" : "600"}" fill="${it.highlight ? "#d9261c" : "#42403c"}" font-family="var(--font-mono)">${esc(it.text)}</text>
       `;
     }).join("");
 

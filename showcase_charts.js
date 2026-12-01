@@ -11,36 +11,36 @@
     const isDark = false;
     return {
       isDark,
-      s1: cssVar("--series-1", "#0f4c81"),
-      s2: cssVar("--series-2", "#c6361c"),
-      s3: cssVar("--series-3", "#13734e"),
+      s1: cssVar("--series-1", "#d9261c"),
+      s2: cssVar("--series-2", "#222222"),
+      s3: cssVar("--series-3", "#1b6e4a"),
       s4: cssVar("--series-4", "#a66300"),
-      s5: cssVar("--series-5", "#4f46a5"),
-      accent: cssVar("--accent-primary", "#0f4c81"),
-      pass: cssVar("--status-pass", "#13734e"),
+      s5: cssVar("--series-5", "#6e6a63"),
+      accent: cssVar("--accent-primary", "#d9261c"),
+      pass: cssVar("--status-pass", "#1b6e4a"),
       warn: cssVar("--status-warn", "#9a5b00"),
-      fail: cssVar("--status-fail", "#c62828"),
-      ink: cssVar("--ink-primary", "#0f172a"),
-      sub: cssVar("--ink-secondary", "#3b4b5e"),
-      muted: cssVar("--ink-muted", "#64748b"),
-      voidBg: cssVar("--bg-void", "#eaeff5"),
-      surface: cssVar("--bg-surface", "#f7f9fc"),
+      fail: cssVar("--status-fail", "#c8231a"),
+      ink: cssVar("--ink-primary", "#141414"),
+      sub: cssVar("--ink-secondary", "#42403c"),
+      muted: cssVar("--ink-muted", "#706d67"),
+      voidBg: cssVar("--bg-void", "#eeece7"),
+      surface: cssVar("--bg-surface", "#f7f6f2"),
       elevated: cssVar("--bg-elevated", "#ffffff"),
-      inset: cssVar("--bg-inset", "#e3eaf2"),
-      grid: cssVar("--grid-line", "rgba(15,23,42,0.07)"),
-      border: cssVar("--border-strong", "rgba(15,23,42,0.24)"),
-      hairline: "rgba(15,23,42,0.16)"
+      inset: cssVar("--bg-inset", "#e5e2db"),
+      grid: cssVar("--grid-line", "rgba(20,20,20,0.08)"),
+      border: cssVar("--border-strong", "rgba(20,20,20,0.28)"),
+      hairline: "rgba(20,20,20,0.16)"
     };
   }
 
-  // Perceptually smooth industrial metrology color ramp (Blueprint Cobalt -> Emerald -> Ochre -> Signal Vermilion)
+  // Red Dot Metrology Thermal Ramp (Carbon Graphite -> Warm Stone -> Amber Ochre -> Red Dot Vermilion)
   function fieldColor(t, shade = 1.0) {
     const x = Math.max(0, Math.min(1, t));
     const stops = [
-      [0.00, [26, 95, 180]],
-      [0.36, [21, 128, 92]],
-      [0.68, [196, 134, 18]],
-      [1.00, [217, 56, 30]]
+      [0.00, [36, 36, 36]],
+      [0.36, [112, 108, 100]],
+      [0.68, [198, 134, 24]],
+      [1.00, [217, 38, 28]]
     ];
     for (let i = 0; i < stops.length - 1; i++) {
       const [t0, c0] = stops[i];
@@ -194,10 +194,10 @@
   function fieldRgb(t) {
     const x = Math.max(0, Math.min(1, t));
     const stops = [
-      [0.00, [26, 95, 180]],
-      [0.36, [21, 128, 92]],
-      [0.68, [196, 134, 18]],
-      [1.00, [217, 56, 30]]
+      [0.00, [36, 36, 36]],
+      [0.36, [112, 108, 100]],
+      [0.68, [198, 134, 24]],
+      [1.00, [217, 38, 28]]
     ];
     for (let i = 0; i < stops.length - 1; i++) {
       const [t0, c0] = stops[i];
@@ -245,7 +245,7 @@
     // Wait gracefully if real 3D FEM mesh JSON is still loading
     if (!tireMesh || !tireMesh.cs_x || !tireMesh.temp_u8) {
       ctx.fillStyle = pal.muted;
-      ctx.font = "12px 'JetBrains Mono', monospace";
+      ctx.font = "12px 'Times New Roman', 'Songti SC', 'SimSun', serif";
       ctx.fillText("LOADING FULL-360° 3D SRI-C3D8 FEM SOLUTION (SPEC_03_EV_20 · 255/45 R20)...", 18, h - 18);
       return null;
     }
@@ -812,7 +812,7 @@
     });
 
     ctx.fillStyle = pal.muted;
-    ctx.font = "10.5px 'JetBrains Mono', monospace";
+    ctx.font = "10.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
     const cutLabel = isFull360 ? "FULL 360°" : `CUT ${Math.round(clampedSlice)}°`;
     const zoneTag = activeHotspot ? ` · ${activeHotspot.toUpperCase()}` : "";
     ctx.fillText(
@@ -920,7 +920,7 @@
       ctx.fill();
     }
     ctx.fillStyle = pal.muted;
-    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.font = "11px 'Times New Roman', 'Songti SC', 'SimSun', serif";
     ctx.fillText("SPECIMEN 02 / 8-ZONE NMP COATING OVEN · MASS-HEAT COUPLED", 16, h - 14);
   }
 
@@ -1002,7 +1002,7 @@
     }
 
     ctx.fillStyle = pal.muted;
-    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.font = "11px 'Times New Roman', 'Songti SC', 'SimSun', serif";
     ctx.fillText("SPECIMEN 03 / CFRP 64-TO-16 PLY SPAR · KAMAL-SOUROUR EXOTHERM", 16, h - 14);
   }
 
@@ -1125,7 +1125,7 @@
 
     // Millimeter scale readout bottom-left (zero crowding with crown label)
     ctx.fillStyle = pal.muted;
-    ctx.font = "10px 'JetBrains Mono', monospace";
+    ctx.font = "10px 'Times New Roman', 'Songti SC', 'SimSun', serif";
     ctx.fillText("SECTION 245/45 R19 · SCALE mm", 14, h - 10);
 
     // Zeiss optical crosshair reticle
@@ -1156,7 +1156,7 @@
     const mmY = Math.round(probe.ny * 110);
     const tagX = px > w * 0.68 ? px - 86 : px + 12;
     const tagY = py < 46 ? py + 18 : py - 10;
-    ctx.font = "600 10px 'JetBrains Mono', monospace";
+    ctx.font = "600 10px 'Times New Roman', 'Songti SC', 'SimSun', serif";
     const coordText = `X${mmX >= 0 ? "+" : ""}${mmX} Y${mmY}`;
     const ctw = ctx.measureText(coordText).width;
     ctx.fillStyle = pal.ink;

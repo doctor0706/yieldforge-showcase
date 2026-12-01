@@ -1,61 +1,63 @@
 /* =========================================================================
- * YieldForge 工枢 — Formal Industrial Engineering Product Theme
- * Precision Daylight-First Industrial Software System (Siemens / Dassault Style)
- * Clean brushed steel grounds, 1px hairline rules, authoritative engineering cobalt.
+ * YieldForge 工枢 — Red Dot Industrial Minimalist Theme (Dieter Rams / Leica)
+ * Pure warm ceramic/stone grounds, matte carbon ink, 1px hairline rules,
+ * signature Red Dot vermilion (#D9261C) accent.
+ * Typography: Times New Roman (English & Numbers) + 宋体 SimSun / Songti SC (Chinese)
  * ========================================================================= */
 
 :root {
   color-scheme: light;
 
-  /* Precision Daylight Industrial Studio Grounds */
-  --bg-void: #eaeff5;      /* Brushed industrial steel ground */
-  --bg-surface: #f7f9fc;   /* Formal daylight engineering canvas */
-  --bg-elevated: #ffffff;  /* Pure technical plot & input plane */
-  --bg-inset: #e3eaf2;     /* Subtle machined steel groove */
-  --bg-console: #f1f5f9;   /* Recessed light industrial code & audit readout */
-  --ink-console: #0f172a;
+  /* Red Dot Gallery Warm Neutral Grounds (Zero Blue Cast) */
+  --bg-void: #eeece7;      /* Warm museum limestone band ground */
+  --bg-surface: #f7f6f2;   /* Pure gallery paper alabaster canvas */
+  --bg-elevated: #ffffff;  /* Crisp technical plot & input plane */
+  --bg-inset: #e5e2db;     /* Subtle machined anodized recess */
+  --bg-console: #f2f0eb;   /* Warm editorial console & audit readout */
+  --ink-console: #141414;
 
-  /* Crisp 1px Engineering Hairline Rules */
-  --border-subtle: rgba(15, 23, 42, 0.11);
-  --border-strong: rgba(15, 23, 42, 0.24);
-  --border-heavy: #0f2942;
+  /* Crisp 1px Architectural Hairline Rules */
+  --border-subtle: rgba(20, 20, 20, 0.12);
+  --border-strong: rgba(20, 20, 20, 0.28);
+  --border-heavy: #141414;
 
-  /* Typography Inks */
-  --ink-primary: #0f172a;
-  --ink-secondary: #3b4b5e;
-  --ink-muted: #64748b;
+  /* Pure Carbon Typography Inks (Zero Blue Tint) */
+  --ink-primary: #141414;
+  --ink-secondary: #42403c;
+  --ink-muted: #706d67;
 
-  /* Validated CVD-Safe Industrial Engineering Palette */
-  --series-1: #0f4c81;
-  --series-2: #c6361c;
-  --series-3: #13734e;
-  --series-4: #a66300;
-  --series-5: #4f46a5;
+  /* Red Dot High-Contrast Editorial Chart Palette */
+  --series-1: #d9261c;     /* Signature Red Dot Signal Vermilion */
+  --series-2: #222222;     /* Matte Carbon Black */
+  --series-3: #1b6e4a;     /* Precision Emerald Green */
+  --series-4: #a66300;     /* Industrial Ochre */
+  --series-5: #6e6a63;     /* Warm Graphite */
 
-  /* Authoritative Industrial Signal Accent */
-  --accent-primary: #0f4c81;
-  --accent-primary-hover: #0a3860;
-  --accent-secondary: #1a5fb4;
-  --btn-carbon: #0f3d68;
-  --btn-carbon-hover: #0a2d4e;
+  /* Signature Red Dot Accent & Matte Carbon Hardware Buttons */
+  --accent-primary: #d9261c;
+  --accent-primary-hover: #b31d14;
+  --accent-secondary: #141414;
+  --btn-carbon: #161616;
+  --btn-carbon-hover: #2c2c2c;
   --btn-carbon-ink: #ffffff;
 
   /* Status Tokens */
-  --status-pass: #13734e;
-  --status-pass-bg: rgba(19, 115, 78, 0.10);
+  --status-pass: #1b6e4a;
+  --status-pass-bg: rgba(27, 110, 74, 0.09);
   --status-warn: #9a5b00;
-  --status-warn-bg: rgba(166, 99, 0, 0.10);
-  --status-fail: #c62828;
-  --status-fail-bg: rgba(198, 40, 40, 0.09);
+  --status-warn-bg: rgba(154, 91, 0, 0.10);
+  --status-fail: #c8231a;
+  --status-fail-bg: rgba(200, 35, 26, 0.09);
 
-  --grid-line: rgba(15, 23, 42, 0.07);
-  --shadow-float: 0 10px 28px rgba(15, 23, 42, 0.11);
+  --grid-line: rgba(20, 20, 20, 0.08);
+  --shadow-float: 0 12px 30px rgba(20, 20, 20, 0.10);
 
-  --radius-sm: 2px;
-  --radius-md: 2px;
+  --radius-sm: 1px;
+  --radius-md: 1px;
 
-  --font-sans: "Inter", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  /* Mandatory Editorial Serif Typography: English Times New Roman + Chinese Songti */
+  --font-sans: "Times New Roman", Times, "Songti SC", "SimSun", "NSimSun", "STSong", "Noto Serif SC", serif;
+  --font-mono: "Times New Roman", Times, "Songti SC", "SimSun", "STSong", serif;
 }
 
 *, *::before, *::after {
@@ -694,7 +696,7 @@ input[type="range"]::-moz-range-thumb {
 .stage-cbar-bar {
   width: 6px;
   height: 124px;
-  background: linear-gradient(180deg, #d9381e 0%, #c48612 36%, #157a58 70%, #1a5fb4 100%);
+  background: linear-gradient(180deg, #d9261c 0%, #c48612 38%, #6d6962 72%, #242424 100%);
 }
 
 .stage-cbar-label {
@@ -1590,7 +1592,7 @@ table.audit-table td.num-col { font-family: var(--font-mono); font-variant-numer
   letter-spacing: 0.03em;
   border: 1px solid transparent;
 }
-.sec-verdict-tag.ready { background: #e6eef8; color: #0f4c81; border-color: rgba(15, 76, 129, 0.25); }
+.sec-verdict-tag.ready { background: #f2f0eb; color: #141414; border-color: rgba(20, 20, 20, 0.25); }
 .sec-verdict-tag.allowed { background: var(--status-pass-bg); color: var(--status-pass); border-color: rgba(19, 115, 78, 0.28); }
 .sec-verdict-tag.blocked { background: var(--status-fail-bg); color: var(--status-fail); border-color: rgba(198, 40, 40, 0.28); }
 
@@ -1651,8 +1653,58 @@ html {
 }
 
 body {
-  font-size: 16px;
-  line-height: 1.7;
+  font-size: 16.5px;
+  line-height: 1.78;
+  font-family: "Times New Roman", Times, "Songti SC", "SimSun", "NSimSun", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 0.01em;
+}
+
+h1, h2, h3, h4, h5, h6, button, input, select, textarea, table, th, td, .mono {
+  font-family: "Times New Roman", Times, "Songti SC", "SimSun", "NSimSun", "STSong", "Noto Serif SC", serif;
+}
+
+.topbar {
+  background: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.channel-tab.active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  margin-right: 7px;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  background: #161616;
+  border-color: #161616;
+  color: #ffffff;
+}
+
+.btn-primary::before {
+  background: #d9261c;
+}
+
+.btn-primary:hover {
+  background: #2b2b2b;
+  border-color: #2b2b2b;
+}
+
+.ef-deliver-chips span {
+  color: #141414;
+  background: #f0eee9;
+  border-left: 2.5px solid #d9261c;
+}
+
+.ef-row-highlight {
+  background: rgba(217, 38, 28, 0.055);
+}
+
+.ef-row-active {
+  background: rgba(20, 20, 20, 0.04);
 }
 
 .topbar-inner {
@@ -2436,7 +2488,7 @@ table.audit-table td {
 
 /* Interactive 3D 4-Step Workflow Pipeline Stage */
 .ef-wf3d-stage {
-  background: #f7f9fc;
+  background: #f5f3ee;
   border: 1px solid var(--border-strong);
   overflow: hidden;
 }
@@ -2538,7 +2590,7 @@ table.audit-table td {
 }
 
 .ef-morph-canvas-wrap {
-  background: #f5f7fb;
+  background: #f5f3ee;
   border: 1px solid var(--border-strong);
   position: relative;
   overflow: hidden;
