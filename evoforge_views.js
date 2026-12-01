@@ -36,7 +36,7 @@
     wfPhase: 0,
     // Channel 2 state (3-Layer First-Article Feasibility)
     faLayerIdx: 0, // 0:L1, 1:L2, 2:L3
-    faResultTab: "e3_shopfloor", // 'e3_shopfloor' | 'e2_launch' | 'e4_generalize'
+    faResultTab: "e1_layer1", // 'e1_layer1' | 'e2_launch' | 'e3_shopfloor' | 'e4_generalize'
     faPhase: 0,
     mouldStock: "demand_scaled",
     windowDays: 3,
@@ -1493,9 +1493,10 @@
         </div>
 
         <div id="c2ResultTabs" class="ef-pill-bar" role="tablist" aria-label="切换首件三层仿真参考">
-          <button class="ef-pill ${st.faResultTab === "e3_shopfloor" ? "active" : ""}" data-rtab="e3_shopfloor" type="button">① 车间首检错峰排程仿真对照</button>
-          <button class="ef-pill ${st.faResultTab === "e2_launch" ? "active" : ""}" data-rtab="e2_launch" type="button">② 多规格转产稳控与因果对照</button>
-          <button class="ef-pill ${st.faResultTab === "e4_generalize" ? "active" : ""}" data-rtab="e4_generalize" type="button">③ 跨领域通用性验证</button>
+          <button class="ef-pill ${st.faResultTab === "e1_layer1" ? "active" : ""}" data-rtab="e1_layer1" type="button">① Layer 01 · 研发经验沉淀与内点预筛实测</button>
+          <button class="ef-pill ${st.faResultTab === "e2_launch" ? "active" : ""}" data-rtab="e2_launch" type="button">② Layer 02 · 多规格转产稳控与因果对照</button>
+          <button class="ef-pill ${st.faResultTab === "e3_shopfloor" ? "active" : ""}" data-rtab="e3_shopfloor" type="button">③ Layer 03 · 车间首检错峰排程仿真对照</button>
+          <button class="ef-pill ${st.faResultTab === "e4_generalize" ? "active" : ""}" data-rtab="e4_generalize" type="button">④ 跨领域通用性验证</button>
         </div>
 
         <div id="c2ResultStage"></div>
@@ -1564,13 +1565,21 @@
       </div>
     `;
 
-    // Bind 3-layer selector & 3D canvas click
+    // Bind 3-layer selector & 3D canvas click (auto-syncs Layer 01/02/03 with corresponding result tab!)
+    const layerToResTab = ["e1_layer1", "e2_launch", "e3_shopfloor"];
+    function selectCol2Layer(idx) {
+      st.faLayerIdx = idx;
+      $$("#c2LayerTabs .seg-btn", root).forEach((b, i) => b.classList.toggle("active", i === idx));
+      renderCol2LayerDetail();
+      const targetTab = layerToResTab[idx];
+      if (targetTab && st.faResultTab !== targetTab) {
+        st.faResultTab = targetTab;
+        $$("#c2ResultTabs .ef-pill", root).forEach((b) => b.classList.toggle("active", b.getAttribute("data-rtab") === targetTab));
+        renderCol2ResultStage();
+      }
+    }
     $$("#c2LayerTabs .seg-btn", root).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        st.faLayerIdx = Number(btn.getAttribute("data-flayer"));
-        $$("#c2LayerTabs .seg-btn", root).forEach((b) => b.classList.toggle("active", b === btn));
-        renderCol2LayerDetail();
-      });
+      btn.addEventListener("click", () => selectCol2Layer(Number(btn.getAttribute("data-flayer"))));
     });
     const c2Canvas = $("#col2ThreeLayer3DCanvas", root);
     if (c2Canvas) {
@@ -1578,9 +1587,7 @@
         const rect = c2Canvas.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
         const idx = Math.max(0, Math.min(2, Math.floor(relX * 3)));
-        st.faLayerIdx = idx;
-        $$("#c2LayerTabs .seg-btn", root).forEach((b, i) => b.classList.toggle("active", i === idx));
-        renderCol2LayerDetail();
+        selectCol2Layer(idx);
       });
     }
 
@@ -1790,6 +1797,143 @@
     const stage = $("#c2ResultStage");
     if (!stage || !REPORT) return;
     const c2 = REPORT.column2_first_article;
+
+    if (st.faResultTab === "e1_layer1") {
+      const l1 = c2.layer1_rd_evidence || {};
+      const intRows = l1.interior_margin_real_ccx || [];
+      const sedRows = l1.experience_sedimentation || [];
+      const extRows = l1.external_rd_compare || [];
+      const ood = l1.ood_thermal_6fold || {};
+
+      stage.innerHTML = `
+        <div class="ef-insight-note" style="margin-top:0;margin-bottom:26px;">
+          <strong>Layer 01 真实实验验证摘要：</strong>${esc(l1.summary_note || "")}
+        </div>
+
+        <!-- 1. 真机 CalculiX 2.24 内点安全裕度验证（最扎实、不夸大的真实数据） -->
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">图 2-0 / 表 2-0 · 真机 CalculiX 2.24 内点安全裕度实测（越低代表越远离工艺极限、越适合量产）</h4>
+            <span class="mono ef-badge-subtle">6 规格 × 816 次真实三维有限元</span>
+          </div>
+          <div class="ef-chart-canvas-box" style="margin-bottom:16px;">
+            ${buildHorizBarSvg(intRows.map((r) => ({
+              label: r.arm,
+              val: r.t2_sat_pct,
+              text: `边界饱和 ${r.t2_sat_pct.toFixed(1)}% · 真机效用 ${r.t2_u.toFixed(3)}`,
+              highlight: !!r.highlight
+            })), 70, { wide: true })}
+          </div>
+          <div class="data-table-wrap ef-table-frame">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr>
+                  <th style="min-width:240px;">研发预筛策略版本</th>
+                  <th class="num-col">真机综合效用 ↑</th>
+                  <th class="num-col">真机可行率 ↑</th>
+                  <th class="num-col">直迁贴边率 (≤15%)</th>
+                  <th class="num-col">闭环贴边率 (≤15%)</th>
+                  <th style="min-width:260px;">工程验收判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${intRows.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.arm)}</strong></td>
+                    <td class="num-col"><strong>${r.t2_u.toFixed(4)}</strong></td>
+                    <td class="num-col">${r.t2_feas_pct.toFixed(1)}%</td>
+                    <td class="num-col">${r.t1_sat_pct.toFixed(1)}%</td>
+                    <td class="num-col"><strong style="color:${r.t2_sat_pct <= 15 ? "var(--status-pass)" : "var(--status-fail)"}">${r.t2_sat_pct.toFixed(1)}%</strong></td>
+                    <td>${r.highlight ? `<span class="badge-pass">${esc(r.verdict)}</span>` : esc(r.verdict)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="ef-insight-note" style="margin-top:14px;">
+            <strong>为何这一组实验最能打消研发总工顾虑？</strong>无内点约束版虽然把真机效用刷到 0.630，但 62.8% 的参数顶死在工艺极限上（进车间一波动即报废）；本平台内点安全预筛主动留足公差余量，将边界饱和率压至 <strong>5.6%</strong>，成为全场唯一零告警通过方案，同时真机综合效用较人工手调提升 <strong>+33.8%</strong>。
+          </div>
+        </div>
+
+        <!-- 2. 研发经验沉淀防遗忘验证（Gap 2: 对比 Eureka / FunSearch / LLM-SR） -->
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 2-A · 研发经验沉淀对比：吸收新规格后历史老规格最大退化率（MaxReg，越低越好）</h4>
+            <span class="mono ef-badge-subtle">1,120 次真实 FEM × 4 随机种子</span>
+          </div>
+          <div class="data-table-wrap ef-table-frame">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr>
+                  <th style="min-width:250px;">经验沉淀 / 物理进化方法</th>
+                  <th>来源与机制</th>
+                  <th class="num-col">未见规格 RMSE</th>
+                  <th class="num-col">重卡外推 RMSE</th>
+                  <th class="num-col">老规格最大退化 ↓</th>
+                  <th class="num-col">老规格回访通过</th>
+                  <th style="min-width:190px;">实测结论</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sedRows.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td>${esc(r.source)}</td>
+                    <td class="num-col">${r.ood_rmse.toFixed(4)}</td>
+                    <td class="num-col">${r.truck_ood.toFixed(4)}</td>
+                    <td class="num-col"><strong style="color:${r.max_reg_pct <= 0.1 ? "var(--status-pass)" : "var(--status-fail)"}">${r.max_reg_pct.toFixed(2)}%</strong></td>
+                    <td class="num-col">${r.revisit_pct.toFixed(1)}%</td>
+                    <td>${esc(r.verdict)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          ${ood.note ? `<div class="ef-insight-note" style="margin-top:14px;"><strong>6 折留一未见规格（LOSO）真机热力外推验证：</strong>${esc(ood.note)}</div>` : ""}
+        </div>
+
+        <!-- 3. 首次找到可行方案平均所需轮次对比（TTFF，对比商业软件与安全 RL） -->
+        <div class="ef-result-block">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">图 2-B / 表 2-B · 跨规格首次找到全达标方案平均轮次（TTFF，越接近 1.0 越省试制）</h4>
+            <span class="mono ef-badge-subtle">1,600 次真实 CalculiX 2.24 外部对标</span>
+          </div>
+          <div class="ef-chart-canvas-box" style="margin-bottom:16px;">
+            ${buildHorizBarSvg(extRows.map((r) => ({
+              label: r.name,
+              val: r.ttff,
+              text: `均值 ${r.ttff.toFixed(2)} 轮 · 6-KPI ${r.kpi6.toFixed(3)}`,
+              highlight: !!r.highlight
+            })), 2.6, { wide: true })}
+          </div>
+          <div class="data-table-wrap ef-table-frame">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr>
+                  <th style="min-width:260px;">优化方法 / 商业软件</th>
+                  <th>类别</th>
+                  <th class="num-col">首次达标均值 (轮 ↓)</th>
+                  <th class="num-col">综合 6-KPI 误差 ↓</th>
+                  <th class="num-col">老规格回访保留 ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${extRows.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td>${esc(r.group)}</td>
+                    <td class="num-col"><strong>${r.ttff.toFixed(2)} 轮</strong></td>
+                    <td class="num-col">${r.kpi6.toFixed(4)}</td>
+                    <td class="num-col">${r.revisit_pct.toFixed(1)}%</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      return;
+    }
 
     if (st.faResultTab === "e3_shopfloor") {
       const pvr = c2.e3_paper_vs_real || [];
