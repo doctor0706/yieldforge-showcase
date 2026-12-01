@@ -461,8 +461,8 @@ function wxOpenNewTenantModal() {
         <div style="font-size:15px;font-weight:700;margin-bottom:4px;">🚀 72h 外部新客户工厂标准化开箱接入向导</div>
         <div style="font-size:12px;color:#666;margin-bottom:12px;">验证「1个通用自进化内核 + N个可插拔行业机理包」对外规模化商业交付能力</div>
         <div style="display:grid;gap:10px;font-size:12px;margin-bottom:14px;">
-          <label>外部客户企业名称<input id="nt-brand" value="万华精细化工 · 聚氨酯反应智造" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d1d5db;border-radius:5px;" /></label>
-          <label>首期上线车间 / 跨国基地<input id="nt-site" value="烟台工业园 #2 连续聚合车间" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d1d5db;border-radius:5px;" /></label>
+          <label>外部客户企业名称<input id="nt-brand" value="精细化工企业 · 聚氨酯反应智造" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d1d5db;border-radius:5px;" /></label>
+          <label>首期上线车间 / 多基地<input id="nt-site" value="示范基地 D · #2 连续聚合车间" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d1d5db;border-radius:5px;" /></label>
           <label>挂载可插拔行业机理包 (Domain Pack)
             <select id="nt-pack" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d1d5db;border-radius:5px;">
               <option value="精细化工聚合反应热流耦合与粘度闭环包 v3.0">精细化工 · 聚合反应釜PINN与粘度闭环包</option>

@@ -287,7 +287,7 @@
           dept: "管理指挥席",
           text: userText
         });
-        const tenantShort = (st.active_tenant && st.active_tenant.short_name) || "森麒麟全球三基地";
+        const tenantShort = (st.active_tenant && st.active_tenant.short_name) || "橡胶轮胎多基地空间";
         const liveRes = await tryLocalLiveLlm({
           persona_name: "工枢协同工程师",
           persona_role: "森麒麟轮胎研发与车间工艺协同工程师",
