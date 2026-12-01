@@ -123,12 +123,12 @@
             <div class="ef-kicker">专题二 · 首件可行性三层闭环</div>
             <h3 class="ef-portal-title">研发经验沉淀、产线转产稳控与车间首检错峰排程</h3>
             <p class="ef-portal-desc">
-              以“首件一次过关”为主线，串联研发首次泛化、产线转产首批稳控与车间换模错峰排检三层闭环。通过 3D 三层联动图与四步操作流程清晰说明落地方式，并附实测验证数据。
+              围绕“减少首件试制返工与换模锁机”，打通研发内点预筛、产线前馈稳控与车间错峰排检三层工程方案。配备 3D 三层闭环架构图、四岗位操作流程及仿真验证对比。
             </p>
             <div class="ef-portal-stats mono">
-              <span>不增购硬件排队直降 70%</span>
-              <span>转产首批合格率 93.8%</span>
-              <span>高维跨领域首轮泛化 96.9%</span>
+              <span>研发内点安全预筛</span>
+              <span>产线转产前馈稳控</span>
+              <span>车间首检错峰排程</span>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button class="btn-primary ef-jump-btn" data-jump-channel="col2" type="button">进入专题二 · 首件三层闭环</button>
@@ -1427,7 +1427,7 @@
             <h3 class="ef-h3">首件可行性不是单点问题：研发、制造与排产三层贯通闭环</h3>
           </div>
           <div id="c2LayerTabs" class="seg-group" role="tablist" aria-label="切换三层闭环视图">
-            <button class="seg-btn ${st.faLayerIdx === 0 ? "active" : ""}" data-flayer="0" type="button">Layer 01 · 研发首次达标</button>
+            <button class="seg-btn ${st.faLayerIdx === 0 ? "active" : ""}" data-flayer="0" type="button">Layer 01 · 研发内点预筛</button>
             <button class="seg-btn ${st.faLayerIdx === 1 ? "active" : ""}" data-flayer="1" type="button">Layer 02 · 转产首批稳控</button>
             <button class="seg-btn ${st.faLayerIdx === 2 ? "active" : ""}" data-flayer="2" type="button">Layer 03 · 车间错峰排检</button>
           </div>
@@ -1449,10 +1449,10 @@
                   <span class="ef-deliver-tag">${esc(l.short)}</span>
                 </div>
                 <h4 class="ef-h4">${esc(l.title)}</h4>
-                <p class="ef-deliver-desc"><strong>我们做了什么：</strong>${esc(l.what_we_did)}</p>
+                <p class="ef-deliver-desc"><strong>核心方案：</strong>${esc(l.what_we_did)}</p>
                 <div class="ef-deliver-meta">
-                  <div><strong>核心痛点：</strong>${esc(l.pain)}</div>
-                  <div><strong>验证效果：</strong><span style="color:var(--accent-primary);font-weight:700;">${esc(l.result)}</span></div>
+                  <div><strong>解决痛点：</strong>${esc(l.pain)}</div>
+                  <div><strong>标准交付件：</strong><span style="color:var(--accent-primary);font-weight:700;">${esc(l.deliverable)}</span></div>
                 </div>
               </article>
             `;
@@ -1483,19 +1483,19 @@
         </div>
       </div>
 
-      <!-- 2.3 三层实测验证效果（按需切换 3 组核心实验结果，红点宋体原生矢量图表） -->
+      <!-- 2.3 仿真验证与方法对比参考（置于方案与流程之后，作为技术支撑） -->
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">2.3 三层闭环实测验证 · QUANTITATIVE EVIDENCE</span>
-            <h3 class="ef-h3">点选切换三组核心实验：车间错峰减排、转产首批稳控与高维跨领域泛化</h3>
+            <span class="ef-step-tag mono">2.3 仿真验证参考 · SIMULATION BENCHMARKS</span>
+            <h3 class="ef-h3">多场景仿真对照数据（供技术评估参考）</h3>
           </div>
         </div>
 
-        <div id="c2ResultTabs" class="ef-pill-bar" role="tablist" aria-label="切换首件三层实测结果">
-          <button class="ef-pill ${st.faResultTab === "e3_shopfloor" ? "active" : ""}" data-rtab="e3_shopfloor" type="button">① 车间首检错峰排程 & 三层联动减排</button>
-          <button class="ef-pill ${st.faResultTab === "e2_launch" ? "active" : ""}" data-rtab="e2_launch" type="button">② 多规格转产首批稳控 & 内点因果对照</button>
-          <button class="ef-pill ${st.faResultTab === "e4_generalize" ? "active" : ""}" data-rtab="e4_generalize" type="button">③ 跳出轮胎行业：高维设计与回流稳态泛化</button>
+        <div id="c2ResultTabs" class="ef-pill-bar" role="tablist" aria-label="切换首件三层仿真参考">
+          <button class="ef-pill ${st.faResultTab === "e3_shopfloor" ? "active" : ""}" data-rtab="e3_shopfloor" type="button">① 车间首检错峰排程仿真对照</button>
+          <button class="ef-pill ${st.faResultTab === "e2_launch" ? "active" : ""}" data-rtab="e2_launch" type="button">② 多规格转产稳控与因果对照</button>
+          <button class="ef-pill ${st.faResultTab === "e4_generalize" ? "active" : ""}" data-rtab="e4_generalize" type="button">③ 跨领域通用性验证</button>
         </div>
 
         <div id="c2ResultStage"></div>
@@ -1630,8 +1630,8 @@
     bar.innerHTML = `
       <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">当前层级</span><strong>${esc(cur.code)} · ${esc(cur.title)}</strong></div>
       <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">对接部门与机台</span><strong>${esc(cur.dept_equip)}</strong></div>
-      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">核心机制</span><strong>${esc(cur.what_we_did)}</strong></div>
-      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">量化实测成效</span><strong style="color:var(--accent-primary)">${esc(cur.result)}</strong></div>
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">工程实现机制</span><strong>${esc(cur.what_we_did)}</strong></div>
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">标准交付产物</span><strong style="color:var(--accent-primary)">${esc(cur.deliverable)}</strong></div>
     `;
   }
 
@@ -1696,7 +1696,7 @@
       ctx.textAlign = "center";
       ctx.fillStyle = "#524f49";
       ctx.font = "600 12.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
-      ctx.fillText(i === 0 ? "内点稳健配方直通产线" : "首检失败率 24%→3.5%", (x1 + x2) * 0.5, cyBase - 12);
+      ctx.fillText(i === 0 ? "内点稳健配方 → 产线前馈" : "低返工率 → 错峰排检联动", (x1 + x2) * 0.5, cyBase - 12);
     }
 
     // Closed-loop feedback dashed arc at top (L3 -> L1 experience update)
@@ -1730,9 +1730,9 @@
     }
 
     const titles = [
-      { code: "LAYER 01", title: "研发端 · 首次试制达标", sub: "首轮通过 100% · 内点安全" },
-      { code: "LAYER 02", title: "制造端 · 转产首批稳控", sub: "首批 93.8% · 全 30 批 91.7%" },
-      { code: "LAYER 03", title: "车间端 · 首检错峰排程", sub: "不买设备排队直降 70%" }
+      { code: "LAYER 01", title: "研发端 · 经验沉淀与内点预筛", sub: "先验迁移 · 预留公差裕度" },
+      { code: "LAYER 02", title: "制造端 · 研发参数直通稳控", sub: "前馈补偿 · 抑制回流波动" },
+      { code: "LAYER 03", title: "车间端 · 首检错峰智能排程", sub: "工位约束 · 缓解换模排队" }
     ];
 
     for (let i = 0; i < 3; i++) {
@@ -1796,7 +1796,7 @@
       const ladder = c2.e3_coupling_ladder || [];
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-top:0;margin-bottom:22px;">
-          <strong>核心结论（30 份独立订单簿实测）：</strong>同样 2 个质检工位下，传统排产软件纸面按期率虚高、进厂因集中换模堵车跌至 76.2%；本平台错峰排程将月度排队由 <strong>3,363 h 压降至 1,349 h（-60%）</strong>。三层闭环全部打通后，<strong>不增购任何检验硬件</strong>排队直降至 <strong>1,003.5 h（比对手翻倍购买 4 工位的 1,427 h 更短）</strong>；配 4 工位则排队仅 <strong>66.5 h</strong>、长时锁机归零。
+          <strong>仿真对照摘要（30 份模拟订单簿均值）：</strong>同为 2 个并发质检工位时，常规排产因集中换模产生 3,363 h 月度排队；引入首检错峰排程后排队降至 <strong>1,349 h</strong>；叠加前两层降低首检返工率后，2 工位下排队进一步降至 <strong>1,003.5 h</strong>（复检次数由 187 次降至 47 次），配套 4 工位时可压至 <strong>66.5 h</strong>。
         </div>
 
         <div class="ef-two-col">
@@ -1870,7 +1870,7 @@
       const cf = c2.e2_counterfactual || [];
       stage.innerHTML = `
         <div class="ef-insight-note" style="margin-top:0;margin-bottom:22px;">
-          <strong>核心结论（4 款典型规格 × 4 随机种子实测）：</strong>将研发端输出的胶料特征直接衔接至三工序产线闭环控制器后，换型转产<strong>首批合格率达 93.75%、前 5 批 95.83%、全 30 批保持 91.74%</strong>，安全红线遵守率 <strong>99.93%</strong>；因果对照同时证明：若研发端采用“贴边配方”，即便给同一条产线也会在连续生产中掉至 86.94%。
+          <strong>仿真对照摘要（4 款典型规格多随机种子）：</strong>在研发参数直通产线控制器条件下，仿真测得首批合格率 <strong>93.75%</strong>、全 30 批平均 <strong>91.74%</strong>；因果对照显示，研发端保留内点安全裕度（全 30 批 92.15%）明显优于贴边方案（86.94%）。
         </div>
 
         <div class="ef-two-col">
