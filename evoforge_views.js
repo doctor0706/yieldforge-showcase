@@ -34,7 +34,10 @@
     morphTimer: 0,
     wfStep: 0, // 0..3 active step in 3D workflow pipeline
     wfPhase: 0,
-    // Channel 2 state
+    // Channel 2 state (3-Layer First-Article Feasibility)
+    faLayerIdx: 0, // 0:L1, 1:L2, 2:L3
+    faResultTab: "e3_shopfloor", // 'e3_shopfloor' | 'e2_launch' | 'e4_generalize'
+    faPhase: 0,
     mouldStock: "demand_scaled",
     windowDays: 3,
     deltaIv: "fifo_4",
@@ -117,19 +120,19 @@
           </div>
 
           <div class="ef-portal-col">
-            <div class="ef-kicker">核心算法与评测体系 · 技术底座</div>
-            <h3 class="ef-portal-title">EvoRL 物理自进化架构与多源数据集分级评测</h3>
+            <div class="ef-kicker">专题二 · 首件可行性三层闭环</div>
+            <h3 class="ef-portal-title">研发经验沉淀、产线转产稳控与车间首检错峰排程</h3>
             <p class="ef-portal-desc">
-              系统展示物理先验自进化演进框架及与主流商业工业软件的定量对标；同时构建涵盖公开实测集、零机密合规语料、留出集盲测与真机三维有限元复核的分级验证体系。
+              以“首件一次过关”为主线，串联研发首次泛化、产线转产首批稳控与车间换模错峰排检三层闭环。通过 3D 三层联动图与四步操作流程清晰说明落地方式，并附实测验证数据。
             </p>
             <div class="ef-portal-stats mono">
-              <span>跨规格首轮收敛验证</span>
-              <span>历史规格零退化门控</span>
-              <span>多源真机有限元复核</span>
+              <span>不增购硬件排队直降 70%</span>
+              <span>转产首批合格率 93.8%</span>
+              <span>高维跨领域首轮泛化 96.9%</span>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn-primary ef-jump-btn" data-jump-channel="evorl" type="button">查看 EvoRL 算法基准</button>
-              <button class="btn-secondary ef-jump-btn" data-jump-channel="datasets" type="button">查看数据集与评测体系</button>
+              <button class="btn-primary ef-jump-btn" data-jump-channel="col2" type="button">进入专题二 · 首件三层闭环</button>
+              <button class="btn-secondary ef-jump-btn" data-jump-channel="datasets" type="button">数据集与保密安全</button>
             </div>
           </div>
         </div>
@@ -908,6 +911,11 @@
           drawCol1Morph3D(target);
         }
       }
+      const panel2 = $("#channel-col2");
+      if (panel2 && !panel2.hidden && REPORT) {
+        st.faPhase += dt;
+        drawCol2ThreeLayer3D();
+      }
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
@@ -1401,180 +1409,191 @@
   }
 
   // =========================================================================
-  // CHANNEL 2: 专栏二 · 首件放行约束
+  // CHANNEL 2: 专题二 · 首件可行性三层闭环（交付与流程优先，实测对比支撑）
   // =========================================================================
   function renderColumn2() {
     const root = $("#col2Root");
     if (!root) return;
     const c2 = REPORT.column2_first_article;
-    const b6 = c2.batch6_case;
+    const layers = c2.three_layers_overview || [];
+    const steps = c2.usage_steps || [];
 
     root.innerHTML = `
-      <!-- 2.1 具体案例：模拟批次 6 两次首检失败扣留 38.4 h -->
+      <!-- 2.1 三层首件可行性闭环架构（3D 等轴测交互图 + 点击看每层做什么） -->
       <div class="ef-subblock">
-        <div class="ef-subhead">
+        <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">2.1 真实车间痛点还原 · 单个批次为何被首件检验锁死 38.4 小时</span>
-            <h3 class="ef-h3">${esc(b6.title)}</h3>
-            <p class="ef-lead-sm">${esc(b6.context)}</p>
+            <span class="ef-step-tag mono">2.1 三层闭环架构 · WHAT WE BUILT</span>
+            <h3 class="ef-h3">首件可行性不是单点问题：研发、制造与排产三层贯通闭环</h3>
+          </div>
+          <div id="c2LayerTabs" class="seg-group" role="tablist" aria-label="切换三层闭环视图">
+            <button class="seg-btn ${st.faLayerIdx === 0 ? "active" : ""}" data-flayer="0" type="button">Layer 01 · 研发首次达标</button>
+            <button class="seg-btn ${st.faLayerIdx === 1 ? "active" : ""}" data-flayer="1" type="button">Layer 02 · 转产首批稳控</button>
+            <button class="seg-btn ${st.faLayerIdx === 2 ? "active" : ""}" data-flayer="2" type="button">Layer 03 · 车间错峰排检</button>
           </div>
         </div>
 
-        <div class="ef-timeline">
-          ${b6.events.map((ev) => `
-            <div class="ef-tl-item ef-tl-${esc(ev.status)}">
-              <div class="ef-tl-time mono">${ev.time_h.toFixed(2)} h${ev.end_h ? ` – ${ev.end_h.toFixed(2)} h` : ""}</div>
-              <div class="ef-tl-title">${esc(ev.label)} <span class="ef-tl-delta mono">${esc(ev.hold_delta)}</span></div>
-              <p class="ef-tl-detail">${esc(ev.detail)}</p>
+        <div class="ef-wf3d-stage">
+          <canvas id="col2ThreeLayer3DCanvas" width="1280" height="310"></canvas>
+        </div>
+        <div id="c2LayerDetailBar" class="ef-wf3d-bar"></div>
+
+        <div class="ef-deliver-grid" style="margin-top:26px;">
+          ${layers.map((l, idx) => {
+            const eqImgs = ["equipment_assets/eq_lab_mooney.png", "equipment_assets/eq_02_banbury.png", "equipment_assets/eq_06_ufdb_xray.png"];
+            return `
+              <article class="ef-deliver-col ${idx === st.faLayerIdx ? "ef-layer-focus" : ""}">
+                <div class="ef-deliver-img"><img src="${eqImgs[idx]}" alt="${esc(l.title)}" loading="lazy" /></div>
+                <div class="ef-deliver-head">
+                  <span class="ef-deliver-num mono">${esc(l.code)}</span>
+                  <span class="ef-deliver-tag">${esc(l.short)}</span>
+                </div>
+                <h4 class="ef-h4">${esc(l.title)}</h4>
+                <p class="ef-deliver-desc"><strong>我们做了什么：</strong>${esc(l.what_we_did)}</p>
+                <div class="ef-deliver-meta">
+                  <div><strong>核心痛点：</strong>${esc(l.pain)}</div>
+                  <div><strong>验证效果：</strong><span style="color:var(--accent-primary);font-weight:700;">${esc(l.result)}</span></div>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <!-- 2.2 工厂团队怎么用（四步闭环操作流程，清晰精炼） -->
+      <div class="ef-subblock">
+        <div class="ef-subhead">
+          <div>
+            <span class="ef-step-tag mono">2.2 现场使用流程 · HOW TEAMS USE IT</span>
+            <h3 class="ef-h3">研发、工艺、计划与质检四岗位协同工作流</h3>
+          </div>
+        </div>
+        <div class="ef-workflow-grid">
+          ${steps.map((s) => `
+            <div class="ef-wf-step">
+              <div class="ef-deliver-head">
+                <span class="ef-wf-num mono">${esc(s.step)}</span>
+                <span class="ef-deliver-tag">${esc(s.role)}</span>
+              </div>
+              <h4 class="ef-h4">${esc(s.title)}</h4>
+              <p class="ef-wf-desc">${esc(s.action)}</p>
+              <div class="ef-wf-io mono">交付件：${esc(s.deliverable)}</div>
             </div>
           `).join("")}
         </div>
       </div>
 
-      <!-- 2.2 交互式 900 次配对订单簿回放模拟器 -->
+      <!-- 2.3 三层实测验证效果（按需切换 3 组核心实验结果，红点宋体原生矢量图表） -->
       <div class="ef-subblock">
         <div class="ef-subhead ef-subhead-row">
           <div>
-            <span class="ef-step-tag mono">2.2 30 份新订单簿 × 30 组合 = 900 次配对回放实测（144 台硫化机 · ~48 万条/月）</span>
-            <h3 class="ef-h3">合批窗口、模具配置与检验工位交互对比：加检验工位是稳定正收益，仅改派检顺序存在倒退风险</h3>
-            <p class="ef-lead-sm">在完全相同的 30 份订单簿上做同组配对比较，按「合批完工后每张原始客户订单分别核对原交期」统计按期率（OTD）与排队机台·小时。</p>
+            <span class="ef-step-tag mono">2.3 三层闭环实测验证 · QUANTITATIVE EVIDENCE</span>
+            <h3 class="ef-h3">点选切换三组核心实验：车间错峰减排、转产首批稳控与高维跨领域泛化</h3>
           </div>
         </div>
 
-        <div class="ef-filter-bar">
-          <div class="ef-filter-group">
-            <span class="ef-filter-label">模具配置方案：</span>
-            <div id="c2MouldTabs" class="seg-group" role="tablist">
-              <button class="seg-btn ${st.mouldStock === "demand_scaled" ? "active" : ""}" data-mould="demand_scaled" type="button">按需求增配模具（主力情景）</button>
-              <button class="seg-btn ${st.mouldStock === "archived" ? "active" : ""}" data-mould="archived" type="button">沿用历史模具存量</button>
-            </div>
-          </div>
-          <div class="ef-filter-group">
-            <span class="ef-filter-label">合批时间窗口：</span>
-            <div id="c2WinTabs" class="seg-group" role="tablist">
-              <button class="seg-btn ${st.windowDays === 1 ? "active" : ""}" data-win="1" type="button">1 天合批</button>
-              <button class="seg-btn ${st.windowDays === 3 ? "active" : ""}" data-win="3" type="button">3 天合批（推荐基准）</button>
-              <button class="seg-btn ${st.windowDays === 5 ? "active" : ""}" data-win="5" type="button">5 天合批</button>
-            </div>
-          </div>
+        <div id="c2ResultTabs" class="ef-pill-bar" role="tablist" aria-label="切换首件三层实测结果">
+          <button class="ef-pill ${st.faResultTab === "e3_shopfloor" ? "active" : ""}" data-rtab="e3_shopfloor" type="button">① 车间首检错峰排程 & 三层联动减排</button>
+          <button class="ef-pill ${st.faResultTab === "e2_launch" ? "active" : ""}" data-rtab="e2_launch" type="button">② 多规格转产首批稳控 & 内点因果对照</button>
+          <button class="ef-pill ${st.faResultTab === "e4_generalize" ? "active" : ""}" data-rtab="e4_generalize" type="button">③ 跳出轮胎行业：高维设计与回流稳态泛化</button>
         </div>
 
-        <div class="ef-two-col">
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <h4 class="ef-h4">5 种首检配置同组对比表（30 份订单簿均值）</h4>
-              <span id="c2FilterBadge" class="mono ef-badge-subtle">增配模具 · 3 天合批</span>
-            </div>
-            <div id="c2ReplayTable" class="data-table-wrap"></div>
-            <div id="c2ReplaySummaryNote" class="ef-insight-note"></div>
-          </div>
-
-          <div class="ef-col-panel">
-            <div class="ef-panel-head" style="flex-wrap:wrap;gap:10px;">
-              <h4 class="ef-h4">30 份订单簿逐份净收益分布（对比 2 工位先到先检）</h4>
-              <div id="c2DeltaTabs" class="seg-group" role="tablist">
-                <button class="seg-btn ${st.deltaIv === "fifo_4" ? "active" : ""}" data-iv="fifo_4" type="button">增至 4 检验工位</button>
-                <button class="seg-btn ${st.deltaIv === "slack_2" ? "active" : ""}" data-iv="slack_2" type="button">2 工位改交期优先</button>
-              </div>
-            </div>
-            <div id="c2DeltaChart" class="svg-chart-wrap"></div>
-            <div id="c2DeltaStats" class="ef-insight-note"></div>
-          </div>
-        </div>
+        <div id="c2ResultStage"></div>
       </div>
 
-      <!-- 2.3 合批窗口权衡 + 30 批转产联控实测 -->
+      <!-- 2.4 折叠附录：历史 900 次订单簿回放交互模拟器与单批次 38.4h 锁机轨迹 -->
       <div class="ef-subblock">
-        <div class="ef-two-col">
-          <div class="ef-col-panel">
+        <details class="ef-archive-details" style="margin-top:0;padding-top:0;border-top:0;">
+          <summary class="ef-archive-summary">展开附录：单批次首检失败锁机 38.4 h 事件链 & 900 次合批窗口/工位交互回放器</summary>
+          <div style="margin-top:22px;">
             <div class="ef-panel-head">
-              <div>
-                <span class="ef-step-tag mono">2.3 合批窗口权衡</span>
-                <h4 class="ef-h4">窗口越长，换型与首检废品越少，但交期越吃紧</h4>
-              </div>
+              <h4 class="ef-h4">${esc(c2.batch6_case.title)}</h4>
+              <span class="mono ef-badge-subtle">扣留—调机—复检闭环回放</span>
             </div>
-            <div class="data-table-wrap">
-              <table class="audit-table ef-table-lg">
-                <thead>
-                  <tr><th>合批窗口</th><th>合批数</th><th>换型耗时 (h)</th><th>首检登记 (h)</th><th>等效首件耗胎 (条)</th><th>合并批按期率</th></tr>
-                </thead>
-                <tbody>
-                  ${c2.batching_window_table.map((r) => `
-                    <tr class="${r.window === "3 天" ? "ef-row-highlight" : ""}">
-                      <td><strong>${esc(r.window)}</strong></td>
-                      <td class="num-col">${r.batches}</td>
-                      <td class="num-col">${r.setup_h}</td>
-                      <td class="num-col">${r.fa_reg_h.toFixed(1)}</td>
-                      <td class="num-col">${r.scrap_eq.toFixed(1)}</td>
-                      <td class="num-col">${r.merged_otd.toFixed(1)}%</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
+            <div class="ef-timeline" style="margin-bottom:28px;">
+              ${c2.batch6_case.events.map((ev) => `
+                <div class="ef-tl-item ef-tl-${esc(ev.status)}">
+                  <div class="ef-tl-time mono">${ev.time_h.toFixed(2)} h${ev.end_h ? ` – ${ev.end_h.toFixed(2)} h` : ""}</div>
+                  <div class="ef-tl-title">${esc(ev.label)} <span class="ef-tl-delta mono">${esc(ev.hold_delta)}</span></div>
+                  <p class="ef-tl-detail">${esc(ev.detail)}</p>
+                </div>
+              `).join("")}
             </div>
-            <p class="ef-note-sm">3 天窗口在换型停机（1,342 h）与交期达成（84.8%）间取得平衡；注意合批后按原订单逐单核对时，未拆分大单长批会拉低绝对按期率。</p>
-          </div>
 
-          <div class="ef-col-panel">
-            <div class="ef-panel-head">
-              <div>
-                <span class="ef-step-tag mono">2.4 研发→产线 30 批转产爬坡联控</span>
-                <h4 class="ef-h4">首件放行后的连续 30 批生产：研发传参把合格率稳在 99.17%</h4>
+            <div class="ef-filter-bar">
+              <div class="ef-filter-group">
+                <span class="ef-filter-label">模具配置方案：</span>
+                <div id="c2MouldTabs" class="seg-group" role="tablist">
+                  <button class="seg-btn ${st.mouldStock === "demand_scaled" ? "active" : ""}" data-mould="demand_scaled" type="button">按需求增配模具</button>
+                  <button class="seg-btn ${st.mouldStock === "archived" ? "active" : ""}" data-mould="archived" type="button">历史模具存量</button>
+                </div>
+              </div>
+              <div class="ef-filter-group">
+                <span class="ef-filter-label">合批窗口：</span>
+                <div id="c2WinTabs" class="seg-group" role="tablist">
+                  <button class="seg-btn ${st.windowDays === 1 ? "active" : ""}" data-win="1" type="button">1 天</button>
+                  <button class="seg-btn ${st.windowDays === 3 ? "active" : ""}" data-win="3" type="button">3 天（基准）</button>
+                  <button class="seg-btn ${st.windowDays === 5 ? "active" : ""}" data-win="5" type="button">5 天</button>
+                </div>
               </div>
             </div>
-            <div class="data-table-wrap">
-              <table class="audit-table ef-table-lg">
-                <thead>
-                  <tr><th>产线控制方式</th><th>前 5 批合格率</th><th>全 30 批合格率</th><th>安全边界遵守</th><th>单机日产 (条)</th></tr>
-                </thead>
-                <tbody>
-                  ${c2.rampup_30batch.map((r) => `
-                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
-                      <td><strong>${esc(r.method)}</strong><div class="ef-sub-cell">${esc(r.note)}</div></td>
-                      <td class="num-col">${r.first5_pct.toFixed(2)}%</td>
-                      <td class="num-col"><strong>${r.batch30_pct.toFixed(2)}%</strong></td>
-                      <td class="num-col">${r.safety_pct.toFixed(2)}%</td>
-                      <td class="num-col">${r.tires_per_day.toFixed(2)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 2.5 三部门试制与放行交接清单（配车间对应设备） -->
-      <div class="ef-subblock">
-        <div class="ef-subhead">
-          <div>
-            <span class="ef-step-tag mono">2.5 工厂试制与质量放行单交接标准（对应产线实机）</span>
-            <h3 class="ef-h3">把研发配方单与首件放行单合二为一：三环节对应机台与签核字段</h3>
-          </div>
-        </div>
-        <div class="ef-handoff-grid">
-          ${c2.trial_sheet_handoff.map((h, i) => {
-            const imgs = [
-              { src: "equipment_assets/eq_02_banbury.png", label: "克虏伯 / 大连橡塑 / 益阳橡机 密炼线" },
-              { src: "equipment_assets/eq_05_curing.png", label: "荷兰 VMI 成型 + 南京东和 / 广东巨轮 硫化机" },
-              { src: "equipment_assets/eq_06_ufdb_xray.png", label: "日本国际计测 / 美国 Micropoise UFDB + X 光检" },
-            ];
-            const im = imgs[i] || imgs[0];
-            return `
-            <div class="ef-handoff-col">
-              <div class="ef-equip-img-wrap ef-equip-sm">
-                <img src="${im.src}" alt="${esc(im.label)}" loading="lazy" />
+            <div class="ef-two-col">
+              <div class="ef-col-panel">
+                <div class="ef-panel-head">
+                  <h4 class="ef-h4">5 种首检策略同组对比（30 份订单簿均值）</h4>
+                  <span id="c2FilterBadge" class="mono ef-badge-subtle">增配模具 · 3 天合批</span>
+                </div>
+                <div id="c2ReplayTable" class="data-table-wrap"></div>
+                <div id="c2ReplaySummaryNote" class="ef-insight-note"></div>
               </div>
-              <div class="ef-kicker mono">签核环节 0${i + 1} · ${esc(im.label)}</div>
-              <h4 class="ef-h4">${esc(h.team)}</h4>
-              <p>${esc(h.fields)}</p>
+              <div class="ef-col-panel">
+                <div class="ef-panel-head" style="flex-wrap:wrap;gap:10px;">
+                  <h4 class="ef-h4">30 份订单簿逐份净收益分布</h4>
+                  <div id="c2DeltaTabs" class="seg-group" role="tablist">
+                    <button class="seg-btn ${st.deltaIv === "fifo_4" ? "active" : ""}" data-iv="fifo_4" type="button">增至 4 检验工位</button>
+                    <button class="seg-btn ${st.deltaIv === "slack_2" ? "active" : ""}" data-iv="slack_2" type="button">2 工位改交期优先</button>
+                  </div>
+                </div>
+                <div id="c2DeltaChart" class="svg-chart-wrap"></div>
+                <div id="c2DeltaStats" class="ef-insight-note"></div>
+              </div>
             </div>
-          `;
-          }).join("")}
-        </div>
+          </div>
+        </details>
       </div>
     `;
 
+    // Bind 3-layer selector & 3D canvas click
+    $$("#c2LayerTabs .seg-btn", root).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.faLayerIdx = Number(btn.getAttribute("data-flayer"));
+        $$("#c2LayerTabs .seg-btn", root).forEach((b) => b.classList.toggle("active", b === btn));
+        renderCol2LayerDetail();
+      });
+    });
+    const c2Canvas = $("#col2ThreeLayer3DCanvas", root);
+    if (c2Canvas) {
+      c2Canvas.addEventListener("click", (e) => {
+        const rect = c2Canvas.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const idx = Math.max(0, Math.min(2, Math.floor(relX * 3)));
+        st.faLayerIdx = idx;
+        $$("#c2LayerTabs .seg-btn", root).forEach((b, i) => b.classList.toggle("active", i === idx));
+        renderCol2LayerDetail();
+      });
+    }
+
+    // Bind 3-result tabs
+    $$("#c2ResultTabs .ef-pill", root).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.faResultTab = btn.getAttribute("data-rtab");
+        $$("#c2ResultTabs .ef-pill", root).forEach((b) => b.classList.toggle("active", b === btn));
+        renderCol2ResultStage();
+      });
+    });
+
+    // Bind appendix replay simulator
     $$("#c2MouldTabs .seg-btn", root).forEach((btn) => {
       btn.addEventListener("click", () => {
         st.mouldStock = btn.getAttribute("data-mould");
@@ -1597,7 +1616,386 @@
       });
     });
 
+    renderCol2LayerDetail();
+    renderCol2ResultStage();
     updateColumn2Replay();
+  }
+
+  function renderCol2LayerDetail() {
+    const bar = $("#c2LayerDetailBar");
+    if (!bar || !REPORT) return;
+    const layers = REPORT.column2_first_article.three_layers_overview || [];
+    const cur = layers[st.faLayerIdx] || layers[0];
+    if (!cur) return;
+    bar.innerHTML = `
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">当前层级</span><strong>${esc(cur.code)} · ${esc(cur.title)}</strong></div>
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">对接部门与机台</span><strong>${esc(cur.dept_equip)}</strong></div>
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">核心机制</span><strong>${esc(cur.what_we_did)}</strong></div>
+      <div class="ef-wf3d-cell"><span class="mono ef-wf3d-k">量化实测成效</span><strong style="color:var(--accent-primary)">${esc(cur.result)}</strong></div>
+    `;
+  }
+
+  function drawCol2ThreeLayer3D() {
+    const canvas = $("#col2ThreeLayer3DCanvas");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(480, Math.round(rect.width || 1180));
+    const h = Math.max(250, Math.round(rect.height || 300));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Warm Red Dot Gallery Studio Ground
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#f7f6f2");
+    bg.addColorStop(1, "#eceae3");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(20, 20, 20, 0.045)";
+    ctx.lineWidth = 1;
+    for (let x = -h; x < w + h; x += 44) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + h * 0.65, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x + h * 0.65, 0); ctx.stroke();
+    }
+
+    const padX = Math.max(110, w * 0.18);
+    const spanX = (w - padX * 2) / 2;
+    const cyBase = h * 0.56;
+    const platRx = Math.min(115, spanX * 0.34);
+    const platRy = platRx * 0.40;
+    const depth = 16;
+
+    // Forward links (L1 -> L2 -> L3) + closed-loop feedback arc (L3 -> L1)
+    for (let i = 0; i < 2; i++) {
+      const x1 = padX + i * spanX + platRx * 0.85;
+      const x2 = padX + (i + 1) * spanX - platRx * 0.85;
+      ctx.strokeStyle = "#d9261c";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x1, cyBase);
+      ctx.lineTo(x2, cyBase);
+      ctx.stroke();
+
+      const tPulse = (st.faPhase * 0.55 + i * 0.5) % 1;
+      ctx.fillStyle = "#d9261c";
+      ctx.beginPath();
+      ctx.arc(x1 + (x2 - x1) * tPulse, cyBase, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x2 - 9, cyBase - 5);
+      ctx.lineTo(x2, cyBase);
+      ctx.lineTo(x2 - 9, cyBase + 5);
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#524f49";
+      ctx.font = "600 12.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
+      ctx.fillText(i === 0 ? "内点稳健配方直通产线" : "首检失败率 24%→3.5%", (x1 + x2) * 0.5, cyBase - 12);
+    }
+
+    // Closed-loop feedback dashed arc at top (L3 -> L1 experience update)
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = "rgba(20, 20, 20, 0.35)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(padX + spanX * 2, 46);
+    ctx.quadraticCurveTo(padX + spanX, 14, padX, 46);
+    ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#524f49";
+    ctx.font = "600 12.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
+    ctx.fillText("实测结果闭环回写 · 持续沉淀经验先验", padX + spanX, 24);
+
+    function drawIso(cx, cy, rx, ry, hBox, topC, leftC, rightC, strokeC) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - ry - hBox); ctx.lineTo(cx + rx, cy - hBox);
+      ctx.lineTo(cx, cy + ry - hBox); ctx.lineTo(cx - rx, cy - hBox);
+      ctx.closePath(); ctx.fillStyle = topC; ctx.fill(); ctx.strokeStyle = strokeC; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy - hBox); ctx.lineTo(cx, cy + ry - hBox);
+      ctx.lineTo(cx, cy + ry); ctx.lineTo(cx - rx, cy);
+      ctx.closePath(); ctx.fillStyle = leftC; ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + rx, cy - hBox); ctx.lineTo(cx, cy + ry - hBox);
+      ctx.lineTo(cx, cy + ry); ctx.lineTo(cx + rx, cy);
+      ctx.closePath(); ctx.fillStyle = rightC; ctx.fill(); ctx.stroke();
+    }
+
+    const titles = [
+      { code: "LAYER 01", title: "研发端 · 首次试制达标", sub: "首轮通过 100% · 内点安全" },
+      { code: "LAYER 02", title: "制造端 · 转产首批稳控", sub: "首批 93.8% · 全 30 批 91.7%" },
+      { code: "LAYER 03", title: "车间端 · 首检错峰排程", sub: "不买设备排队直降 70%" }
+    ];
+
+    for (let i = 0; i < 3; i++) {
+      const cx = padX + i * spanX;
+      const active = i === st.faLayerIdx;
+      const floatY = active ? Math.sin(st.faPhase * 3.0) * 4 - 6 : 0;
+      const y0 = cyBase + floatY;
+
+      ctx.fillStyle = active ? "rgba(217, 38, 28, 0.14)" : "rgba(20, 20, 20, 0.08)";
+      ctx.beginPath();
+      ctx.ellipse(cx, cyBase + depth + 10, platRx * 0.85, platRy * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawIso(
+        cx, y0 + depth, platRx, platRy, depth,
+        active ? "#ffffff" : "#f2f0ea",
+        active ? "#222222" : "#d4d0c8",
+        active ? "#111111" : "#b5b0a6",
+        active ? "#141414" : "rgba(20,20,20,0.22)"
+      );
+
+      const ey = y0 - 8;
+      if (i === 0) {
+        // Layer 1: Stacked prior + safe interior sphere/cube
+        drawIso(cx, ey + 6, 34, 15, 16, "#e8e5dd", "#757068", "#4d4a44", "#2a2926");
+        drawIso(cx, ey - 14, 24, 11, 20, "#fde8e7", "#d9261c", "#9e1912", "#8a150f");
+      } else if (i === 1) {
+        // Layer 2: 3-stage coupled factory blocks (Mixing -> Extrusion -> Curing)
+        drawIso(cx - 32, ey + 4, 16, 8, 24, "#f7f6f2", "#55524d", "#2c2b28", "#141414");
+        drawIso(cx, ey + 2, 16, 8, 32, "#fde8e7", "#d9261c", "#9e1912", "#8a150f");
+        drawIso(cx + 32, ey + 4, 16, 8, 28, "#ffffff", "#222222", "#111111", "#141414");
+      } else {
+        // Layer 3: Staggered timeline blocks (zero queue collision)
+        drawIso(cx - 26, ey - 8, 22, 9, 10, "#ffffff", "#222222", "#111111", "#141414");
+        drawIso(cx + 4, ey + 6, 22, 9, 10, "#fde8e7", "#d9261c", "#9e1912", "#8a150f");
+        drawIso(cx + 30, ey - 2, 20, 8, 10, "#dcfce7", "#1b6e4a", "#114d33", "#114d33");
+      }
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = active ? "#d9261c" : "#706d67";
+      ctx.font = "700 13px 'Times New Roman', 'Songti SC', 'SimSun', serif";
+      ctx.fillText(titles[i].code, cx, 66);
+
+      ctx.fillStyle = active ? "#141414" : "#42403c";
+      ctx.font = active ? "700 17px 'Times New Roman', 'Songti SC', 'SimSun', serif" : "600 15.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
+      ctx.fillText(titles[i].title, cx, h - 40);
+
+      ctx.fillStyle = active ? "#d9261c" : "#706d67";
+      ctx.font = "600 13.5px 'Times New Roman', 'Songti SC', 'SimSun', serif";
+      ctx.fillText(titles[i].sub, cx, h - 18);
+    }
+  }
+
+  function renderCol2ResultStage() {
+    const stage = $("#c2ResultStage");
+    if (!stage || !REPORT) return;
+    const c2 = REPORT.column2_first_article;
+
+    if (st.faResultTab === "e3_shopfloor") {
+      const pvr = c2.e3_paper_vs_real || [];
+      const ladder = c2.e3_coupling_ladder || [];
+      stage.innerHTML = `
+        <div class="ef-insight-note" style="margin-top:0;margin-bottom:22px;">
+          <strong>核心结论（30 份独立订单簿实测）：</strong>同样 2 个质检工位下，传统排产软件纸面按期率虚高、进厂因集中换模堵车跌至 76.2%；本平台错峰排程将月度排队由 <strong>3,363 h 压降至 1,349 h（-60%）</strong>。三层闭环全部打通后，<strong>不增购任何检验硬件</strong>排队直降至 <strong>1,003.5 h（比对手翻倍购买 4 工位的 1,427 h 更短）</strong>；配 4 工位则排队仅 <strong>66.5 h</strong>、长时锁机归零。
+        </div>
+
+        <div class="ef-two-col">
+          <div class="ef-col-panel">
+            <div class="ef-panel-head">
+              <h4 class="ef-h4">图 2-1 · 三层打通连锁成效：月度首检排队耗时对比（机台·小时，越低越好）</h4>
+              <span class="mono ef-badge-subtle">30 份订单簿均值</span>
+            </div>
+            <div class="svg-chart-wrap">
+              ${buildHorizBarSvg(ladder.map((r) => ({
+                label: r.short,
+                val: r.queue_h,
+                text: `${r.queue_h.toFixed(0)} h · 复检 ${r.retests.toFixed(0)} 次`,
+                highlight: !!r.highlight
+              })), 4600)}
+            </div>
+            <div class="data-table-wrap" style="margin-top:16px;">
+              <table class="audit-table ef-table-lg">
+                <thead>
+                  <tr><th>方案阶段</th><th>排队耗时 (h)</th><th>月复检次数</th><th>真实按期率</th><th>>10h 锁机</th></tr>
+                </thead>
+                <tbody>
+                  ${ladder.map((r) => `
+                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                      <td><strong>${esc(r.name)}</strong><div class="ef-sub-cell">${esc(r.note)}</div></td>
+                      <td class="num-col"><strong>${r.queue_h.toFixed(1)}</strong></td>
+                      <td class="num-col">${r.retests.toFixed(1)}</td>
+                      <td class="num-col"><strong>${r.real_otd.toFixed(2)}%</strong></td>
+                      <td class="num-col">${r.lock10.toFixed(1)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ef-col-panel">
+            <div class="ef-panel-head">
+              <h4 class="ef-h4">表 2-1 · “纸面计划 vs 真实车间”交叉反转对比（同为 2 质检工位）</h4>
+              <span class="mono ef-badge-subtle">30/30 份订单排队全胜</span>
+            </div>
+            <div class="data-table-wrap">
+              <table class="audit-table ef-table-lg">
+                <thead>
+                  <tr><th>排产方式</th><th>纸面按期率</th><th>真实车间按期率</th><th>首检排队 (h)</th><th>最长单次锁机 (h)</th></tr>
+                </thead>
+                <tbody>
+                  ${pvr.map((r) => `
+                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                      <td><strong>${esc(r.name)}</strong></td>
+                      <td class="num-col">${r.paper_otd.toFixed(2)}%</td>
+                      <td class="num-col"><strong style="color:${r.highlight ? "var(--accent-primary)" : "inherit"}">${r.real_otd.toFixed(2)}%</strong></td>
+                      <td class="num-col"><strong>${r.queue_h.toFixed(1)}</strong></td>
+                      <td class="num-col">${r.max_hold.toFixed(1)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="ef-insight-note" style="margin-top:16px;">
+              <strong>为何会出现“纸面虚高、实盘反转”？</strong>传统排产忽略首件扣留与检验员并发上限，把大量换模挤在同一时段，纸面交期看似略高 0.2–0.7%，实盘却触发 111 次超 10 小时锁机；本平台主动错峰排检，将最长单次锁机几乎腰斩（43.1 h → 23.0 h），真实车间按期率反超全场第一。
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (st.faResultTab === "e2_launch") {
+      const rows = c2.e2_launch_comparison || [];
+      const cf = c2.e2_counterfactual || [];
+      stage.innerHTML = `
+        <div class="ef-insight-note" style="margin-top:0;margin-bottom:22px;">
+          <strong>核心结论（4 款典型规格 × 4 随机种子实测）：</strong>将研发端输出的胶料特征直接衔接至三工序产线闭环控制器后，换型转产<strong>首批合格率达 93.75%、前 5 批 95.83%、全 30 批保持 91.74%</strong>，安全红线遵守率 <strong>99.93%</strong>；因果对照同时证明：若研发端采用“贴边配方”，即便给同一条产线也会在连续生产中掉至 86.94%。
+        </div>
+
+        <div class="ef-two-col">
+          <div class="ef-col-panel">
+            <div class="ef-panel-head">
+              <h4 class="ef-h4">图 2-2 · 4 规格转产全 30 批合格率对比（%）</h4>
+              <span class="mono ef-badge-subtle">商业控制软件 vs 安全 RL vs 本平台</span>
+            </div>
+            <div class="svg-chart-wrap">
+              ${buildHorizBarSvg(rows.map((r) => ({
+                label: r.name,
+                val: r.all30,
+                text: `${r.all30.toFixed(1)}% (首批 ${r.batch1.toFixed(0)}%)`,
+                highlight: !!r.highlight
+              })), 100)}
+            </div>
+          </div>
+
+          <div class="ef-col-panel">
+            <div class="ef-panel-head">
+              <h4 class="ef-h4">表 2-2 · 转产首批、前 5 批及连续 30 批完整实测</h4>
+            </div>
+            <div class="data-table-wrap">
+              <table class="audit-table ef-table-lg">
+                <thead>
+                  <tr><th>产线控制方案</th><th>首批合格</th><th>前 5 批</th><th>全 30 批</th><th>安全红线</th><th>日产 (条/机)</th></tr>
+                </thead>
+                <tbody>
+                  ${rows.map((r) => `
+                    <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                      <td><strong>${esc(r.name)}</strong></td>
+                      <td class="num-col">${r.batch1.toFixed(1)}%</td>
+                      <td class="num-col">${r.first5.toFixed(1)}%</td>
+                      <td class="num-col"><strong>${r.all30.toFixed(2)}%</strong></td>
+                      <td class="num-col">${r.safety.toFixed(2)}%</td>
+                      <td class="num-col">${r.tires.toFixed(1)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:26px;">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 2-3 · 研发→产线因果对照：为何研发端必须留足“内点安全余量”？</h4>
+            <span class="mono ef-badge-subtle">固定同一产线控制器，仅替换输入配方</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr><th>输入产线的研发配方类型</th><th>首批合格率</th><th>前 5 批</th><th>全 30 批合格率</th><th>日产合格胎 (条/机)</th><th>因果机理说明</th></tr>
+              </thead>
+              <tbody>
+                ${cf.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.arm)}</strong></td>
+                    <td class="num-col">${r.batch1.toFixed(1)}%</td>
+                    <td class="num-col">${r.first5.toFixed(1)}%</td>
+                    <td class="num-col"><strong style="color:${r.highlight ? "var(--status-pass)" : "inherit"}">${r.all30.toFixed(2)}%</strong></td>
+                    <td class="num-col"><strong>${r.tires.toFixed(2)}</strong></td>
+                    <td>${esc(r.note)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // e4_generalize: cross-domain high-D & cyclic chemical stability
+    const e4 = c2.e4_cross_domain || {};
+    const hd = e4.highd_methods || [];
+    const ch = e4.chem_loop || [];
+    stage.innerHTML = `
+      <div class="ef-insight-note" style="margin-top:0;margin-bottom:22px;">
+        <strong>核心结论（验证方法通用性，而非写死轮胎规则）：</strong>将同一套无矩阵物理先验内核直接迁移至高维热-力复杂设计场景与多工序带回流化工装置：新工况<strong>首次泛化过关率由主流优化框架的 3.1%–18.8% 跃升至 96.88%</strong>；在复杂回流装置中，是<strong>唯一</strong>将系统扰动放大系数 ρ 从 1.36 压降至 <strong>0.563 &lt; 1.0</strong> 的安全收敛方案。
+      </div>
+
+      <div class="ef-two-col">
+        <div class="ef-col-panel">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">图 2-3 · 高维多约束物理场首次泛化过关率（FA@1，%）</h4>
+            <span class="mono ef-badge-subtle">跨极端工况 × 4 种子</span>
+          </div>
+          <div class="svg-chart-wrap">
+            ${buildHorizBarSvg(hd.map((r) => ({
+              label: r.name,
+              val: r.fa1,
+              text: `${r.fa1.toFixed(1)}% (预算内 ${r.sr.toFixed(0)}%)`,
+              highlight: !!r.highlight
+            })), 100)}
+          </div>
+        </div>
+
+        <div class="ef-col-panel">
+          <div class="ef-panel-head">
+            <h4 class="ef-h4">表 2-4 · 多工序带回流环过程控制稳定性验证</h4>
+            <span class="mono ef-badge-subtle">闭环谱半径 ρ &lt; 1.0 为安全收敛红线</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="audit-table ef-table-lg">
+              <thead>
+                <tr><th>控制方式</th><th>系统扰动放大系数 ρ</th><th>稳定性判定</th></tr>
+              </thead>
+              <tbody>
+                ${ch.map((r) => `
+                  <tr class="${r.highlight ? "ef-row-highlight" : ""}">
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td class="num-col"><strong style="color:${r.rho < 1 ? "var(--status-pass)" : "var(--status-fail)"}">${r.rho.toFixed(4)}</strong></td>
+                    <td>${r.rho < 1 ? `<span class="badge-pass">${esc(r.status)}</span>` : `<span class="badge-fail">${esc(r.status)}</span>`}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="ef-insight-note" style="margin-top:16px;">
+            <strong>为何展示跨行业泛化验证？</strong>证明本平台沉淀的是通用的物理约束迁移与闭环稳态数学内核，而非针对单一型号硬编码的经验脚本——可平滑扩展至更多轮胎品类及其他连续流程制造产线。
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function updateColumn2Replay() {
