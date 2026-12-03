@@ -1,6 +1,6 @@
 {
   "meta": {
-    "brand_en": "YieldForge",
+    "brand_en": "TESS",
     "brand_zh": "工枢",
     "tagline": "工业配方研发与产线控制平台",
     "version": "v2.4 · 通用工业内核 + 森麒麟轮胎旗舰包",
@@ -427,7 +427,7 @@
         "watchdog_ms": "2.0 ms",
         "intervals": ["RotorRPM ∈ [36.0, 58.0] RPM", "RamPressure ∈ [0.45, 0.65] MPa"],
         "diff": [
-          { "type": "ctx", "ln": "01", "code": "FUNCTION_BLOCK \"FB_YieldForge_Banbury_MPC\"" },
+          { "type": "ctx", "ln": "01", "code": "FUNCTION_BLOCK \"FB_TESS_Banbury_MPC\"" },
           { "type": "ctx", "ln": "02", "code": "VAR_INPUT  dT_Cool : REAL; NR_Visc_Shift : REAL; T_Batch : REAL; END_VAR" },
           { "type": "ctx", "ln": "03", "code": "VAR_OUTPUT RPM_Cmd : REAL; Scorch_Interlock : BOOL; END_VAR" },
           { "type": "del", "ln": "04", "code": "-  #RPM_Cmd := 54.0; // 旧逻辑：固定转速，忽略原料粘度与水温漂移" },
@@ -468,7 +468,7 @@
         "watchdog_ms": "2.0 ms",
         "intervals": ["RPM_Target ∈ [36.0, 58.0] RPM", "Ram_Bar ∈ [0.45, 0.65] MPa"],
         "diff": [
-          { "type": "ctx", "ln": "01", "code": "// Add-On Instruction: AOI_YieldForge_Banbury_Control" },
+          { "type": "ctx", "ln": "01", "code": "// Add-On Instruction: AOI_TESS_Banbury_Control" },
           { "type": "del", "ln": "02", "code": "- RPM_Target := Recipe_Nominal_RPM;" },
           { "type": "add", "ln": "02", "code": "+ // Certified Symbolic Policy g2_ast53 (Interval Verified)" },
           { "type": "add", "ln": "03", "code": "+ Raw_RPM := 54.0 + (-0.571 * dT_Coolant) + (-0.540 * NR_Visc_Delta);" },
@@ -956,7 +956,7 @@
       "title": "产品能力定位：工艺机理深度 × 产线直接落地",
       "source": "行业主流工具能力对比",
       "points": [
-        { "name": "YieldForge 工枢", "x": 92, "y": 90, "group": "ours", "desc": "把配方设计、秒级仿真、安全 PLC 代码与企微群聊审批串成闭环，研发和产线直接可用。" },
+        { "name": "TESS 工枢", "x": 92, "y": 90, "group": "ours", "desc": "把配方设计、秒级仿真、安全 PLC 代码与企微群聊审批串成闭环，研发和产线直接可用。" },
         { "name": "通用对话大模型", "x": 22, "y": 28, "group": "llm", "desc": "擅长问答写文案，但算不准多物理场边界，也无法直接生成带联锁的 PLC 代码。" },
         { "name": "传统工业 APC / MPC", "x": 74, "y": 46, "group": "apc", "desc": "稳态控温成熟，但依赖专家数月逐台建模，无法兼顾前端配方研发与跨厂复制。" },
         { "name": "传统商业 CAE 套件", "x": 86, "y": 24, "group": "cae", "desc": "仿真精度高但单次计算要数小时，门槛高且与产线实时控温脱节。" },

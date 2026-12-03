@@ -1,4 +1,4 @@
-/* YieldForge 工枢 — Interactive Application Controller */
+/* TESS 工枢 — Interactive Application Controller */
 (function () {
   "use strict";
 
@@ -248,7 +248,7 @@
       $("#heroSubtitle").textContent = pack.hero_subtitle;
     }
     const prov = $("#heroProvenance");
-    prov.textContent = state.domain === "tire" ? "YieldForge 工枢 · 跨规格研发交付与多物理场仿真平台" : pack.provenance_label;
+    prov.textContent = state.domain === "tire" ? "TESS 工枢 · 跨规格研发交付与多物理场仿真平台" : pack.provenance_label;
     prov.className = "provenance-chip " + (pack.provenance === "audited_real_cae" ? "real" : "demo");
 
     // Domain headline telemetry (rendered as a borderless horizontal editorial strip in Section 05)
@@ -1712,7 +1712,7 @@
 
   function openAuditLedgerModal() {
     if (!DATA) return;
-    openModal("YieldForge 工枢 · 全站数据可用性审计台账", buildAuditLedgerHtml());
+    openModal("TESS 工枢 · 全站数据可用性审计台账", buildAuditLedgerHtml());
   }
 
   function openModal(title, html) {

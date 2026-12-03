@@ -1,4 +1,4 @@
-/* YieldForge 工枢 — 2026-11-30 Verified Report & EvoRL Views Controller
+/* TESS 工枢 — 2026-11-30 Verified Report & EvoRL Views Controller
  * Powers:
  *  - Channel 0 (Overview): 4 Verified Core Metrics + Plain-English Glossary + Dual-Column Portal + 6-Channel Quick Index
  *  - Channel 1 (专栏一 · 配方规格扩展): Source vs 3 Targets, Interactive 15D/19D 228-Round Trajectory Chart, 7,168-Element HiFi Contact Verification + Native Gmsh/CalculiX Gallery, 7 Base Design Cards (phr & 200kg BOM)

@@ -1,4 +1,4 @@
-/* Sentury x YieldForge Full Academic & Commercial Interactive Demo Engine (Honest & Unbiased Edition) */
+/* Sentury x TESS Full Academic & Commercial Interactive Demo Engine (Honest & Unbiased Edition) */
 let BENCHMARK = null;
 let CURRENT_TAB = "tab-enterprise-os";
 
@@ -235,7 +235,7 @@ function renderOverviewTab() {
     <div class="card" style="margin-bottom:18px;">
       <div class="card-header">
         <div>
-          <div class="card-title">森麒麟 × YieldForge：五大模块全栈实测架构与公平评测准则</div>
+          <div class="card-title">森麒麟 × TESS：五大模块全栈实测架构与公平评测准则</div>
           <div class="card-subtitle">计算底座：${meta.server_hostname} (${meta.gpu_count}× ${meta.gpu_device}, PyTorch ${meta.pytorch_version}, CUDA ${meta.cuda_version}) · 零硬编码真实训练评测</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1415,7 +1415,7 @@ function renderStructTab() {
 }
 
 /* =========================================================================
-   Tab 6: Module 5 - YieldForge Self-Evolution Agent & Joint Revenue Calculator
+   Tab 6: Module 5 - TESS Self-Evolution Agent & Joint Revenue Calculator
    ========================================================================= */
 function renderAgentTab() {
   const pane = document.getElementById("tab-agent");
@@ -1425,7 +1425,7 @@ function renderAgentTab() {
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">森麒麟 × YieldForge 联合商业化收益与内部 ROI 实时测算沙盘</div>
+            <div class="card-title">森麒麟 × TESS 联合商业化收益与内部 ROI 实时测算沙盘</div>
             <div class="card-subtitle">调整森麒麟自身覆盖产线规模与对外联合授权客户数，实时核算双方年化直接效益与分成</div>
           </div>
         </div>
@@ -1456,7 +1456,7 @@ function renderAgentTab() {
         <div class="card" style="margin-bottom:18px;">
           <div class="card-header">
             <div>
-              <div class="card-title">YieldForge 三通道自进化工业 Agent 飞轮在线推演 (VAULT-LM + GEPA + V-CAL + Belief2Weight)</div>
+              <div class="card-title">TESS 三通道自进化工业 Agent 飞轮在线推演 (VAULT-LM + GEPA + V-CAL + Belief2Weight)</div>
               <div class="card-subtitle">选择真实车间跨工序异常场景，查看 Agent 从感知、检索、动作修正到受控模型进化的完整闭环</div>
             </div>
             <select id="agent-scenario-select" style="width:320px;" onchange="updateAgentScenario()">
@@ -1499,7 +1499,7 @@ function renderAgentTab() {
               </tr>
               <tr>
                 <td><strong>第一层：我方固有底座层</strong></td>
-                <td><strong>100% 归属 YieldForge</strong></td>
+                <td><strong>100% 归属 TESS</strong></td>
                 <td>SetTrans+TCN 框架、神经先验约束 BO 优化器、Transolver++、VAULT-LM/GEPA/V-CAL 引擎</td>
                 <td>提供底层通用算法算子与在线优化推理引擎</td>
               </tr>
@@ -1602,7 +1602,7 @@ function updateROISandbox() {
       <div class="kpi-delta"><span class="tag-good">纯利分润 (1.2×抵扣扩容)</span> 成本中心变利润中心</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">我方 (YieldForge) 外部净收入</div>
+      <div class="kpi-label">我方 (TESS) 外部净收入</div>
       <div class="kpi-val">¥${ourNetRevenueM}M / 年</div>
       <div class="kpi-delta"><span class="tag-good">标杆背书高毛利复制</span> 软硬一体机 + 年度订阅</div>
     </div>

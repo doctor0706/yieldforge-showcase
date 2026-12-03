@@ -1,4 +1,4 @@
-/* YieldForge Pure-Static Browser API Engine
+/* TESS Pure-Static Browser API Engine
  * Enables 100% interactive hosting on GitHub Pages, Tencent EdgeOne Pages,
  * Alibaba ESA Pages, Cloudflare Pages, or any static CDN with zero backend.
  */
@@ -467,7 +467,7 @@
         industry_tag: body.industry_tag || "外放新客户 · k=10就绪",
         sites: [site],
         plc_default: body.plc_default || "siemens_s7_1500",
-        compute_cluster: "YieldForge Cloud · 边缘协同就绪",
+        compute_cluster: "TESS Cloud · 边缘协同就绪",
         edge_status: `${body.plc_default || "PLC"} · 10ms看门狗正常`,
         annual_roi: "72h 标定上线中",
         is_flagship: false

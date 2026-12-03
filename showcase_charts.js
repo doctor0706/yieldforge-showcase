@@ -1,4 +1,4 @@
-/* YieldForge 工枢 — Red Dot Metrology 3D Multi-Physics Canvas, 2D Field Probe, and CVD-Safe SVG Charts */
+/* TESS 工枢 — Red Dot Metrology 3D Multi-Physics Canvas, 2D Field Probe, and CVD-Safe SVG Charts */
 (function (global) {
   "use strict";
 

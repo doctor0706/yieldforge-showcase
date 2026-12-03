@@ -1,5 +1,5 @@
 /* =========================================================================
-   YieldForge™ Industrial Agent OS v4.2 — Engineering Drawers, Lightbox & Modals
+   TESS™ Industrial Agent OS v4.2 — Engineering Drawers, Lightbox & Modals
    ========================================================================= */
 
 let WX_LAST_PLC_DATA = null;

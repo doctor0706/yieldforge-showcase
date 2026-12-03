@@ -1,5 +1,5 @@
 /* =========================================================================
-   YieldForge™ Industrial Agent OS v4.2 — WeChat-Style Universal Client
+   TESS™ Industrial Agent OS v4.2 — WeChat-Style Universal Client
    ========================================================================= */
 
 let ENT_STATE = null;
@@ -153,7 +153,7 @@ async function renderEnterpriseOsTab() {
     <div class="wx-shell-wrap" onclick="wxCloseFloatingMenus(event)">
       <div class="wx-os-chrome">
         <div class="wx-chrome-left">
-          <span class="wx-os-badge">YieldForge™ 工枢 OS v4.2</span>
+          <span class="wx-os-badge">TESS™ 工枢 OS v4.2</span>
           <div class="wx-tenant-bar">
             ${(ENT_STATE.tenant_catalog || []).map((t) => `
               <button class="wx-tenant-pill ${t.tenant_id === ENT_STATE.active_tenant_id ? "active" : ""}" onclick="wxSwitchTenant('${t.tenant_id}')" title="${t.industry_pack}">
@@ -1182,7 +1182,7 @@ function wxRenderDomainPacksView(activeTenant) {
     <section class="wx-chat-col wx-sec-view">
       <div class="wx-sec-topband">
         <div>
-          <div style="font-size:16px;font-weight:700;color:#0f172a;">YieldForge™ 工枢 · 多行业租户空间与商业交付规格表</div>
+          <div style="font-size:16px;font-weight:700;color:#0f172a;">TESS™ 工枢 · 多行业租户空间与商业交付规格表</div>
           <div style="font-size:12px;color:#475569;margin-top:3px;">通用受控迭代内核 + 可插拔行业机理包 · 多品牌 IEC 61131-3 PLC安全代码辅助与 3.65-Bit 边缘底座</div>
         </div>
         <button class="wx-send-btn" style="padding:7px 15px;font-size:12px;" onclick="wxOpenNewTenantModal()">+ 72h 接入外部新客户工厂</button>
